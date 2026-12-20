@@ -213,4 +213,48 @@ public class EnemyMarchTests
         Assert.Equal("cinderling", composition[0].GetProperty("enemy").GetString());
         Assert.Equal(6, composition[0].GetProperty("count").GetInt32());
     }
+
+    // ------------------------------------------------------------- Cycle 7
+
+    [Fact]
+    public void SealedColumn_March_BeelinesDownColumnThroughWall()
+    {
+        // Seal columns 11–13, rows 0–7: vent_north [12,0] sits inside the
+        // wall; Heartwood [12,8] is below it. BFS never enters blocked tiles.
+        MapGrid grid = GoldenGrid();
+        for (int x = 11; x <= 13; x++)
+            for (int y = 0; y <= 7; y++)
+                grid.Blocked[x, y] = true;
+
+        SimType sim = new(seed: 7, grid);
+        sim.Field.Recompute(); // manual trigger (plan pin)
+
+        // Vent tile unreachable: sentinel distance, rerouted via beeline.
+        Assert.Equal(FlowField.Unreachable, sim.Field.Distance(new Vec2i(12, 0)));
+        Assert.False(sim.Field.IsReachable(new Vec2i(12, 0)));
+
+        // Wave 1, vent_north, 6 × cinderling, interval 30 (cycle-5 pins).
+        sim.Spawns = new SpawnQueue(
+            new Vec2i(12, 0),
+            Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30)));
+        sim.EnemyStats = new Dictionary<string, EnemyStats>
+        {
+            ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 3.0f),
+        };
+
+        // Beeline straight down column 12: first tile crossing at tick 20,
+        // landing on sealed tile [12,1] — the march walks through the wall.
+        AdvanceTicks(sim, 20);
+        Assert.Equal(new Vec2i(12, 1), sim.State.Enemies[0].Tile);
+
+        // Same leak pins as the open march: 8 tiles × 20 ticks/tile.
+        AdvanceTicks(sim, 140); // tick 160: first leak
+        Assert.Equal(98, sim.State.SapLevel);
+        Assert.Equal(5, sim.State.Enemies.Count);
+
+        AdvanceTicks(sim, 149); // tick 309: last leak
+        Assert.Equal(309, sim.Tick);
+        Assert.Equal(88, sim.State.SapLevel);
+        Assert.Empty(sim.State.Enemies);
+    }
 }
