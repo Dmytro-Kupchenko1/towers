@@ -1,0 +1,5 @@
+# Organism Frames
+
+STYLE PREFIX: Painterly hand-painted game art, Studio Ghibli warmth meets dark decay, high contrast, warm saturated organic colors (amber, moss green, bark brown) against desaturated gray-ash with single ember-orange accent. Soft brushwork, visible texture, gentle rim light. Concept art sheet layout on neutral dark slate background, multiple views, clean silhouettes, game-ready proportions. No text labels, no watermark.
+
+Frame concept sheet, five plant-body silhouettes in a row, each shown at three growth stages (Sprout, Juvenile, Mature, Ancient) as a small grid: (1) Bulb — round pot-body, two sockets, cheap and sturdy; (2) Stalk — tall fragile vertical stem, three sockets, reaching upward; (3) Maw — squat wide-mouthed body with petal-jaws, two sockets; (4) Bloom — flower-shaped support body, three sockets, no teeth; (5) Spire — elite four-socket tower-organism, crown of thorns. All warm green-amber with visible breathing animation lines (soft pulse glow at the base).

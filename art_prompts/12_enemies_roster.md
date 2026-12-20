@@ -1,0 +1,5 @@
+# The Ashen — Basic Roster
+
+STYLE PREFIX: Painterly hand-painted game art, Studio Ghibli warmth meets dark decay, high contrast, warm saturated organic colors (amber, moss green, bark brown) against desaturated gray-ash with single ember-orange accent. Soft brushwork, visible texture, gentle rim light. Concept art sheet layout on neutral dark slate background, multiple views, clean silhouettes, game-ready proportions. No text labels, no watermark.
+
+Enemy roster sheet, six blighted creatures in a row with close-up studies: Cinderling (small fast ember-footed imp, trailing ash), Husk (slow armored tank made of fused charcoal plates, one pale eye), Ash Moth (wide gray wings with ember dust trail), Burrower (segmented ash-white tunneling worm, broken mandibles), Corruptor (hunched alchemist-thing leaking purple-black soil poison from its hands), Spore Thief (quick monkey-like thief with glass sac belly, snatching a glowing organ). All desaturated gray-ash with ember-orange accents, silent open mouths.

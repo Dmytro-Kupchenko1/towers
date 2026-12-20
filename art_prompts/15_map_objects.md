@@ -1,0 +1,5 @@
+# Map Objects
+
+STYLE PREFIX: Painterly hand-painted game art, Studio Ghibli warmth meets dark decay, high contrast, warm saturated organic colors (amber, moss green, bark brown) against desaturated gray-ash with single ember-orange accent. Soft brushwork, visible texture, gentle rim light. Concept art sheet layout on neutral dark slate background, multiple views, clean silhouettes, game-ready proportions. No text labels, no watermark.
+
+Map object sheet, seven world objects in a row: Heartwood Core (cathedral-hollow trunk with amber sap-level gauge inside), Root Node (circular build platform of woven roots, eight variants showing occupied/empty/toxic states), Branch Node (grow/prune states: thick living wall vs fresh cut stump), Vent (cracked ash ground with ember glow and spore wisps), Corpse Pile (three decay stages: fresh, rotting, composted), Rot Tile (purple-black toxic soil patch with veins), Grafting Bench (stone-and-root workbench with organ vials, suture needle, discovery codex book).

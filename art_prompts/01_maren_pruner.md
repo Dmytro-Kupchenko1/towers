@@ -1,0 +1,5 @@
+# Maren, the Pruner
+
+STYLE PREFIX: Painterly hand-painted game art, Studio Ghibli warmth meets dark decay, high contrast, warm saturated organic colors (amber, moss green, bark brown) against desaturated gray-ash with single ember-orange accent. Soft brushwork, visible texture, gentle rim light. Concept art sheet layout on neutral dark slate background, multiple views, clean silhouettes, game-ready proportions. No text labels, no watermark.
+
+Character concept sheet, three turnaround views (front, 3/4, back) plus one action pose. A weathered young woman gardener in practical worn leathers and a moss-green cloak with hood (hood present in all four views), fingerless gloves, a curved pruning sickle at her hip and iron shears on a belt loop. Hair tied back with vine cord, determined expression, mud-spattered boots, ash-dust smudges on the cloak. A glowing seed vial (not a lantern) hangs at her belt. Props inset: sickle, shears, seed pouch — drawn large at about one-third page height as usable production references. Keep painterly turnaround layout.
