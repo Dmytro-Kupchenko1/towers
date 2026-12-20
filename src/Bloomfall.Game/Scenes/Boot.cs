@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Bloomfall.Game.Ui;
 using Bloomfall.Game.View;
@@ -45,6 +46,12 @@ public partial class Boot : Node2D
         AddChild(_hud);
 
         Camera2D camera = new() { Name = "Camera2D", Position = new Vector2(768, 512) };
+        // Fit the whole grid into the viewport so vents (map edges) are not
+        // cropped: grid is 24×16 tiles × 64 px = 1536×1024 px.
+        Vector2 vp = GetViewport().GetVisibleRect().Size;
+        float zoom = MathF.Min(vp.X / (_run.Sim.Grid.Width * ViewMath.TileSizePx),
+                               vp.Y / (_run.Sim.Grid.Height * ViewMath.TileSizePx));
+        camera.Zoom = new Vector2(zoom, zoom);
         AddChild(camera);
 
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
