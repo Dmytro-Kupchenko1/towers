@@ -257,4 +257,41 @@ public class EnemyMarchTests
         Assert.Equal(88, sim.State.SapLevel);
         Assert.Empty(sim.State.Enemies);
     }
+
+    // ------------------------------------------------------------- Cycle 8
+
+    [Fact]
+    public void SameSeed_IdenticalMarchState()
+    {
+        // Determinism contract (ARCHITECTURE §1.3) over a full wave-1 march:
+        // same seed + same inputs → identical Tick/Phase/SapLevel and
+        // per-enemy state (order-insensitive by Id).
+        var a = new Run(seed: 12345);
+        var b = new Run(seed: 12345);
+
+        for (int i = 0; i < 200; i++)
+        {
+            a.Sim.Advance(TickClock.Dt);
+            b.Sim.Advance(TickClock.Dt);
+        }
+
+        Assert.Equal(a.Sim.Tick, b.Sim.Tick);
+        Assert.Equal(a.Sim.State.Phase, b.Sim.State.Phase);
+        Assert.Equal(a.Sim.State.SapLevel, b.Sim.State.SapLevel);
+        Assert.Equal(a.Sim.State.Enemies.Count, b.Sim.State.Enemies.Count);
+
+        var byIdA = a.Sim.State.Enemies.ToDictionary(e => e.Id);
+        var byIdB = b.Sim.State.Enemies.ToDictionary(e => e.Id);
+        Assert.Equal(byIdA.Keys.OrderBy(k => k), byIdB.Keys.OrderBy(k => k));
+        foreach ((int id, Enemy enemy) in byIdA)
+        {
+            Enemy other = byIdB[id];
+            Assert.Equal(enemy.TypeId, other.TypeId);
+            Assert.Equal(enemy.Hp, other.Hp);
+            Assert.Equal(enemy.LeakDamage, other.LeakDamage);
+            Assert.Equal(enemy.SpeedTilesPerSec, other.SpeedTilesPerSec);
+            Assert.Equal(enemy.Tile, other.Tile);
+            Assert.Equal(enemy.Progress, other.Progress);
+        }
+    }
 }
