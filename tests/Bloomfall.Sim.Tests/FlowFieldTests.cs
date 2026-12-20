@@ -51,6 +51,64 @@ public class FlowFieldTests
     }
 
     [Fact]
+    public void GradientStep_Tie_BreaksToOrthogonalsArrayOrder()
+    {
+        // Pinned tie-break (impl-plan cycle 2): among equal finite-distance
+        // neighbors, Vec2i.Orthogonals order wins: +X, −X, +Y, −Y.
+        MapGrid grid = MapGridLoader.Load(GoldenPath);
+        FlowField field = new(grid);
+        field.Recompute();
+
+        // [12,4] neighbors: +X [13,4] d 13, −X [11,4] d 13, +Y [12,5] d 9, −Y [12,3] d 11.
+        // Lowest is +Y (d 9) — unique, not a tie test. Tie test: tile [11,7] in a
+        // hand-built open grid where Heartwood [0,0]: neighbors [12,7] d 19,
+        // [10,7] d 17, [11,8] d 19, [11,6] d 17. Tie between −X (d 17) and −Y (d 17);
+        // Orthogonals order has −X before −Y → −X wins.
+        MapGrid open = new(20, 10, Array.Empty<RootNode>(), Array.Empty<Vent>(),
+            Array.Empty<Lane>(), new Heartwood(new Vec2i(0, 0), 100),
+            Array.Empty<BranchLatticeSegment>());
+        FlowField openField = new(open);
+        openField.Recompute();
+        Assert.Equal(new Vec2i(10, 7), openField.NextStep(new Vec2i(11, 7), new Vec2i(0, 0)));
+    }
+
+    [Fact]
+    public void NextStep_FollowsGradient_ToHeartwood()
+    {
+        MapGrid grid = MapGridLoader.Load(GoldenPath);
+        FlowField field = new(grid);
+        field.Recompute();
+
+        // Vent north column: gradient straight down toward Heartwood [12,8].
+        Assert.Equal(new Vec2i(12, 1), field.NextStep(new Vec2i(12, 0), new Vec2i(12, 8)));
+        Assert.Equal(new Vec2i(12, 8), field.NextStep(new Vec2i(12, 7), new Vec2i(12, 8)));
+        // East vent row: gradient straight west.
+        Assert.Equal(new Vec2i(22, 8), field.NextStep(new Vec2i(23, 8), new Vec2i(12, 8)));
+    }
+
+    [Fact]
+    public void Recompute_ReflectsBlockedChanges()
+    {
+        MapGrid grid = MapGridLoader.Load(GoldenPath);
+        FlowField field = new(grid);
+        field.Recompute();
+        int beforeNorth = field.Distance(new Vec2i(12, 0));
+        Assert.Equal(8, beforeNorth);
+
+        // Seal column 12 rows 0..7 (the whole vent_north lane to Heartwood).
+        for (int y = 0; y <= 7; y++)
+            for (int x = 11; x <= 13; x++)
+                grid.Blocked[x, y] = true;
+        field.Recompute();
+
+        Assert.Equal(int.MaxValue, field.Distance(new Vec2i(12, 0)));
+        Assert.False(field.IsReachable(new Vec2i(12, 4)));
+        // Heartwood and vent_east still reachable through the rest of the map.
+        Assert.Equal(0, field.Distance(new Vec2i(12, 8)));
+        Assert.Equal(11, field.Distance(new Vec2i(23, 8)));
+    }
+
+    [Fact]
     public void NoHeartwood_AllDistancesSentinel()
     {
         // Sim's empty default map (Heartwood == null): no-op recompute, everything unreachable.

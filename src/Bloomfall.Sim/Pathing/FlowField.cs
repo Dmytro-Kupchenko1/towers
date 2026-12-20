@@ -49,7 +49,7 @@ public sealed class FlowField
             foreach (Vec2i direction in Vec2i.Orthogonals)
             {
                 Vec2i next = current + direction;
-                if (!_grid.IsInside(next))
+                if (!_grid.IsInside(next) || _grid.Blocked[next.X, next.Y])
                     continue;
                 int index = next.Y * width + next.X;
                 if (_distance[index] != Unreachable)
@@ -72,4 +72,37 @@ public sealed class FlowField
     }
 
     public bool IsReachable(Vec2i tile) => Distance(tile) != Unreachable;
+
+    /// <summary>
+    /// Absolute next tile toward <paramref name="goal"/> from <paramref name="from"/>.
+    /// Gradient step: lowest finite-distance in-grid unblocked neighbor; ties break
+    /// to <see cref="Vec2i.Orthogonals"/> array order (+X, −X, +Y, −Y). If the
+    /// neighbor field gives no direction (sealed lane / no Heartwood), beeline:
+    /// |dx| ≥ |dy| steps in X (X wins ties), else Y.
+    /// </summary>
+    public Vec2i NextStep(Vec2i from, Vec2i goal)
+    {
+        Vec2i best = Vec2i.Zero;
+        int bestDistance = Unreachable;
+        foreach (Vec2i direction in Vec2i.Orthogonals)
+        {
+            Vec2i next = from + direction;
+            if (!_grid.IsInside(next) || _grid.Blocked[next.X, next.Y])
+                continue;
+            int d = Distance(next);
+            if (d < bestDistance)
+            {
+                bestDistance = d;
+                best = next;
+            }
+        }
+        if (bestDistance != Unreachable)
+            return best;
+
+        // Beeline fallback (walls redirect, never freeze).
+        Vec2i delta = goal - from;
+        if (Math.Abs(delta.X) >= Math.Abs(delta.Y))
+            return from + new Vec2i(delta.X >= 0 ? 1 : -1, 0);
+        return from + new Vec2i(0, delta.Y >= 0 ? 1 : -1);
+    }
 }
