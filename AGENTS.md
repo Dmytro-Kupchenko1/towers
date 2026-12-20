@@ -1,13 +1,17 @@
 # AGENTS.md
 
 BLOOMFALL: a Godot 4.8 (.NET/C#) tower-defense game over a headless deterministic sim.
-Early scaffold stage — most sim systems are TODO stubs; `Run.Sim.Step()` is nearly empty.
+Early scaffold stage — M0 is done (golden map load, flow-field march, Godot grid view);
+most later sim systems are still TODO stubs.
 
 ## Commands
 
 - Build everything: `dotnet build BLOOMFALL.sln` (works with .NET 10 SDK on macOS; no Godot editor needed for the build).
-- Tests: `dotnet test tests/Bloomfall.Sim.Tests` (xunit). Single test: add `--filter`.
-- Godot editor is **not installed** on this machine — `Bloomfall.Game` can be built/tested via dotnet but cannot be run or opened in-editor here.
+- Tests: `dotnet test tests/Bloomfall.Sim.Tests` and `dotnet test tests/Bloomfall.Game.Tests` (xunit). Single test: add `--filter`.
+- Godot **4.8.stable.mono is installed**: `/Applications/Godot_mono.app/Contents/MacOS/Godot`.
+  - Headless smoke run: `cd src/Bloomfall.Game && /Applications/Godot_mono.app/Contents/MacOS/Godot --headless .` (boot, `_Draw`, and sim progress all execute; kill after a few seconds).
+  - GUI run: same without `--headless`. Run SyncData first, and **restart the editor (or Build → Reload Current Project) after any `dotnet build`** — a stale in-memory assembly runs old sim code.
+  - Node2D/scene-tree code crashes headless xunit; keep testable logic in pure cores (see `ViewMath`/`ViewPool` pattern).
 
 ## Project layout & hard boundaries
 
