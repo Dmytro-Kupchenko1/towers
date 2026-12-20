@@ -9,9 +9,9 @@ namespace Bloomfall.Game.Scenes;
 
 /// <summary>
 /// Boot scene (M0-003 wiring, impl-plan Cycle 7): constructs the seeded run,
-/// builds the view layer children in code (Boot.tscn stays untouched — no
-/// editor available), and drives sim → view sync → HUD from _Process. The
-/// view never steps the sim; it only projects RunState.
+/// builds the view layer children in code (Boot.tscn stays a bare Node2D),
+/// and drives sim → view sync → HUD from _Process. The view never steps the
+/// sim; it only projects RunState.
 /// </summary>
 public partial class Boot : Node2D
 {
@@ -19,6 +19,8 @@ public partial class Boot : Node2D
     private GridRenderer _grid = null!;
     private ViewSyncNode _viewSync = null!;
     private Hud _hud = null!;
+    private Camera2D _camera = null!;
+    private bool _fitPending = true;
 
     public override void _Ready()
     {
@@ -45,20 +47,30 @@ public partial class Boot : Node2D
         _hud = new Hud { Name = "Hud" };
         AddChild(_hud);
 
-        Camera2D camera = new() { Name = "Camera2D", Position = new Vector2(768, 512) };
+        _camera = new Camera2D { Name = "Camera2D", Position = new Vector2(768, 512) };
         // Fit the whole grid into the viewport so vents (map edges) are not
-        // cropped: grid is 24×16 tiles × 64 px = 1536×1024 px.
-        Vector2 vp = GetViewport().GetVisibleRect().Size;
-        float zoom = MathF.Min(vp.X / (_run.Sim.Grid.Width * ViewMath.TileSizePx),
-                               vp.Y / (_run.Sim.Grid.Height * ViewMath.TileSizePx));
-        camera.Zoom = new Vector2(zoom, zoom);
-        AddChild(camera);
+        // cropped. Deferred to the first frame with a laid-out viewport: the
+        // editor's embedded run reports a zero-size viewport in _Ready, which
+        // would collapse the camera zoom to 0 (grey screen).
+        AddChild(_camera);
 
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
     }
 
     public override void _Process(double delta)
     {
+        if (_fitPending)
+        {
+            Vector2 vp = GetViewport().GetVisibleRect().Size;
+            if (vp.X > 0f && vp.Y > 0f)
+            {
+                float zoom = MathF.Min(vp.X / (_run.Sim.Grid.Width * ViewMath.TileSizePx),
+                                       vp.Y / (_run.Sim.Grid.Height * ViewMath.TileSizePx));
+                _camera.Zoom = new Vector2(zoom, zoom);
+                _fitPending = false;
+            }
+        }
+
         _run.Sim.Advance((float)delta);
         _viewSync.SyncViews(_run);
         _hud.Refresh(_run);
