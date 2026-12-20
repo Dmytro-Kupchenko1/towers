@@ -11,7 +11,8 @@ tests yet; only write the plan artifact.
 ## Inputs / outputs
 
 - Read: `story.md`, `story-plan.md`, `story-evaluation.md` in `PROGRESS/stories/<story-key>/`.
-  Also read relevant source/data files to ground the plan in real code.
+  Also read relevant source/data files to ground the plan in real code, and scan
+  `PROGRESS/knowledge/` for prior learnings on the same touchpoints.
 - Write: `impl-plan.md` in the same directory.
 
 ## Process

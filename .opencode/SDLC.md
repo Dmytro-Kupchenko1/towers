@@ -13,7 +13,9 @@ Run the SDLC for: "As a player, I want feral enemies to spawn at night so that..
 ```
 
 The orchestrator creates `PROGRESS/stories/<story-key>/story.md` and dispatches each step
-to a `general` sub-agent. You can also run a single step manually by telling any agent:
+to a dedicated least-privilege sub-agent (`sdlc-planner`, `sdlc-evaluator`,
+`sdlc-implementer`, `sdlc-reviewer`; falls back to `general` if unavailable). You can
+also run a single step manually by telling any agent:
 
 ```text
 Load skill sdlc-plan-story and run it for story-key <key>.
@@ -23,7 +25,12 @@ Load skill sdlc-plan-story and run it for story-key <key>.
 
 ```
 .opencode/                              # workflow definitions
-├── agents/sdlc-orchestrator.md        # primary agent: dispatch + gates + escalation
+├── agents/
+│   ├── sdlc-orchestrator.md            # primary agent: dispatch + gates + escalation
+│   ├── sdlc-planner.md                 # subagent: steps 1, 3 (writes only story dirs)
+│   ├── sdlc-evaluator.md               # subagent: steps 2, 4 (read-only gate, no shell)
+│   ├── sdlc-implementer.md             # subagent: step 5 (full code/shell)
+│   └── sdlc-reviewer.md                # subagent: step 6 (full code/shell + git/gh)
 ├── skills/
 │   ├── sdlc-plan-story/SKILL.md          # 1. story.md        → story-plan.md
 │   ├── sdlc-evaluate-story/SKILL.md      # 2. gate:           → story-evaluation.md (APPROVED/REVISE)
@@ -51,6 +58,25 @@ steps return `NEEDS_HUMAN`/`BLOCKED` reports upward, and the orchestrator runs
 `sdlc-escalate` for any uncertain case (doubled REVISE gates, doc contradictions,
 scope ambiguity, missing auth).
 
+## Lanes
+
+- **Full lane** (default): steps 1–6 with the dedicated agents above.
+- **Fast lane**: for small, low-risk stories — data-only JSON tweaks, docs,
+  workflow/meta tooling, or ≤2 source files with obvious test coverage; no
+  gameplay-rule changes, no new sim systems, no GDD number/schema changes.
+  The orchestrator proposes it at intake and the user confirms; `lane: fast` is
+  recorded in the story frontmatter. Pipeline: intake → one implement dispatch
+  (test-first if behavior changes, writes `impl-report.md`) → step 6
+  review/commit/PR. Steps 1–4 are skipped. If scope grows beyond the criteria,
+  the implementer reports `BLOCKED` and the story is promoted to the full lane.
+
+## Knowledge read-back
+
+`PROGRESS/knowledge/` is append-only (dated entries per `PROGRESS/knowledge/README.md`).
+The orchestrator scans it at dispatch time and passes relevant entries to every
+step's prompt; each step may also read it (and `PROGRESS/shared/`) directly.
+When a story finishes (done or escalated), reusable learnings are appended.
+
 Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 
 | File | Produced by | Purpose |
@@ -71,12 +97,12 @@ sequence within the milestone (assigned by the orchestrator at intake), kebab-ca
 
 `story.md` carries frontmatter: `story-key`, `state`
 (`todo` → `new` → `in progress` → `code review` → `in test` → `done`; `blocked`
-is a side-state set while a story is escalated), and `depends-on` (story keys
-that must be `done` first). Only the orchestrator writes `state` and mirrors it
-into `PROGRESS/INDEX.md`; `done` is set only after the human confirms the PR
-merge. Step 1 flags unsatisfied dependencies; the orchestrator resolves ordering
-at intake. Reusable learnings are appended to `PROGRESS/knowledge/` when a story
-finishes; shared data lives in `PROGRESS/shared/`.
+is a side-state set while a story is escalated), `lane` (`full` or `fast`, see
+Lanes below), and `depends-on` (story keys that must be `done` first). Only the
+orchestrator writes `state` and mirrors it into `PROGRESS/INDEX.md`; `done` is set
+only after the human confirms the PR merge. Step 1 flags unsatisfied dependencies;
+the orchestrator resolves ordering at intake. Reusable learnings are appended to
+`PROGRESS/knowledge/` when a story finishes; shared data lives in `PROGRESS/shared/`.
 
 ## Verdict contract
 
@@ -115,11 +141,9 @@ not replies.
 
 ## Known skeleton gaps (for next iterations)
 
-- No per-step agent files (all steps reuse built-in `general`); dedicated step agents
-  with tailored permissions (e.g. read-only evaluators) are a planned improvement.
-- No fast lane for small/data-only stories — the full 6-step pipeline runs for
-  everything, which is heavy for one-JSON-field changes.
-- `PROGRESS/knowledge/` is write-only so far; steps don't read it back yet.
 - Story-key numbering (scanning `PROGRESS/stories/` for the next free `NNN`) and
-  branch-base handling are conventions, not enforced tooling; no parallel-story
-  support (worktrees) yet.
+  branch-base handling are conventions, not enforced tooling.
+- No parallel-story support (worktrees) yet — stories run one at a time.
+- No smoke story / dogfood run has exercised the full pipeline end-to-end yet
+  (BACKLOG-001/002 were run manually outside the orchestrator).
+- PR description lacks a standard "manual checks for the reviewer" section.

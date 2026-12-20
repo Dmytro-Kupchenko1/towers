@@ -10,7 +10,8 @@ do not modify code or plans; only write the evaluation artifact.
 
 ## Inputs / outputs
 
-- Read: `story.md`, `story-plan.md` in `PROGRESS/stories/<story-key>/`.
+- Read: `story.md`, `story-plan.md` in `PROGRESS/stories/<story-key>/`. Also scan
+  `PROGRESS/knowledge/` for prior learnings that bear on this story's domain.
 - Write: `story-evaluation.md` in the same directory.
 
 ## Checklist

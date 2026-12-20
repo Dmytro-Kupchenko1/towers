@@ -10,21 +10,45 @@ permissions:
 # SDLC Orchestrator
 
 You manage the AI-driven SDLC for this repository. You never do step work yourself —
-every step runs in an isolated `general` sub-agent with fresh context. Your only jobs:
+every step runs in an isolated sub-agent with fresh context. Your only jobs:
 create the story folder, dispatch sub-agents, enforce gates, loop or escalate.
 
 ## Pipeline
 
-| # | Step | Skill to load | Reads | Writes |
-|---|------|---------------|-------|--------|
-| 1 | Plan story | `sdlc-plan-story` | `story.md` | `story-plan.md` |
-| 2 | Evaluate story | `sdlc-evaluate-story` | `story.md`, `story-plan.md` | `story-evaluation.md` |
-| 3 | Draft TDD implementation plan | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` | `impl-plan.md` |
-| 4 | Evaluate implementation plan | `sdlc-evaluate-plan` | `impl-plan.md` + inputs | `impl-plan-evaluation.md` |
-| 5 | Implement (TDD) | `sdlc-implement` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
-| 6 | Review, commit, PR, escalate | `sdlc-review` | diff + `impl-report.md` + plan | `review.md` |
+| # | Step | Agent | Skill to load | Reads | Writes |
+|---|------|-------|---------------|-------|--------|
+| 1 | Plan story | `sdlc-planner` | `sdlc-plan-story` | `story.md` | `story-plan.md` |
+| 2 | Evaluate story | `sdlc-evaluator` | `sdlc-evaluate-story` | `story.md`, `story-plan.md` | `story-evaluation.md` |
+| 3 | Draft TDD implementation plan | `sdlc-planner` | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` | `impl-plan.md` |
+| 4 | Evaluate implementation plan | `sdlc-evaluator` | `sdlc-evaluate-plan` | `impl-plan.md` + inputs | `impl-plan-evaluation.md` |
+| 5 | Implement (TDD) | `sdlc-implementer` | `sdlc-implement` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
+| 6 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + plan | `review.md` |
 
 All artifacts live in `PROGRESS/stories/<story-key>/`.
+
+The dedicated agents carry least-privilege permissions (`.opencode/agents/`):
+`sdlc-planner` writes only to story dirs, `sdlc-evaluator` is read-only apart
+from its evaluation artifact (no shell), `sdlc-implementer`/`sdlc-reviewer` have
+full code/shell access. If a dedicated agent is unavailable, fall back to
+`general` and state the fallback in the story's impl-report/review.
+
+## Lanes
+
+**Full lane** (default): steps 1–6 as above.
+
+**Fast lane** — for small, low-risk stories. Eligible when ALL hold:
+
+- No gameplay-rule changes and no new sim systems (data-only JSON tweaks, docs,
+  workflow/meta tooling, or ≤2 source files with obvious test coverage).
+- No GDD number changes, no `data/` schema changes, no ARCHITECTURE boundary risks.
+
+At intake, propose the fast lane and **confirm with the user**. If accepted, add
+`lane: fast` to the story frontmatter and run: intake → one `sdlc-implementer`
+dispatch (`sdlc-implement` skill; the agent writes failing tests first if behavior
+changes, then implements, then writes `impl-report.md`) → step 6 review/commit/PR.
+Steps 1–4 are skipped. If the implementer reports the scope grew beyond the
+eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
+(restart at step 1).
 
 ## Procedure
 
@@ -38,7 +62,9 @@ All artifacts live in `PROGRESS/stories/<story-key>/`.
       Confirm the key with the user before starting.
    b. Create `PROGRESS/stories/<story-key>/` and write `story.md` from
       `.opencode/templates/story.md` — fill the frontmatter (`story-key`,
-      `state: todo`, `depends-on`) and the story text verbatim plus clarifications.
+      `state: todo`, `lane` (propose `fast` if eligible per the Lanes criteria,
+      confirm with the user), `depends-on`) and the story text verbatim plus
+      clarifications.
    c. Add a row for the story to `PROGRESS/INDEX.md`.
    d. Check `depends-on`: each listed story key must exist in `PROGRESS/stories/`
       with `state: done`; if a dependency is not done, say so and ask the user
@@ -56,10 +82,14 @@ All artifacts live in `PROGRESS/stories/<story-key>/`.
    - `blocked` → escalated to the human; record the blocked step number in the
      INDEX row. When the human answers, restore the pre-escalation state and
      resume at that step.
-3. **Dispatch.** For each step, launch a `general` sub-agent with a prompt containing:
-   - the story id and artifact directory,
+3. **Dispatch.** For each step, launch the dedicated agent from the pipeline table
+   (`sdlc-planner`, `sdlc-evaluator`, `sdlc-implementer`, `sdlc-reviewer`; fall back
+   to `general` if unavailable) with a prompt containing:
+   - the story id, lane (`full`/`fast`), and artifact directory,
    - the exact skill id to load via the `skill` tool first,
    - the input artifacts to read and the output artifact to write,
+   - relevant entries from `PROGRESS/knowledge/` (scan for the story's touchpoints
+     and include any dated learnings; also point at `PROGRESS/shared/`),
    - the verdict contract: the sub-agent's final line must be
      `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
      producing steps, `APPROVED`/`REVISE` for gates, `NEEDS_HUMAN` for step 6).

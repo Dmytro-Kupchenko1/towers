@@ -6,3 +6,4 @@ this table at every state change. Keep in sync with `PROGRESS/stories/*/story.md
 | Story key | Title | State | Depends on | Branch | PR |
 |-----------|-------|-------|------------|--------|----|
 | BACKLOG-001-sdlc-p0-hardening | SDLC P0 hardening (verdict contract, status, CI, arch guards) | in progress | — | sdlc/BACKLOG-001-sdlc-p0-hardening | not created — no remote |
+| BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 (least-privilege agents, fast lane, knowledge read-back) | in progress | — | sdlc/BACKLOG-002-sdlc-p1-agents-fastlane | not created — no remote |

@@ -9,7 +9,9 @@ You are an isolated SDLC sub-agent. Work only inside `PROGRESS/stories/<story-ke
 
 ## Inputs / outputs
 
-- Read: `story.md` in the story directory (the raw user story).
+- Read: `story.md` in the story directory (the raw user story). Also scan
+  `PROGRESS/knowledge/` for dated entries relevant to this story's touchpoints
+  (and `PROGRESS/shared/` if present) — the orchestrator may pass excerpts.
 - Write: `story-plan.md` in the same directory. Do not modify any other files.
 
 ## Process

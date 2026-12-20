@@ -11,6 +11,7 @@ artifact. Verify claims against the actual repo (read the files the plan referen
 ## Inputs / outputs
 
 - Read: `impl-plan.md`, `story-plan.md`, `story-evaluation.md` in `PROGRESS/stories/<story-key>/`.
+  Also scan `PROGRESS/knowledge/` for prior learnings relevant to the planned files.
 - Write: `impl-plan-evaluation.md` in the same directory.
 
 ## Checklist

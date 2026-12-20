@@ -10,7 +10,8 @@ You are an isolated SDLC sub-agent and the final gate.
 ## Inputs / outputs
 
 - Read: `impl-plan.md`, `impl-report.md`, `story-plan.md` in `PROGRESS/stories/<story-key>/`,
-  and the full diff of branch `sdlc/<story-key>` vs the default branch.
+  and the full diff of branch `sdlc/<story-key>` vs the default branch. Also scan
+  `PROGRESS/knowledge/` for prior review learnings on these files.
 - Write: `review.md` in the story directory; git commit(s) + PR on `sdlc/<story-key>`.
 
 ## Process

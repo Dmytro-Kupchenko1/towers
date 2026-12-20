@@ -10,6 +10,8 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
 ## Inputs / outputs
 
 - Read: `impl-plan.md` (+ `story-plan.md`, `story-evaluation.md`) in `PROGRESS/stories/<story-key>/`.
+  Also scan `PROGRESS/knowledge/` for prior learnings (gotchas, patterns) relevant
+  to the files you are about to touch.
 - Write: code/tests/data changes on branch `sdlc/<story-key>`, plus `impl-report.md`
   in the story directory. Do not commit (step 6 does that).
 
