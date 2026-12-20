@@ -1,7 +1,7 @@
 # BLOOMFALL — Technical Architecture Plan
 
 **Stack:** Godot 4.x (.NET build), C#, 2.5D presentation over a 2D/2.5D grid simulation, JSON/CSV data files.
-**Companion docs:** `BLOOMFALL_GDD.md` (v1.1) is the source of truth for all numbers; section refs (§) below point into it.
+**Companion docs:** `BLOOMFALL_GDD.md` (v1.2) is the source of truth for all numbers; section refs (§) below point into it. Where this doc resolves a GDD contradiction, it says so inline.
 
 ---
 
@@ -32,6 +32,7 @@ towers/
     ferals.json                  # C.2 archetypes, C.3 bleed numbers, C.8 caps
     tools.json                   # §9 seven tools, cooldowns, attunement rules
     fertility.json               # §7.1 bands → growth multipliers
+    mood.json                    # §3.13 Tree Mood bands → organism modifiers
     maps/heartwood.json          # grid size, Root Nodes, Vents, Heartwood, branch lattice, lanes
     waves/heartwood.json         # Appendix B wave table + rewards + dream triggers
     dreams/heartwood.json        # Appendix B dream script (3 dreams, option effects)
@@ -80,9 +81,22 @@ RunPhase: Scouting → Combat → Tending → Combat → ... → Victory | Defea
 ```
 
 - **Fixed 60 Hz tick** (`dt = 1/60`), accumulator in `_Process`; render interpolates between ticks.
-- **Combat:** sim steps. Sap trickle (1/8s, §7), corpse decay timers (45s piles, 90s rot threshold, §7.1), combat, spawns all advance.
-- **Tending:** sim **frozen** — player-paced per §4 ("pauses until Ready"). Player acts on the frozen snapshot: feed, graft, prune, plant, answer dreams. Growth-stage advancement and mutation-window resolution happen at the combat↔tending boundary.
+- **Combat:** sim steps. Sap trickle (1/8s, §7), corpse decay timers (45s piles, 90s rot threshold, §7.1), combat, spawns, tool cooldowns all advance.
+- **Tending:** sim **frozen** — player-paced per §4 ("pauses until Ready"). "Frozen" means precisely: **zero tick advancement** — no time-based system moves (sap trickle, pile decay/age, rot thresholds, status durations, tool cooldowns). Corpses only age and rot *within* combat waves. `GameCommand`s apply **immediately to run state in deterministic input order**; boundary resolution reads that state. Growth-stage advancement and mutation-window resolution happen at the combat↔tending boundary.
 - **Scouting:** wave preview (composition, vents, season effects) — read-only state the HUD renders.
+
+**Phase action matrix (which `GameCommand`s are legal where):**
+
+| Action | Scouting | Combat | Tending |
+|---|---|---|---|
+| Plant organism (Sap) | ✗ | ✓ | ✓ |
+| Feed organism (Compost) | ✗ | ✓ | ✓ |
+| Grow/prune branch (Sap) | ✗ | ✓ | ✓ |
+| Bench graft (Compost) | ✗ | ✗ | ✓ |
+| Field graft (Graft Knife, 1/wave) | ✗ | ✓ | ✓ |
+| Tools (cooldowns tick only in Combat) | ✗ | ✓ | ✓ |
+| Dream choice (when scheduled) | ✗ | ✗ | ✓ |
+| Ready | ✗ | ✗ | ✓ |
 - **Boundary rules (deterministic):**
   - Wave start: contagion marking (C.5), At-Risk flags set, vent spawn queues armed.
   - Wave end: At-Risk organisms open mutation windows (C.1), Ferals resolve, season-turn check (piles surviving a turn → Rot tiles, §4/§7.1), dream event fires if scheduled (Appendix B).
@@ -99,6 +113,7 @@ RunPhase: Scouting → Combat → Tending → Combat → ... → Victory | Defea
 ### 3.3 Pathfinding — flow fields (§5, §10)
 
 - One BFS distance field from Heartwood over walkable tiles, recomputed when the obstacle set changes (branch grown/pruned, Maw planted/pruned/knocked). Obstacles = branch walls + Maw tiles.
+- **Unreachable-tile policy:** if a lane gets fully sealed (branch walls + Maws), BFS distance is unreachable for affected tiles; those enemies ignore remaining walls and beeline straight to Heartwood. Walls redirect, they never freeze an enemy.
 - Enemies follow the gradient with light local steering; no per-enemy A*.
 - **Movement archetypes:**
   - `Ground`: follows flow field; reroutes around Maws (GDD §6 Maw).
@@ -112,9 +127,9 @@ RunPhase: Scouting → Combat → Tending → Combat → ... → Victory | Defea
 Plain C# classes, pooled where hot. The view layer keeps `Dictionary<Entity, Node>` and syncs transforms each frame.
 
 - **Organism:** frame (Bulb/Stalk/Maw/Bloom/Spire — sockets per §6), organ slots (base organs or grafted hybrids), growth stage (Sprout→Juvenile→Mature→Ancient), fed-compost counter (over-feeding trigger C.1), kill-history ledger (drives cravings/spontaneous mutation and Soloist "strongest organ" copy), Feral state, Lantern coverage flag.
-- **Enemy:** §10 stats + behaviors (Corruptor soil-poison trail, Spore Thief sample-steal + flee, Siege Bellow knockback roar).
+- **Enemy:** §10 stats + behaviors (Corruptor soil-poison trail, Spore Thief organ-steal + flee, Siege Bellow knockback roar). **Spore Thief resolution (GDD §6/§10 ambiguity):** the Thief steals a *slotted organ* from a Mature organism — it converts to a bench sample on the rack, and is dropped by the Thief on kill (consistent with C.8's Feral-courier case).
 - **CorpsePile:** position, member count, age timer. Formed when a death lands within 1 tile of 2+ existing deaths (§7.1). States: Fresh → Decaying → RotTile (90s+ or survives season turn).
-- **RotTile:** toxic tile; organisms standing 10s begin Feral trigger (C.1); Corruptor poison creates them directly.
+- **RotTile:** toxic tile; organisms standing **10 consecutive seconds** begin Feral trigger (C.1) — stepping off and back on resets the counter; Corruptor poison creates them directly.
 - **Projectile:** pooled, straight/pierce/arc per organ.
 
 ### 3.5 Combat & statuses
@@ -130,6 +145,7 @@ Plain C# classes, pooled where hot. The view layer keeps `Dictionary<Entity, Nod
 - **CompostWallet:** pile decay 8/pile (+4% Fertility), Sickle harvest 12 (+0%), Maw eats at 1.5× decay rate (no Fertility), boss collapse 60, Feral kill dumps 15 (nightmare guard) / refunds organs.
 - **FertilityMeter:** 0–100. Bands → growth multipliers (×1.0/×1.25/×1.5/×2.0, §7.1). >60%: Rot blooms under corpses; >80% for a full wave: nightmare guard fires (C.1). Long Night starts at 80% and climbs +2%/wave (§11) — same meter, different init.
 - **Feeding:** 10 Compost per stage; >40 Compost in one tending phase = over-feeding trigger (C.1).
+- **Heartwood regen (GDD §5):** during Combat, +1 Sap Level per 15s while Fertility ≤60%, capped at max (100). Frozen during tending like everything else. Proposed default — tuning target.
 
 ### 3.7 Growth & spontaneous mutation (§6)
 
@@ -150,15 +166,15 @@ Plain C# classes, pooled where hot. The view layer keeps `Dictionary<Entity, Nod
 
 ```
 Healthy → Triggered (craving grays, shake, sub-bass cue)
-        → [save window: one tending phase — Lantern adjacent / moved / harvested]
+        → [save window: one tending phase — Lantern within 2 tiles / moved / harvested]
         → AtWaveEnd: Feral(archetype) | reverted
 Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | saved
 ```
 
-- **Triggers (C.1), all deterministic:** toxic soil (10s on Rot tile), over-feeding (>40 Compost/tending or 3 waves unharvested), ancient corruption (Ancient + 3 Corruptor kills or 2 Rot stands), nightmare guard (>80% a full wave → random organism, rot-geyser; killing it vents −15% Fertility + 15 Compost), wild-graft 10% roll, contagion (At-Risk within 2 tiles at wave start, Lantern blocks radius).
-- **Archetypes (C.2):** flavor = dominant organ at mutation. MVP: Gnasher + Leacher only; Bloomwreck/Sporetyrant data-ready. All Ferals: HP ×2 pre-mutation value, no stages, Shears kill for 100% refund.
-- **Sap bleed (C.3):** Leacher 2/s (capped at wave reward); any Feral within 3 tiles of a Root Node drains 1/s; kill refunds 50% stolen + drops organs.
-- **Resolutions (C.4):** kill / Shears / Lantern revert (one full wave adjacent → back to normal Ancient) / rot-feed 30 Compost → wild Spire hybrid (~40% success, C.9) / let it run.
+- **Triggers (C.1), all deterministic:** toxic soil (10 consecutive seconds on Rot tile), over-feeding (>40 Compost/tending or 3 waves unharvested), ancient corruption (Ancient + 3 Corruptor kills or 2 Rot stands), nightmare guard (>80% a full wave → random organism, rot-geyser; killing it vents −15% Fertility + 15 Compost), wild-graft 10% roll, contagion (At-Risk within 2 tiles at wave start, Lantern blocks radius).
+- **Archetypes (C.2):** flavor = dominant organ at mutation. MVP: Gnasher + Leacher only; Bloomwreck/Sporetyrant data-ready. All Ferals: HP ×2 pre-mutation value (resolves the GDD C.2 table's ×1.5/×2 vs. blanket ×2 contradiction — blanket ×2 wins; GDD fixed in v1.2), no stages, Shears kill for 100% refund.
+- **Sap bleed (C.3):** Leacher 2/s (capped at wave reward; resolves the GDD C.2 "4/s" vs. C.3 "2/s" contradiction — 2/s wins, GDD fixed in v1.2); any Feral within 3 tiles of a Root Node drains 1/s; kill refunds 50% stolen + drops organs.
+- **Resolutions (C.4):** kill / Shears / Lantern revert (one full wave within 2 tiles → back to normal Ancient) / rot-feed 30 Compost (**only while Fertility <60%**, C.4) → wild Spire hybrid (~40% success, C.9) / let it run.
 - **Guardrails (C.8):** cap 3 active (dream B → 4; 4th trigger → +10% Fertility instead); same-archetype pair merges into **Brood** (1.6× HP, both drops); Feral-on-Root-Node blocks node but never fully soft-locks; Feral+Spore Thief courier case.
 - **Choir synergy (C.6):** Soloist prefers Feral archetype organ when any Feral alive; wave-10 echoes spawn as mini-Ferals (half HP, no contagion) when Fertility >70%.
 
@@ -168,25 +184,39 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 - Season turn at waves 4/8/12 boundaries (map-dependent): modifiers escalate, surviving piles → Rot tiles.
 - Pressure waves (4, 8, 11): economy-targeting compositions.
 - `DreamEvent`: after-wave script (Appendix B) → two-option modal; options apply `RunModifiers` (boons/curses: growth+, Fertility start+, composition reveal, extra samples, Sap Level+, Enraged Soloist params, Feral cap+). Modifiers are objects the sim queries — not hardcoded branches.
-- **First-loss mercy:** losing to the Soloist once re-fights from wave 11 with +20 Sap (Appendix B) — run snapshot/restore at wave-11 boundary.
-- **Endless "The Long Night"** (§11, post-1.0): same director, season schedule = none, Fertility init 80% +2%/wave.
+- **First-loss mercy:** losing to the Soloist once re-fights from wave 11 with +20 Sap (Appendix B) — a full `RunState` snapshot (§5) is written at the wave-11 boundary; restore is bit-identical.
+- **Endless "The Long Night"** (§11, post-1.0): same director, season schedule = none, Fertility init 80% +2%/wave, **capped at 100%**.
 
 ### 3.11 Soloist boss (Appendix B)
 
 - 300 HP, walks lane, ignores branches, immune to knockback.
 - **Copy mechanic:** at 100/60/20% HP (Enraged: every 10% → 4 rewrites) copies the player's single highest-DPS **organ** (A.9 rule — never a full hybrid); prefers a live Feral's archetype organ (C.6). Sim tracks `PlayerHighestDpsOrgan` + `FeralArchetypeOrgan` for the boss to read.
 - Escort squads of 8 Cinderlings at 60%/20%.
-- Death → giant corpse pile → auto-compost 60 Compost + 3 Seeds (dream B → 5).
+- Death → giant corpse pile → auto-compost 60 Compost + 3 Seeds (dream B → 5) + drops any two table organs the player is missing (GDD §6.1).
 
 ### 3.12 Tools (§8, §9)
 
 - `ToolBelt`: all seven tools always carried; per-hero attunement set (−30% cooldown, +50% effect); meta trims stack to a **−50% total cap** (§14).
 - Each tool = cooldown + targeting mode + effect: Sickle (AoE harvest at cursor), Shears (cut branch/organism/Feral, 50%/100% refund), Graft Knife (field graft, 1/wave), Lantern (placed zone: slow/reveal/block Feral), Wheelbarrow (drag corpse), Rain Calling (season modifier override), Seed Cache (bank a seed's next cost).
-- Cooldowns tick only during Combat (tending is frozen — tools are wave-tempo resources).
+- Cooldowns tick only during Combat (tending is frozen — tools are wave-tempo resources). Consequence (resolves GDD C.9's "longer than a tending phase" comparison, which is meaningless under frozen tending): a 90s cooldown ≈ 1–2 combat waves, so Lantern revert is a deliberate tempo investment, never free every wave.
 
-### 3.13 Deterministic RNG
+### 3.13 Tree Mood (§5)
 
-`Rng` = seeded xoshiro/PCG per run; every stochastic system (25% secondary drops, wild-graft rolls, rot-feed 40%, nightmare-guard target pick) draws from it. Weekly seeded challenges (§11) = shared seed + shared wild-graft table. No `System.Random` unseeded anywhere in sim.
+`TreeMood` is a sim-owned system — Mood is **mechanical**, not just audio garnish (GDD §5: mood "passively buffs or debuffs all organisms — a global risk meter the player steers").
+
+- Mood = pure deterministic function of (Sap Level %, Fertility, Season); exposed for the HUD and read by `AudioDirector` (§4.2).
+- Proposed default state machine (data-driven via `data/mood.json`, tunable):
+  - **Thriving** — Sap Level ≥70% AND Fertility in the 40–60% band → all organisms +10% attack RATE.
+  - **Wary** — otherwise safe (Sap Level ≥70%, or Fertility 20–60%) → no modifier.
+  - **Afraid** — Sap Level <70% → all organisms −10% attack RATE.
+  - **Dormant** — Sap Level <30% → −20% attack RATE and −25% growth speed.
+- Modifiers apply sim-side in `DamagePipeline` (RATE) and `GrowthSystem` (growth speed); audio only reads the state. Exact bands/numbers are a tuning target — ship defaults, not hardcoded constants.
+
+### 3.14 Deterministic RNG & determinism contract
+
+- `Rng` = seeded xoshiro/PCG per run, split into **named streams** derived from the run seed (`drops`, `wild-graft`, `rot-feed`, `nightmare-target`, `contagion`) so one system's draw count can't shift another's randomness — keeps balance sims and weekly challenges stable across content changes.
+- Every stochastic system (25% secondary drops, wild-graft rolls, rot-feed 40%, nightmare-guard target pick) draws from its stream. No `System.Random` unseeded anywhere in sim.
+- **Determinism contract:** same seed + same build + same `GameCommand` sequence → identical final state hash. Sim rule code uses only `+ − × ÷ sqrt` and table lookups — no transcendentals, no platform-dependent float paths. MVP contract is same-platform; cross-platform (Switch 2/tablet) verification is a pre-1.0 gate for the weekly challenge (§11).
 
 ---
 
@@ -203,7 +233,7 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 ### 4.2 Audio director (§12)
 
 - `AudioDirector` autoload: tree drone stem whose **key/mode shifts with Tree Mood** (Thriving/Wary/Afraid/Dormant); tape-hiss layer mixed by Sap Level (music literally decays); enemy waves silent except Choir singing stems; Feral pre-mutation sub-bass cue tied to the drone going minor (C.7).
-- Mood = pure function of (Sap Level, Fertility, Season) — sim exposes it, audio just reads it.
+- Mood = pure function of (Sap Level, Fertility, Season) — sim exposes it (§3.13), audio just reads it; the mechanical organism buffs/debuffs are sim-side, not audio-side.
 
 ### 4.3 UI (grown-not-drawn, §12)
 
@@ -221,7 +251,7 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 
 - `user://saves/grove.json` — meta-save: Seeds, seed-pool unlocks, tool cooldown trims, companions, Codex discoveries, win count / grove-health visual state, and **Tree memory**: per-map branch-lattice shapes persist between runs (§5 "The Tree Remembers") — the map JSON is a template, the save overlays player-shaped walls.
 - `user://saves/settings.json` — audio/video/keybinds.
-- Runs are ephemeral in-memory; the only persisted run artifact is the wave-11 mercy checkpoint (Appendix B). Grove sharing / leaderboards (post-1.0) get a separate server-side schema.
+- **`RunState` is a fully serializable aggregate** — grid + branch lattice, all entities (organisms, enemies, piles, rot tiles, projectiles), wallets, Fertility, Feral state machines, dream choices, season state, and **RNG stream positions**. The wave-11 mercy checkpoint (§3.10) is a versioned JSON snapshot of it; restore is bit-identical. Runs are otherwise ephemeral in-memory. Grove sharing / leaderboards (post-1.0) get a separate server-side schema.
 
 ---
 
@@ -236,6 +266,8 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 | Economy | Trickle yields 7–11 Sap/wave; pile yields (8 decay / 12 harvest / Maw 1.5×); feeding 10/stage; leak damage table; wave rewards +30→+90 |
 | Fertility | Band→multiplier mapping; >60% rot bloom; >80% nightmare guard fires exactly once per wave |
 | Contagion (C.5) | Same seed + same board → identical At-Risk set and Feral outcomes; Lantern blocks radius; cap/brood/merge rules |
+| Determinism | Same seed + same bot input → identical final state hash across two full 12-wave runs; wave-11 mercy snapshot restores bit-identical |
+| Data integrity | All `data/` files load with schema validation; referential integrity (every wave enemy exists in `enemies.json`, every drop-table organ in `organs.json`, 45 hybrid pair coverage, dream effect ids exist in `RunModifiers`) |
 | Run flow | Soft-lock guard triggers; first-loss mercy resumes at wave 11 with +20 Sap; boss escort/copy thresholds |
 | Headless auto-play | Naive bot completes 12 Heartwood waves — smoke test + balance telemetry |
 
@@ -255,10 +287,11 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 
 | # | Milestone | GDD coverage | Exit criterion |
 |---|---|---|---|
-| M0 | Project skeleton: sln, Godot project + Sim lib ref, grid render, flow field, Cinderlings walk North vent → Heartwood, leak damage, Sap Level | §5, §10 | You can watch a wave march and lose HP |
-| M1 | Plant & kill: Root Node placement, Bulb+Thorn, projectiles, corpse piles, Sap/Compost wallets, wave-1 loop | §6, §7 | Wave 1 playable end-to-end |
+| M0 | Project skeleton: sln, Godot project + Sim lib ref, CI (build + xunit + data-integrity checks), grid render, flow field, Cinderlings walk North vent → Heartwood, leak damage, Sap Level | §5, §10 | You can watch a wave march and lose HP |
+| M1 | Plant & kill: Root Node placement, Bulb+Thorn, projectiles, corpse piles, Sap/Compost wallets, wave-1 loop, **sprite-sheet cut pass for Bulb/Stalk/Maw + Cinderling/Husk (§9 art risk — budgeted here, not M7)** | §6, §7 | Wave 1 playable end-to-end with production sprites |
 | M2 | Fertility gamble: meter, rot tiles, Sickle, feeding + growth stages, band multipliers, Corruptor soil poison | §7.1, wave 4 | The core tension loop exists |
-| M3 | Run structure: WaveDirector, tending phase (frozen sim + Ready), vents, Eternal Summer, wave rewards, soft-lock guard, dream framework + 3 dreams, all 6 enemies (air/burrow/steal behaviors) | §4, Appendix B | Full 12-wave Heartwood run runs |
+| M3 | Run structure: WaveDirector, tending phase (frozen sim + Ready + action matrix), vents, Eternal Summer, wave rewards, soft-lock guard, RunState snapshot/restore | §4, Appendix B | Full 12-wave Heartwood run loop |
+| M3b | Enemies & dreams: all 6 enemy behaviors (air/burrow/steal/poison/knockback), dream framework + 3 dreams | §4, Appendix B | Full Heartwood roster + dream script live |
 | M4 | Grafting: sample rack + drop table, bench scene, 12 MVP grafts (A.7), Graft Knife field graft, Codex stub, socket UI | §6, A.7 | Signature mechanic live |
 | M5 | Ferals: trigger set (toxic soil, over-feed, contagion, nightmare guard), Gnasher + Leacher, sap bleed, Lantern revert, brood/cap | Appendix C | Rot has teeth and a payout |
 | M6 | Boss & endings: Soloist copy + escorts + wave-10 echoes, win = Seeds, first-loss mercy, 5 tutorial beats | Appendix B | Complete vertical slice |
@@ -281,7 +314,7 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 **Architecture-specific risks:**
 - *2.5D art pipeline:* concept JPEGs are not sprites. Need a cut/rig pass (sprite sheets per frame×stage×organ, or 3D cutouts). Budget it in M1, not M7.
 - *Sim/view desync:* single source of truth = sim; views are read-only projections. Never let UI mutate sim state directly except through `GameCommand`s.
-- *Data drift:* one canonical `data/` folder, sync script into the Godot project, tests load the same files.
+- *Data drift:* one canonical `data/` folder, sync script into the Godot project, tests load the same files; the sim validates every data file at load time (schema + referential integrity) so malformed content fails fast with a clear error instead of corrupting a run.
 
 ---
 

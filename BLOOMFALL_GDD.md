@@ -1,6 +1,8 @@
 # BLOOMFALL
-**A living-tower defense game — Full Design Specification v1.1**
+**A living-tower defense game — Full Design Specification v1.2**
 
+> **v1.2 changelog:** resolved Leacher drain contradiction (C.2's 4/s → 2/s, matching C.3); Feral blanket HP ×2 rule is canonical (C.2 table aligned); Lantern save/revert radius unified to 2 tiles (C.1/C.4); Spore Thief steals a *slotted organ* that converts to a bench sample (§10/C.8); C.9 Lantern-cooldown rationale restated for combat-only cooldown ticking (tending is frozen).
+>
 > **v1.1 changelog:** resolved the season-structure contradiction (§4/§11); added the Organ Sample drop table (§6); defined economy numbers — Sap trickle, corpse/fertility model, growth curve (§7.1); clarified Sap vs. Sap Level (§7); hero tool-attunement model (§8/§9); enemy stat + leak-damage block (§10); balance guardrail fixes — Flailcap, Hunter's Lash, effective-DPS rule (A.1/A.3/A.9); deterministic Feral contagion (C.1/C.5/C.7); Nightmare spiral-breaker mechanism (Appendix B); Dream 10 Option B rebalance; MVP scope calls (§15).
 
 ---
@@ -209,7 +211,7 @@ Active abilities on cooldown — **every Gardener carries all seven** (§8). Eac
 | **Ash Moth** | 25 | Fast | 3 | Flying, ignores branches | Hum/Stalk (anti-air only) |
 | **Burrower** | 40 | Medium | 4 | Tunnels past first organism line | Eye + Rootlock |
 | **Corruptor** | 50 | Slow | 3 | Poisons soil tiles as it walks — attacks your *economy* | Kill at range; Lantern zones |
-| **Spore Thief** | 30 | Very fast | 2 | Steals an Organ Sample from a Mature organism and flees | Chokepoints, Lure |
+| **Spore Thief** | 30 | Very fast | 2 | Steals a slotted organ from a Mature organism (converts to a bench sample; dropped on kill) and flees | Chokepoints, Lure |
 | **Siege Bellow** | 120 | Slow | 5 | Sonic roar that knockbacks organisms one tile | Branch mazes to absorb knockback |
 | **Soloist (boss)** | 300 | Slow | 25 | Uses a graft of your own killed organisms; adapts mid-fight by copying your strongest organ | Spread damage; don't let one organism dominate |
 
@@ -482,7 +484,7 @@ Ferals are organisms that mutated *downward*: powerful, hungry, and no longer on
 | **Wild graft failure** | 10% roll on the Wild Table → hybrid spawns Feral instantly. | High-variance drama; killing it refunds both parent organs. |
 | **Lantern absence** | An organism within 2 tiles of a Feral at wave start is marked **At Risk** — deterministic, no hidden rolls (see C.5). | Feral is contagious — the only way it spreads. |
 
-**Mutation window:** once triggered, the organism has **one tending phase** to be saved (Lantern placed adjacent, or moved/harvested). If the window passes, it Ferals at wave start. This makes Feral a *warning*, never a surprise.
+**Mutation window:** once triggered, the organism has **one tending phase** to be saved (Lantern placed within 2 tiles, or moved/harvested). If the window passes, it Ferals at wave start. This makes Feral a *warning*, never a surprise.
 
 ### C.2 Feral archetypes
 
@@ -490,8 +492,8 @@ A Feral's flavor is determined by its dominant organ at mutation time:
 
 | Archetype | From dominant organ | Stats | Behavior |
 |---|---|---|---|
-| **Gnasher** | Thorn, Lash, Spit | 20 DMG, 1.1 RATE, RNG 2; HP ×1.5 | Charges the nearest **branch**, hacks it down (branch HP 100), then attacks organisms |
-| **Leacher** | Leech, Eye | 14 DMG/s drain, RNG 3 | Saps **Sap at 4/sec** from the Heartwood trickle and any Blood-organ income; hides behind enemies, drains from range |
+| **Gnasher** | Thorn, Lash, Spit | 20 DMG, 1.1 RATE, RNG 2; HP ×2 | Charges the nearest **branch**, hacks it down (branch HP 100), then attacks organisms |
+| **Leacher** | Leech, Eye | 14 DMG/s drain, RNG 3 | Saps **Sap at 2/sec** from the Heartwood trickle and any Blood-organ income; hides behind enemies, drains from range |
 | **Bloomwreck** | Beacon, Bloom, Hum | 12 DMG pulse, RNG 2 radius | Corrupts soil in a 2-tile radius as it walks (+8% Fertility per 10s); *buffs other Ferals +20%* |
 | **Sporetyrant** | Rootlock, Lure, Maw | 18 DMG, 0.9 RATE, RNG 1; HP ×2 | Roots your organisms 1.5s every 5s; eats corpse piles whole (denies you Compost) |
 
@@ -543,5 +545,5 @@ The Soloist's copy mechanic prefers Ferals: if any Feral is alive at boss spawn,
 
 - Competent player encounters **2–4 Ferals per run**; careless players 6+.
 - Feral kill should net positive Sap (refund + organs) but negative tempo (combat attention diverted from the wave).
-- Lantern revert should feel like a skill play, not a default — its cooldown (90s) is longer than a tending phase.
+- Lantern revert should feel like a skill play, not a default — its cooldown (90s of combat time) spans roughly one to two waves, since cooldowns only tick during combat (tending is frozen).
 - Rot-feed gamble succeeds ~40% of the time; the 60% failure spawns a Brood, not a wipe.
