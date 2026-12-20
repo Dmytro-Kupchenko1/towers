@@ -37,11 +37,24 @@ public partial class ViewSyncNode : Node2D
             EnemyView view = pair.Value;
             if (view.Node is null)
             {
-                Node2D node = new();
+                EnemyViewNode node = new();
                 AddChild(node);
                 view.Node = node;
             }
             view.Node.Position = view.RenderPosition;
         }
+    }
+}
+
+/// <summary>
+/// Visual for a pooled enemy view: an ember-colored dot with a dark outline
+/// (M0 Cinderling stand-in; enemies.json carries no color field yet).
+/// </summary>
+public partial class EnemyViewNode : Node2D
+{
+    public override void _Draw()
+    {
+        DrawRect(new Rect2(-8, -8, 16, 16), new Color(0.85f, 0.35f, 0.2f));
+        DrawRect(new Rect2(-8, -8, 16, 16), new Color(0.45f, 0.12f, 0.06f), false, 2f);
     }
 }
