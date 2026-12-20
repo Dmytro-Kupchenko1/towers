@@ -69,6 +69,14 @@ scope ambiguity, missing auth).
   (test-first if behavior changes, writes `impl-report.md`) → step 6
   review/commit/PR. Steps 1–4 are skipped. If scope grows beyond the criteria,
   the implementer reports `BLOCKED` and the story is promoted to the full lane.
+  Eligibility is decided by the mechanical table in WP-6 (SDLC-IMPROVEMENTS-PLAN),
+  recorded as `lane-rationale:` in the story frontmatter.
+- **Hotfix lane** (post-merge polish, decided 2026-12-20 — WP-7): direct-to-main
+  commits allowed **after a story's PR merged** for: view/bug fixes to the
+  just-shipped story, docs, and knowledge. Constraints: conventional commit
+  messages, no new features, no sim-rule changes, knowledge entry appended when
+  a learning is made, `PROGRESS/INDEX.md` untouched. The six M0-003 post-merge
+  commits (`b651fac`…`5722790`) are retroactively accepted under this lane.
 
 ## Knowledge read-back
 

@@ -136,6 +136,12 @@ yourself for trivial cases) whenever the situation calls for them:
 ## Rules
 
 - Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR only.
+- **Abort-recovery:** after any aborted/interrupted dispatch (or at the start of a
+  session), run `sdlc-status` (or `storyboard report` once WP-3 lands) and state the
+  board — states, last artifact, resume point — before taking the next action. An
+  interrupted run must never leave the board unstated (M1-001 lesson).
+- **No polling:** background sub-agents notify natively when they finish; never
+  re-dispatch or spin on a running sub-agent. Wait for its result message.
 - Trust artifacts, not replies: verify a step's artifact (and its verdict line)
   before proceeding on the sub-agent's word.
 - All story files live in `PROGRESS/stories/<story-key>/`; shared knowledge in

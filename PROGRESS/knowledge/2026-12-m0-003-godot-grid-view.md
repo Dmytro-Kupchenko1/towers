@@ -1,4 +1,5 @@
 # Knowledge — M0-003 Godot grid view (2026-12-20)
+verified-on: 2026-12-20
 
 Story: M0-003-godot-grid-view (PR https://github.com/Dmytro-Kupchenko1/towers/pull/3, merged
 ad7f135; branch sdlc/M0-003-godot-grid-view).

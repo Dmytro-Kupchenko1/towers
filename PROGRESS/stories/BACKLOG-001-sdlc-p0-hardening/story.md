@@ -1,8 +1,13 @@
 ---
 story-key: BACKLOG-001-sdlc-p0-hardening
-state: in progress
+state: done
 depends-on: []
 ---
+
+> **Resolution (2026-12-20):** landed via main, branch empty of unmerged work —
+> `sdlc/BACKLOG-001-sdlc-p0-hardening` (71f2b1c) is an ancestor of main; the
+> deliverables (.opencode skills/CI/arch guards) shipped on main. Closed done per
+> SDLC-IMPROVEMENTS-PLAN WP-8. Branch deleted; remote branch never existed.
 
 # User Story: SDLC P0 hardening — verdict contract, status/resume, CI, architecture guards
 
