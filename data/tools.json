@@ -1,0 +1,18 @@
+{
+  "$comment": "GDD §9: every Gardener carries all seven; each hero is attuned to two (−30% cooldown, +50% effect). Combined cap −50% (§8/§14).",
+  "tools": [
+    { "id": "sickle",       "name": "Sickle",        "effect": "instant AoE harvest of corpses in radius; converts to Compost, clears rot risk" },
+    { "id": "prune_shears", "name": "Prune Shears",  "effect": "cut a branch or organism instantly, refunding 50%" },
+    { "id": "graft_knife",  "name": "Graft Knife",   "effect": "field-graft two organs without the bench; one combo per wave" },
+    { "id": "lantern",      "name": "Lantern",       "effect": "placed light: slows, reveals, prevents Feral mutation in radius" },
+    { "id": "wheelbarrow",  "name": "Wheelbarrow",   "effect": "drag a corpse anywhere (fertility bombs or feed a Maw)" },
+    { "id": "rain_calling", "name": "Rain Calling",  "effect": "one-time season modifier override; on fixed-season maps (Heartwood tutorial) clears one active hazard effect for the wave" },
+    { "id": "seed_cache",   "name": "Seed Cache",    "effect": "bank one organism seed to skip its next-wave cost" }
+  ],
+  "attunement": {
+    "attuned_cooldown_multiplier": 0.7,
+    "attuned_effect_multiplier": 1.5,
+    "grove_trim_max": 0.2,
+    "combined_cooldown_cap": 0.5
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$comment": "GDD Appendix A: all 45 hand-authored combos + wild-graft rules (A.8). TODO: populate from Appendix A.",
+  "combos": [],
+  "wildGraft": {
+    "$comment": "A.8 — random-result wild grafts for the desperate",
+    "rules": []
+  }
+}

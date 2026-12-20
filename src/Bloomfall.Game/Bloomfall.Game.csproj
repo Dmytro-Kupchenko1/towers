@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+
+  <PropertyGroup>
+    <!-- Godot 4.8 / GodotSharp 4.8.0 requires net10.0. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Bloomfall.Game</RootNamespace>
+    <!-- Thin renderer/input shell over Bloomfall.Sim (ARCHITECTURE §1). -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Bloomfall.Sim/Bloomfall.Sim.csproj" />
+  </ItemGroup>
+
+</Project>

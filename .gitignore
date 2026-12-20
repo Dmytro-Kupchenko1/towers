@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+!import/
+
+# .NET / Mono
+bin/
+obj/
+*.user
+
+# IDE
+.idea/
+.vs/
+.vscode/
+
+# OS
+.DS_Store

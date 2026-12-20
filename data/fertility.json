@@ -1,0 +1,30 @@
+{
+  "$comment": "GDD §7.1 economy numbers.",
+  "fertility_bands": [
+    { "min": 0.0, "max": 0.2, "growth_multiplier": 1.0,  "risk": "safe" },
+    { "min": 0.2, "max": 0.4, "growth_multiplier": 1.25, "risk": "safe" },
+    { "min": 0.4, "max": 0.6, "growth_multiplier": 1.5,  "risk": "safe_optimal_banking_band" },
+    { "min": 0.6, "max": 0.8, "growth_multiplier": 2.0,  "risk": "rot_tiles_bloom_feral_triggers_armed" },
+    { "min": 0.8, "max": 1.0, "growth_multiplier": 2.0,  "risk": "nightmare_guard_active_rot_everywhere" }
+  ],
+  "corpse_pile": {
+    "decay_seconds": 45,
+    "rot_threshold_seconds": 90,
+    "decay_banks_compost": 8,
+    "decay_fertility_gain": 0.04,
+    "sickle_banks_compost": 12,
+    "sickle_fertility_prorated_by_age": true,
+    "sickle_fertility_cap": 0.04,
+    "survives_season_turn_becomes_rot": true
+  },
+  "maw": {
+    "eat_radius_tiles": 1,
+    "eat_decay_rate_multiplier": 1.5,
+    "eat_fertility_gain": 0.0
+  },
+  "feeding": {
+    "compost_per_growth_stage": 10,
+    "overfeed_trigger_compost_per_tending_phase": 40
+  },
+  "sap_trickle_seconds": 0.125
+}

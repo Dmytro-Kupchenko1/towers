@@ -1,0 +1,18 @@
+{
+  "$comment": "Heartwood wave table (GDD Appendix B). Rewards: +30 Sap at wave 1 rising to +90 at wave 11 (§7.1). TODO: exact per-wave composition, vents, dream triggers.",
+  "waves": [
+    { "wave": 1,  "sap_reward": 30 },
+    { "wave": 2,  "sap_reward": 36 },
+    { "wave": 3,  "sap_reward": 42 },
+    { "wave": 4,  "sap_reward": 48 },
+    { "wave": 5,  "sap_reward": 54 },
+    { "wave": 6,  "sap_reward": 60 },
+    { "wave": 7,  "sap_reward": 66 },
+    { "wave": 8,  "sap_reward": 72 },
+    { "wave": 9,  "sap_reward": 78 },
+    { "wave": 10, "sap_reward": 84 },
+    { "wave": 11, "sap_reward": 90 }
+  ],
+  "vents_by_wave": {},
+  "$comment_rewards": "Linear interpolation 30→90 is a placeholder; confirm against Appendix B."
+}

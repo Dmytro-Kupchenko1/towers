@@ -1,0 +1,10 @@
+{
+  "$comment": "GDD §6 frame table. Sockets = organ slot count.",
+  "frames": [
+    { "id": "bulb",  "name": "Bulb",  "role": "standard",   "sockets": 2, "notes": "Cheap, fast-growing baseline" },
+    { "id": "stalk", "name": "Stalk", "role": "long_range", "sockets": 3, "notes": "Fragile, tall, hits air units" },
+    { "id": "maw",   "name": "Maw",   "role": "melee_aura", "sockets": 2, "notes": "Only frame plantable on open lane tiles; blocks the tile (enemies reroute); eats corpse piles/rot tiles within 1 tile at 1.5x decay Compost rate; primary fertility sink" },
+    { "id": "bloom", "name": "Bloom", "role": "support",    "sockets": 3, "notes": "No attack; buffs neighbors" },
+    { "id": "spire", "name": "Spire", "role": "elite",      "sockets": 4, "notes": "Late-run only; costs Compost to plant" }
+  ]
+}

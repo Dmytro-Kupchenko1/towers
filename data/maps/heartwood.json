@@ -1,0 +1,10 @@
+{
+  "$comment": "Heartwood MVP map (ARCHITECTURE §3.2, GDD §5). TODO: exact lattice/Root Node positions.",
+  "id": "heartwood",
+  "grid": { "width": 24, "height": 16 },
+  "root_nodes": 8,
+  "lanes": 2,
+  "vents": ["vent_a", "vent_b"],
+  "heartwood": { "sap_level": 100 },
+  "seasons": "fixed"
+}
