@@ -82,7 +82,7 @@ public partial class GridRenderer : Node2D
                 Rect2 tile = new(x * size, y * size, size, size);
                 bool lane = layout.LaneTiles.Contains(new Vec2i(x, y));
                 DrawRect(tile, lane ? LaneColor : TileColor);
-                DrawRect(tile, Colors.Black, width: 1f); // subtle grid lines
+                DrawRect(tile, Colors.Black, false, 1f); // subtle grid lines (outline; filled ignores width)
             }
         }
 
