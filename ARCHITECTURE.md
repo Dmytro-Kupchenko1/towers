@@ -1,7 +1,7 @@
 # BLOOMFALL — Technical Architecture Plan
 
 **Stack:** Godot 4.x (.NET build), C#, 2.5D presentation over a 2D/2.5D grid simulation, JSON/CSV data files.
-**Companion docs:** `BLOOMFALL_GDD.md` (v1.2) is the source of truth for all numbers; section refs (§) below point into it. Where this doc resolves a GDD contradiction, it says so inline.
+**Companion docs:** `BLOOMFALL_GDD.md` (v1.3) is the source of truth for all numbers; section refs (§) below point into it. Where this doc resolves a GDD contradiction, it says so inline.
 
 ---
 
@@ -142,7 +142,7 @@ Plain C# classes, pooled where hot. The view layer keeps `Dictionary<Entity, Nod
 ### 3.6 Economy (§7, §7.1)
 
 - **SapWallet:** trickle 1/8s during combat only; wave rewards (+30→+90, Appendix B); Leech conversion; Leacher bleed (2/s from trickle + blood income, **capped at the wave's Sap reward**, C.3); soft-lock guard (+5 Sap/10s when player has no Sap and no organisms, Appendix B). Spending Sap never touches Sap Level (§7 naming rule).
-- **CompostWallet:** pile decay 8/pile (+4% Fertility), Sickle harvest 12 (+0%), Maw eats at 1.5× decay rate (no Fertility), boss collapse 60, Feral kill dumps 15 (nightmare guard) / refunds organs.
+- **CompostWallet:** pile decay 8/pile (+4% Fertility, age-prorated per GDD §7.1 v1.3: the Fertility tick scales with pile age, (age/45s) × 4%, capped +4% — a freshly killed pile harvested immediately contributes ≈ +0%), Sickle harvest 12, Maw eats at 1.5× decay rate (no Fertility), boss collapse 60, Feral kill dumps 15 (nightmare guard) / refunds organs.
 - **FertilityMeter:** 0–100. Bands → growth multipliers (×1.0/×1.25/×1.5/×2.0, §7.1). >60%: Rot blooms under corpses; >80% for a full wave: nightmare guard fires (C.1). Long Night starts at 80% and climbs +2%/wave (§11) — same meter, different init.
 - **Feeding:** 10 Compost per stage; >40 Compost in one tending phase = over-feeding trigger (C.1).
 - **Heartwood regen (GDD §5):** during Combat, +1 Sap Level per 15s while Fertility ≤60%, capped at max (100). Frozen during tending like everything else. Proposed default — tuning target.
@@ -181,11 +181,11 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 ### 3.10 Wave director & seasons (§4, §11, Appendix B)
 
 - `WaveDirector`: data-driven wave list (composition, vents, pressure flag, dream triggers, escort/echo rules). Season schedule from map bias: Heartwood = Eternal Summer (fixed), others per §11 table.
-- Season turn at waves 4/8/12 boundaries (map-dependent): modifiers escalate, surviving piles → Rot tiles.
-- Pressure waves (4, 8, 11): economy-targeting compositions.
+- Season turn at waves 4 and 8 boundaries (map-dependent): modifiers escalate, surviving piles → Rot tiles. (The Crown, post-MVP, loops the season schedule instead of a fixed 4/8 turn.)
+- Pressure waves (4, 8, 10): economy-targeting compositions (GDD §11/Appendix B).
 - `DreamEvent`: after-wave script (Appendix B) → two-option modal; options apply `RunModifiers` (boons/curses: growth+, Fertility start+, composition reveal, extra samples, Sap Level+, Enraged Soloist params, Feral cap+). Modifiers are objects the sim queries — not hardcoded branches.
 - **First-loss mercy:** losing to the Soloist once re-fights from wave 11 with +20 Sap (Appendix B) — a full `RunState` snapshot (§5) is written at the wave-11 boundary; restore is bit-identical.
-- **Endless "The Long Night"** (§11, post-1.0): same director, season schedule = none, Fertility init 80% +2%/wave, **capped at 100%**.
+- **Endless "The Long Night"** (§11, post-1.0): same director, season schedule = none, Fertility init 80% +2%/wave, **capped at 100%**. The >80% nightmare guard (C.1) is armed **from wave 2** (Fertility crosses 80% at wave 1's +2% tick), so the guard fires every wave by design; Maw consumption is the only reliable Fertility sink (guard kills vent −15% each).
 
 ### 3.11 Soloist boss (Appendix B)
 
@@ -196,7 +196,7 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 
 ### 3.12 Tools (§8, §9)
 
-- `ToolBelt`: all seven tools always carried; per-hero attunement set (−30% cooldown, +50% effect); meta trims stack to a **−50% total cap** (§14).
+- `ToolBelt`: all seven tools always carried; per-hero attunement set (−30% cooldown, +50% effect); meta trims are bounded separately: **−30% attunement + up to −20% Grove trim = −50% combined cap** (GDD §8/§14 v1.3 formula — additive, meta alone never exceeds −20%).
 - Each tool = cooldown + targeting mode + effect: Sickle (AoE harvest at cursor), Shears (cut branch/organism/Feral, 50%/100% refund), Graft Knife (field graft, 1/wave), Lantern (placed zone: slow/reveal/block Feral), Wheelbarrow (drag corpse), Rain Calling (season modifier override), Seed Cache (bank a seed's next cost).
 - Cooldowns tick only during Combat (tending is frozen — tools are wave-tempo resources). Consequence (resolves GDD C.9's "longer than a tending phase" comparison, which is meaningless under frozen tending): a 90s cooldown ≈ 1–2 combat waves, so Lantern revert is a deliberate tempo investment, never free every wave.
 
@@ -205,11 +205,12 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 `TreeMood` is a sim-owned system — Mood is **mechanical**, not just audio garnish (GDD §5: mood "passively buffs or debuffs all organisms — a global risk meter the player steers").
 
 - Mood = pure deterministic function of (Sap Level %, Fertility, Season); exposed for the HUD and read by `AudioDirector` (§4.2).
-- Proposed default state machine (data-driven via `data/mood.json`, tunable):
-  - **Thriving** — Sap Level ≥70% AND Fertility in the 40–60% band → all organisms +10% attack RATE.
-  - **Wary** — otherwise safe (Sap Level ≥70%, or Fertility 20–60%) → no modifier.
-  - **Afraid** — Sap Level <70% → all organisms −10% attack RATE.
+- Proposed default state machine (data-driven via `data/mood.json`, tunable). Bands are **ordered and disjoint** — evaluate top-down, first match wins (v1.3: the old Wary/Afraid/Dormant definitions overlapped):
   - **Dormant** — Sap Level <30% → −20% attack RATE and −25% growth speed.
+  - **Afraid** — Sap Level 30–69% → all organisms −10% attack RATE.
+  - **Thriving** — Sap Level ≥70% AND Fertility in the 40–60% band → all organisms +10% attack RATE.
+  - **Wary** — otherwise (Sap Level ≥70% with Fertility outside the 40–60% band) → no modifier.
+  - Season folds into the bands post-MVP (map-bias tint); MVP mood is a pure function of (Sap Level, Fertility).
 - Modifiers apply sim-side in `DamagePipeline` (RATE) and `GrowthSystem` (growth speed); audio only reads the state. Exact bands/numbers are a tuning target — ship defaults, not hardcoded constants.
 
 ### 3.14 Deterministic RNG & determinism contract
@@ -291,7 +292,7 @@ Healthy → AtRisk (contagion mark, C.5) → window at wave end → Feral | save
 | M1 | Plant & kill: Root Node placement, Bulb+Thorn, projectiles, corpse piles, Sap/Compost wallets, wave-1 loop, **sprite-sheet cut pass for Bulb/Stalk/Maw + Cinderling/Husk (§9 art risk — budgeted here, not M7)** | §6, §7 | Wave 1 playable end-to-end with production sprites |
 | M2 | Fertility gamble: meter, rot tiles, Sickle, feeding + growth stages, band multipliers, Corruptor soil poison | §7.1, wave 4 | The core tension loop exists |
 | M3 | Run structure: WaveDirector, tending phase (frozen sim + Ready + action matrix), vents, Eternal Summer, wave rewards, soft-lock guard, RunState snapshot/restore | §4, Appendix B | Full 12-wave Heartwood run loop |
-| M3b | Enemies & dreams: all 6 enemy behaviors (air/burrow/steal/poison/knockback), dream framework + 3 dreams | §4, Appendix B | Full Heartwood roster + dream script live |
+| M3b | Enemies & dreams: all 6 MVP enemy behaviors (fast swarm, armored, air, burrow, steal, poison — Siege Bellow's knockback roar is post-MVP), dream framework + 3 dreams | §4, Appendix B | Full Heartwood roster + dream script live |
 | M4 | Grafting: sample rack + drop table, bench scene, 12 MVP grafts (A.7), Graft Knife field graft, Codex stub, socket UI | §6, A.7 | Signature mechanic live |
 | M5 | Ferals: trigger set (toxic soil, over-feed, contagion, nightmare guard), Gnasher + Leacher, sap bleed, Lantern revert, brood/cap | Appendix C | Rot has teeth and a payout |
 | M6 | Boss & endings: Soloist copy + escorts + wave-10 echoes, win = Seeds, first-loss mercy, 5 tutorial beats | Appendix B | Complete vertical slice |

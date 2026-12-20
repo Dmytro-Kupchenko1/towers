@@ -1,6 +1,8 @@
 # BLOOMFALL
-**A living-tower defense game — Full Design Specification v1.2**
+**A living-tower defense game — Full Design Specification v1.3**
 
+> **v1.3 changelog:** consistency audit pass. MVP hero count aligned (§8↔§15: the vertical slice runs Maren; three heroes ship by 1.0). Tutorial Feral trigger set aligned (§15↔Appendix B↔ARCHITECTURE M5: toxic soil, over-feed, contagion, and the nightmare guard are all live in the tutorial; ancient corruption and wild grafts arrive later). Sickle harvest gets an explicit age-proration Fertility rule (§7.1) and tutorial beats 3/4 reordered so feeding is bankable. A.9 guardrail violations fixed — Sawtooth, Hunter's Lash, Shrieker, Flailcap, Bellydrum, Causticclaw, Mawgrip, Provoclash, Tripwire retuned; reference-wave target assumptions made explicit (A.9). Orphan "Vineyard line" → **Vambaro** (A.9). Cooldown cap stated as a formula (§8/§14: combined −50%, meta alone ≤ −20%). Rain Calling scope note (§9). Pressure-wave flag moved to wave 10 (§11↔Appendix B). Wave-2 split spawns defined; wave-3 Spit unlock marked as a scripted tutorial exception (§B). C.2 table shows HP ×2 on every row. Long Night sink/guard timing clarified (§11). Corruptor poison = pure Rot, no Fertility gain (§10). Soloist copy wording aligned to A.9/Appendix B (§10).
+>
 > **v1.2 changelog:** resolved Leacher drain contradiction (C.2's 4/s → 2/s, matching C.3); Feral blanket HP ×2 rule is canonical (C.2 table aligned); Lantern save/revert radius unified to 2 tiles (C.1/C.4); Spore Thief steals a *slotted organ* that converts to a bench sample (§10/C.8); C.9 Lantern-cooldown rationale restated for combat-only cooldown ticking (tending is frozen).
 >
 > **v1.1 changelog:** resolved the season-structure contradiction (§4/§11); added the Organ Sample drop table (§6); defined economy numbers — Sap trickle, corpse/fertility model, growth curve (§7.1); clarified Sap vs. Sap Level (§7); hero tool-attunement model (§8/§9); enemy stat + leak-damage block (§10); balance guardrail fixes — Flailcap, Hunter's Lash, effective-DPS rule (A.1/A.3/A.9); deterministic Feral contagion (C.1/C.5/C.7); Nightmare spiral-breaker mechanism (Appendix B); Dream 10 Option B rebalance; MVP scope calls (§15).
@@ -143,7 +145,7 @@ Kill a unique enemy → it drops an **Organ Sample**. At the Grafting Bench, com
 
 **Corpses, decay, harvest.** Enemies that die within 1 tile of 2+ others form a **corpse pile** (45s decay timer):
 - **Left to decay:** banks 8 Compost and adds **+4% Fertility** per pile. Death feeds everything.
-- **Sickle harvest (fresh pile):** banks **12 Compost**, +0% Fertility (nutrients extracted dry), clears the pile.
+- **Sickle harvest:** banks **12 Compost** and clears the pile. Its Fertility contribution is **prorated by pile age**: (age / 45s) × 4%, capped at +4% — a fresh harvest yields ~+0% ("nutrients extracted dry"), a pile near decay expiry yields nearly the full +4%. Harvesting always trades the pile's future Fertility for banked Compost now.
 - **Pile surviving a season turn or 90s+ alive:** becomes a **Rot tile** — toxic, triggers C.1 poisoning; Sickle clears it for 12 Compost.
 - **Maw:** eats piles/rot tiles within 1 tile at 1.5× decay Compost rate, no Fertility gain.
 
@@ -173,9 +175,9 @@ Riding 60–80% doubles growth — that is the gamble's prize. Rot is the price.
 | **Maren, the Pruner** | Sickle, Prune Shears | Combat-generalist; shapes paths mid-fight |
 | **Old Bram** | Lantern, Wheelbarrow | Economy/tank player; manipulates fertility directly |
 | **Isha the Grafted** | Graft Knife, Seed Cache | Mutation specialist; builds hybrids in real time |
-| **The Twin Seeds** | Two tiny bodies, split control | Hard mode; runs two micro-lanes at once — **post-launch** (split-control UI on tablet/Switch 2 is a major ask; MVP ships three heroes) |
+| **The Twin Seeds** | Two tiny bodies, split control | Hard mode; runs two micro-lanes at once — **post-launch** (split-control UI on tablet/Switch 2 is a major ask; the MVP ships Maren only, three heroes by 1.0 — §15) |
 
-**Tool model (resolves §8 vs §9):** every Gardener carries the **full seven-tool belt** (§9) — corpse harvest (Sickle) and rot response are never hero-gated. Each hero is *attuned* to two tools: attuned tools run **−30% cooldown and +50% effect**. Heroes level via meta-Grove, not runs; leveling only trims attuned cooldowns (capped at −50% total). The organisms are the power, the Gardener is the hands.
+**Tool model (resolves §8 vs §9):** every Gardener carries the **full seven-tool belt** (§9) — corpse harvest (Sickle) and rot response are never hero-gated. Each hero is *attuned* to two tools: attuned tools run **−30% cooldown and +50% effect**. Heroes level via meta-Grove, not runs; leveling only trims attuned cooldowns: **−30% attunement + up to −20% Grove trim = −50% combined cap** (§14). The organisms are the power, the Gardener is the hands.
 
 ### The Worldbark (semi-character)
 Speaks only in **dreams** between waves — short, impressionistic vignettes ("I dreamt of ash falling like snow. Plant something that hates silence."). Choices in dreams give run modifiers: boons, curses, or Codex lore. The tree's "voice" shifts as Sap drops — from poetry to fragments.
@@ -197,7 +199,7 @@ Active abilities on cooldown — **every Gardener carries all seven** (§8). Eac
 - **Graft Knife** — field-graft two organs without the bench (one combo per wave).
 - **Lantern** — placed light: slows, reveals, prevents Feral mutation in radius.
 - **Wheelbarrow** — drag a corpse anywhere (set up fertility bombs or feed a Maw).
-- **Rain Calling** — one-time season modifier override (summer downpour ends a drought wave).
+- **Rain Calling** — one-time season modifier override (summer downpour ends a drought wave). Fixed-season maps (the Heartwood tutorial) have no season to override — there it clears one active hazard effect for the wave instead.
 - **Seed Cache** — bank one organism seed to skip its next-wave cost.
 
 ---
@@ -210,10 +212,10 @@ Active abilities on cooldown — **every Gardener carries all seven** (§8). Eac
 | **Husk** | 90 (armored) | Slow | 6 | Slow armored tank | Acid (Spit), crit (Eye) |
 | **Ash Moth** | 25 | Fast | 3 | Flying, ignores branches | Hum/Stalk (anti-air only) |
 | **Burrower** | 40 | Medium | 4 | Tunnels past first organism line | Eye + Rootlock |
-| **Corruptor** | 50 | Slow | 3 | Poisons soil tiles as it walks — attacks your *economy* | Kill at range; Lantern zones |
+| **Corruptor** | 50 | Slow | 3 | Poisons soil tiles as it walks (rot without corpses: no Compost, no Fertility — pure hazard) — attacks your *economy* | Kill at range; Lantern zones |
 | **Spore Thief** | 30 | Very fast | 2 | Steals a slotted organ from a Mature organism (converts to a bench sample; dropped on kill) and flees | Chokepoints, Lure |
 | **Siege Bellow** | 120 | Slow | 5 | Sonic roar that knockbacks organisms one tile | Branch mazes to absorb knockback |
-| **Soloist (boss)** | 300 | Slow | 25 | Uses a graft of your own killed organisms; adapts mid-fight by copying your strongest organ | Spread damage; don't let one organism dominate |
+| **Soloist (boss)** | 300 | Slow | 25 | Uses a graft of your own killed organisms; adapts mid-fight by copying your single highest-DPS **organ** (A.9 — never a full hybrid) | Spread damage; don't let one organism dominate |
 
 **Leak rule:** an enemy that reaches the Heartwood deals its leak damage to Sap Level and is consumed (vanishes into the bark). Heartwood starts at 100 Sap Level. Reference scale: one Bulb+Thorn (~12 DPS) kills a Cinderling in ~2s.
 
@@ -235,9 +237,9 @@ Maps bias the standard season cycle (§4: waves 1–4 Summer, 5–8 Autumn, 9–
 | **The Ashen Fields** | Scorched open plain | **False Summer** — summer never breaks; drought until wave 9 | Drought: no natural compost; Maws essential |
 | **The Crown** (final) | The tree's canopy, vertical map | **Full cycle, then loop** — waves 9–12 restart at Summer | Enemies climb *down* from above; vertical pathing; the Choir's full Soloist set |
 
-**Wave design:** 12 waves/run. Waves 4, 8, 11 are "pressure waves" (Corruptors/Spore Thieves target your economy, not your HP). Wave 12 is the Soloist.
+**Wave design:** 12 waves/run. Waves 4, 8, 10 are "pressure waves" (Corruptors/Spore Thieves target your economy, not your HP). Wave 12 is the Soloist.
 
-**Endless mode — "The Long Night":** seasons stop turning, night never ends. Fertility starts at 80% and rises +2%/wave, **capped at 100%** — the Nightmare guard (C.1) is live from wave 1, so Long Night is Feral chaos by design. Maw consumption is the only fertility sink; without it the map drowns in rot. Leaderboards per map — **post-1.0**.
+**Endless mode — "The Long Night":** seasons stop turning, night never ends. Fertility starts at 80% and rises +2%/wave, **capped at 100%** — from wave 2 the >80% Nightmare guard (C.1) is armed every wave, so Long Night is Feral chaos by design. Maw consumption is the only reliable fertility sink (nightmare-guard vents bleed −15% each, C.1); without Maws the map drowns in rot. Leaderboards per map — **post-1.0**.
 
 **Weekly mutation challenge:** seeded run where all players get the same wild-graft table and a custom Choir rule — **post-1.0 live-ops surface.**
 
@@ -272,13 +274,13 @@ Between runs, a small persistent grove around the Worldbark:
 - Companions settle in if given the right dream-choices.
 - The Grove visually heals as your win count rises — the world's hope meter, your trophy.
 
-Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attunements, companion slots) and convenience — tool cooldown trims capped at −50% on attuned tools. No raw stat sticks, no damage multipliers from the Grove.
+Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attunements, companion slots) and convenience — tool cooldown trims add up to **−20%** on attuned tools (−30% attunement + −20% trim = **−50% combined cap**, §8). No raw stat sticks, no damage multipliers from the Grove.
 
 ---
 
 ## 15. MVP Scope & Risks
 
-**MVP (vertical slice):** Heartwood map, 1 hero (Maren), 3 Frames / 9 Organs / 12 hand-authored grafts (§6.1 drop table included), 6 enemy types, 12-wave run, Sap/Compost/Fertility loop with §7.1 numbers, 1 Soloist boss, **3 scripted dreams**, and **Ferals — Gnasher + Leacher archetypes only** (rot without Ferals is just tile damage; Ferals are the emotional payoff of the pillar). Toxic soil + over-feeding are the only live Feral triggers in the tutorial; contagion, ancient corruption, and wild-graft Ferals unlock on later maps.
+**MVP (vertical slice):** Heartwood map, 1 hero (Maren), 3 Frames / 9 Organs / 12 hand-authored grafts (§6.1 drop table included), 6 enemy types, 12-wave run, Sap/Compost/Fertility loop with §7.1 numbers, 1 Soloist boss, **3 scripted dreams**, and **Ferals — Gnasher + Leacher archetypes only** (rot without Ferals is just tile damage; Ferals are the emotional payoff of the pillar). Toxic soil, over-feeding, contagion, and the nightmare guard are the live Feral triggers in the tutorial (ARCHITECTURE M5); ancient corruption and wild-graft Ferals unlock on later maps.
 
 **MVP deliverables also include:** one economy spreadsheet (corpse→Compost yields, trickle rate, growth multipliers, leak damage, feeding costs) — §7.1's tuning targets are unverifiable without it.
 
@@ -286,7 +288,7 @@ Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attu
 - *Grafting combinatorial balance* → hand-author the hybrid table first; wild grafts are flavor, not balance-critical.
 - *Fertility readability* → must be a giant visible soil-color meter, not a hidden number.
 - *Path-maze + organic mutation overlap* → keep Root Nodes fixed so mutation never breaks pathing.
-- *Complexity load* → a mid-run player tracks fertility, rot tiles, corpse piles, contagion, mutation windows, cravings, samples, and conversion caps. Serialize: the tutorial map teaches two Feral triggers and one graft flow; everything else arrives on later maps.
+- *Complexity load* → a mid-run player tracks fertility, rot tiles, corpse piles, contagion, mutation windows, cravings, samples, and conversion caps. Serialize: the tutorial map teaches the tutorial trigger set (toxic soil, over-feed, contagion, nightmare guard) and one graft flow; ancient corruption and wild grafts arrive on later maps.
 
 ---
 
@@ -308,7 +310,7 @@ Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attu
 | Combo | Hybrid | Stats | Special | Graft Cost |
 |---|---|---|---|---|
 | Thorn+Thorn | **Brambspitter** | 14 DMG, 1.0 RATE, RNG 5 | Shot pierces up to 3 enemies in a line | 15 |
-| Lash+Lash | **Flailcap** | 20 DMG, 0.8 RATE, RNG 1 | 360° sweep, hits all adjacent ground | 15 |
+| Lash+Lash | **Flailcap** | 17 DMG, 0.8 RATE, RNG 1 | 360° sweep, hits all adjacent ground | 15 |
 | Spit+Spit | **Acidgill** | 8 DMG, 0.9 RATE, RNG 4 | Coats target: DoT 6/s ×4s, stacks ×3 | 18 |
 | Hum+Hum | **Dronebell** | 6 DMG, 1.2 RATE, RNG 2 (radius) | Pulse hits air; 0.5s stun on every 3rd pulse | 16 |
 | Leech+Leech | **Bloodgourd** | 10 DMG/s drain, RNG 3 | Converts 50% of drained HP to Sap | 20 |
@@ -321,9 +323,9 @@ Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attu
 
 | Combo | Hybrid | Stats | Special | Graft Cost |
 |---|---|---|---|---|
-| Thorn+Lash | **Sawtooth** | 18 DMG, 1.0 RATE, RNG 1 | Melee sweep reaching 2 tiles deep, ground only | 16 |
+| Thorn+Lash | **Sawtooth** | 14 DMG, 1.0 RATE, RNG 1 | Melee sweep reaching 2 tiles deep, ground only | 16 |
 | Thorn+Spit | **Bleacher** | 10 DMG, 1.0 RATE, RNG 5 | Arrow coats target: DoT 4/s ×3s | 18 |
-| Thorn+Hum | **Shrieker** | 12 DMG, 1.2 RATE, RNG 5 | Sonic spike pierces the whole line; hits air | 20 |
+| Thorn+Hum | **Shrieker** | 11 DMG, 1.2 RATE, RNG 5 | Sonic spike pierces the whole line; hits air | 20 |
 | Thorn+Leech | **Siphonthorn** | 9 DMG, 1.0 RATE, RNG 4 | Converts 30% of damage dealt to Sap | 18 |
 | Thorn+Lure | **Baitbriar** | 11 DMG, 1.0 RATE, RNG 5 | Only shoots taunted enemies; +25% DMG vs taunted | 15 |
 | Thorn+Beacon | **Volleybud** | 13 DMG, 0.9 RATE, RNG 5 | Rate scales +0.1 per adjacent buffing organism (max +0.3) | 16 |
@@ -334,13 +336,13 @@ Power creep is *bounded*: meta unlocks add options (seed-pool variety, hero attu
 
 | Combo | Hybrid | Stats | Special | Graft Cost |
 |---|---|---|---|---|
-| Lash+Spit | **Causticclaw** | 16 DMG, 0.9 RATE, RNG 1 | Sweep coats all hit: DoT 5/s ×4s | 17 |
-| Lash+Hum | **Bellydrum** | 14 DMG, 1.0 RATE, RNG 1.5 (radius) | Shockwave hits air; 0.6s stun | 18 |
-| Lash+Leech | **Mawgrip** | 15 DMG, 0.9 RATE, RNG 1 | Converts 40% of damage dealt to Sap | 17 |
-| Lash+Lure | **Provoclash** | 16 DMG, 1.0 RATE, RNG 1 | 20 DMG and 1.1 RATE vs taunted enemies | 15 |
+| Lash+Spit | **Causticclaw** | 14 DMG, 0.9 RATE, RNG 1 | Sweep coats all hit: DoT 5/s ×4s | 17 |
+| Lash+Hum | **Bellydrum** | 13 DMG, 1.0 RATE, RNG 1.5 (radius) | Shockwave hits air; 0.6s stun | 18 |
+| Lash+Leech | **Mawgrip** | 14 DMG, 0.9 RATE, RNG 1 | Converts 40% of damage dealt to Sap | 17 |
+| Lash+Lure | **Provoclash** | 15 DMG, 1.0 RATE, RNG 1 | 19 DMG and 1.1 RATE vs taunted enemies | 15 |
 | Lash+Beacon | **Rallyfang** | 17 DMG, 0.9 RATE, RNG 1 | Adjacent melee organisms +20% attack speed | 16 |
-| Lash+Rootlock | **Tripwire** | 15 DMG, 0.9 RATE, RNG 1 | Sweep knocks ground enemies down: rooted 1s | 17 |
-| Lash+Eye | **Hunter's Lash** | 17 DMG, 0.9 RATE, RNG 1 | +50% DMG vs marked | 17 |
+| Lash+Rootlock | **Tripwire** | 14 DMG, 0.9 RATE, RNG 1 | Sweep knocks ground enemies down: rooted 1s | 17 |
+| Lash+Eye | **Hunter's Lash** | 16 DMG, 0.9 RATE, RNG 1 | +50% DMG vs marked | 17 |
 
 ### A.4 Cross grafts — Spit with everything
 
@@ -394,9 +396,9 @@ Wild grafts cost 25 Compost (bench labor premium) and are the only way to find "
 ### A.9 Balance guardrails
 
 - No hybrid may exceed **16 raw single-target DPS** (base stats, unconditional). Conditional spikes (vs taunted/marked/rooted) are exempt but budgeted: a conditional hybrid's spiked DPS may reach 22.
-- **Effective DPS rule (the swarm tax):** the game is swarm-heavy, so pierce/AoE/radius/DoT hybrids are capped at **24 effective DPS** against the reference wave (12 ground enemies). Effective DPS = raw DPS + 50% of sustained DoT + (expected extra targets hit × DMG × RATE). Brambspitter (pierce 3) and Acidgill (stacking DoT) are the calibration cases.
+- **Effective DPS rule (the swarm tax):** the game is swarm-heavy, so pierce/AoE/radius/DoT hybrids are capped at **24 effective DPS** against the reference wave (12 ground enemies). Effective DPS = raw DPS + 50% of sustained DoT + (expected extra targets hit × DMG × RATE). **Reference-wave assumptions (v1.3, explicit):** 12 ground enemies streaming along 2 lanes; a pierce/radius hit averages 1.7 enemies in its path (**+0.7 extra targets per hit**); a melee sweep (RNG 1) averages 1.5 (**+0.5 extra per swing**). Brambspitter (pierce 3: 14 + 0.7×14 = 23.8) and Acidgill (stacking DoT: 7.2 + 9 + 5.0 = 21.2) are the calibration cases.
 - Utility is the ceiling, not damage.
-- Sap-conversion hybrids (Siphonthorn, Bloodgourd, Bloodpool, Mawgrip, Hemoforge, Vineyard line) capped at 8 Sap/wave each to prevent infinite economies.
+- Sap-conversion hybrids (Siphonthorn, Bloodgourd, **Vambaro**, Mawgrip, Bloodpool, Hemoforge) capped at 8 Sap/wave each to prevent infinite economies.
 - Mark/crit stacking: crit bonuses from multiple sources add, capped at +100% total.
 - Soloist bosses copy the player's single highest-DPS organ, never a full hybrid — keeps boss fights readable.
 
@@ -415,8 +417,8 @@ Wild grafts cost 25 Compost (bench labor premium) and are the only way to find "
 Interactive, no text dumps — each beat is one action:
 1. **Plant:** place a Bulb+Thorn on a Root Node (free pre-grown seed). → learns planting.
 2. **Kill:** first 3 Cinderlings die → corpse pile forms. Prompt: *"Death feeds the soil."* → learns corpses = Compost.
-3. **Feed:** spend 10 Compost to grow the Bulb to Juvenile. → learns feeding/growth.
-4. **Harvest:** use Sickle on the corpse pile — banks 12 Compost; the pile's residual decay still ticks Fertility 20%→25%. → learns the fertility meter exists, and that harvesting trades Fertility for banked Compost (§7.1). No rot yet.
+3. **Harvest:** use Sickle on the corpse pile — banks 12 Compost. The pile is still fresh (~15s into its 45s decay), so its age-prorated Fertility only ticks +1% (20%→21%, §7.1 proration). → learns the fertility meter exists, and that harvesting trades nearly all of the pile's future Fertility for 12 Compost now. No rot yet.
+4. **Feed:** spend 10 Compost from that harvest to grow the Bulb to Juvenile. → learns feeding/growth; the harvest just funded it — corpse → Compost → growth, the core loop in two beats.
 5. **Dream:** first Tree dream fires after Wave 2 (see below), not before — teaches by occurrence, not lecture.
 
 ### Wave table
@@ -424,16 +426,16 @@ Interactive, no text dumps — each beat is one action:
 | # | Wave | Composition | Vents | Teach / Pressure | Sap economy target |
 |---|---|---|---|---|---|
 | 1 | **First Ash** | 6 Cinderlings | North | Planting, single-target damage | +30 Sap wave reward |
-| 2 | **Two Throats** | 8 Cinderlings, 2 split spawns | N+E | Both vents active; pruning a branch to merge lanes | +35 |
-| 3 | **Shells** | 4 Husks, 6 Cinderlings | N | Armor intro → Spit organ unlocked in seed pool; grafting bench tutorial | +40 |
+| 2 | **Two Throats** | 6 Cinderlings + 2 split-spawn pairs (2 Cinderlings spawning simultaneously from opposite vents, converging mid-map) | N+E | Both vents active; pruning a branch to merge lanes | +35 |
+| 3 | **Shells** | 4 Husks, 6 Cinderlings | N | Armor intro → Spit organ unlocked in seed pool *(scripted tutorial exception to §14's meta-gated pool — the tutorial force-unlocks Spit mid-run so the bench lesson has material)*; grafting bench tutorial | +40 |
 | 4 | **The Tinkerer** *(pressure)* | 3 Corruptors, 8 Cinderlings | E | Corruptors poison soil tiles — first attack on the *economy*. Fertility crosses 60%: first Rot bloom. Sickle becomes mandatory | +45 |
 | 5 | **Wings** | 10 Ash Moths, 4 Cinderlings | N+E | Air intro → only Stalk/Hum-family can hit air; frame variety matters | +50 |
 | 6 | **Dream of Silence** | 8 Husks, 6 Cinderlings | N | Post-wave dream event (see Dreams). Burrower preview: tunnel mounds appear at map edge | +55 |
 | 7 | **Undergrowth** | 5 Burrowers, 6 Cinderlings, 2 Husks | E | Burrowers tunnel past the first line → Eye/Rootlock or Rear-node coverage lesson | +60 |
-| 8 | **The Thief** *(pressure)* | 4 Spore Thieves, 8 Cinderlings, 3 Husks | N+E | Spore Thieves steal an Organ Sample from a Mature organism and flee → chokepoint/Lure lesson; first forced graft decision under fire | +65 |
+| 8 | **The Thief** *(pressure)* | 4 Spore Thieves, 8 Cinderlings, 3 Husks | N+E | Spore Thieves steal a **slotted organ** from a Mature organism (it converts to a bench sample, C.8/§10) and flee → chokepoint/Lure lesson; first forced graft decision under fire | +65 |
 | 9 | **Chorus Builds** | 12 Cinderlings, 6 Husks, 4 Ash Moths | N+E | Full-lane assault; rewards the maze the player has built; Beacon/Spire-precursor compost shower | +70 |
-| 10 | **The Choir Warms Up** | 6 Corruptors, 5 Burrowers, 8 Ash Moths | N+E | Economy harassment maxed; Fertility management or death by rot; Soloist preview: Choir sings the player's Wave 9 kills back at them as echoes (weak copies) | +80 |
-| 11 | **Breath Before** *(pressure)* | 10 Husks, 8 Cinderlings, 5 Ash Moths, 2 Corruptors | N+E | Everything at once, no boss yet; Sickle + Lantern cooldown discipline; last tending phase is long (60s) | +90 |
+| 10 | **The Choir Warms Up** *(pressure)* | 6 Corruptors, 5 Burrowers, 8 Ash Moths | N+E | Economy harassment maxed; Fertility management or death by rot; Soloist preview: Choir sings the player's Wave 9 kills back at them as echoes (weak copies) | +80 |
+| 11 | **Breath Before** | 10 Husks, 8 Cinderlings, 5 Ash Moths, 2 Corruptors | N+E | Everything at once, no boss yet; Sickle + Lantern cooldown discipline; last tending phase is long (60s) | +90 |
 | 12 | **The Soloist: First Gardener** | Boss + 2 escort waves of 8 Cinderlings each | N+E | Boss fight (below) | win = Seeds ×3 |
 
 ### Boss — "The First Gardener" (Soloist)
@@ -465,7 +467,7 @@ Three dreams fire, each a two-option choice:
 - Wave 1–3 leak tolerance: 0–2 leaks. Wave 4+: every leak hurts (Corruptor soil poison compounds).
 - Average organism count at wave end: W3 = 2, W6 = 4, W9 = 6, W12 = 7 + 1 graft hybrid.
 - Compost income should force exactly one meaningful spend-per-wave decision (feed vs. graft vs. bank-for-rot) — if players bank everything, lower wave Compost rewards; if they always overspend, raise them.
-- Total tutorial grafts performed by a competent player: 3–4 (bench + one field graft via Isha-style wildcard dropped as a wave-8 reward seed).
+- Total tutorial grafts performed by a competent player: 3–4 (bench + one field graft via the **Graft Knife** — the full seven-tool belt is carried from wave 1, §8/§9; Isha herself is a post-MVP hero).
 
 ---
 
@@ -493,8 +495,8 @@ A Feral's flavor is determined by its dominant organ at mutation time:
 | Archetype | From dominant organ | Stats | Behavior |
 |---|---|---|---|
 | **Gnasher** | Thorn, Lash, Spit | 20 DMG, 1.1 RATE, RNG 2; HP ×2 | Charges the nearest **branch**, hacks it down (branch HP 100), then attacks organisms |
-| **Leacher** | Leech, Eye | 14 DMG/s drain, RNG 3 | Saps **Sap at 2/sec** from the Heartwood trickle and any Blood-organ income; hides behind enemies, drains from range |
-| **Bloomwreck** | Beacon, Bloom, Hum | 12 DMG pulse, RNG 2 radius | Corrupts soil in a 2-tile radius as it walks (+8% Fertility per 10s); *buffs other Ferals +20%* |
+| **Leacher** | Leech, Eye | 14 DMG/s drain, RNG 3; HP ×2 | Saps **Sap at 2/sec** from the Heartwood trickle and any Blood-organ income; hides behind enemies, drains from range |
+| **Bloomwreck** | Beacon, Bloom, Hum | 12 DMG pulse, RNG 2 radius; HP ×2 | Corrupts soil in a 2-tile radius as it walks (+8% Fertility per 10s); *buffs other Ferals +20%* |
 | **Sporetyrant** | Rootlock, Lure, Maw | 18 DMG, 0.9 RATE, RNG 1; HP ×2 | Roots your organisms 1.5s every 5s; eats corpse piles whole (denies you Compost) |
 
 All Ferals: **HP = 2× their pre-mutation value**, no growth stages, cannot be fed or pruned-into-hybrids (Shears kill them for 100% refund instead).
