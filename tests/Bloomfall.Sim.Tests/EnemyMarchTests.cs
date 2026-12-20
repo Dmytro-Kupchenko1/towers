@@ -46,10 +46,10 @@ public class EnemyMarchTests
             new Vec2i(12, 0),
             new[] { new SpawnEntry("cinderling", 0), new SpawnEntry("cinderling", 30) });
 
-        Assert.Equal(1, queue.ReleaseDue(0).Count);   // due 0 → released on tick 1 per pin
-        Assert.Equal(0, queue.ReleaseDue(29).Count);
-        Assert.Equal(1, queue.ReleaseDue(30).Count);
-        Assert.Equal(0, queue.ReleaseDue(31).Count);
+        Assert.Single(queue.ReleaseDue(0));           // due 0 → released on tick 1 per pin
+        Assert.Empty(queue.ReleaseDue(29));
+        Assert.Single(queue.ReleaseDue(30));
+        Assert.Empty(queue.ReleaseDue(31));
         Assert.Equal(new Vec2i(12, 0), queue.VentTile);
     }
 
@@ -154,5 +154,63 @@ public class EnemyMarchTests
         Assert.Equal(RunPhase.Defeat, sim.Phase);
         Assert.Equal(0, sim.State.SapLevel);
         Assert.Equal(frozen, sim.State.Enemies.Select(e => (e.Id, e.Tile, e.Progress)).ToList());
+    }
+
+    // ------------------------------------------------------------- Cycle 6
+
+    [Fact]
+    public void Wave1_SpawnsSixCinderlingsOnPinnedSchedule()
+    {
+        // Run(seed) must wire map + enemies.json + waves/heartwood.json.
+        var run = new Run(seed: 1234);
+
+        AdvanceTicks(run.Sim, 1); // tick 1: due-0 entry releases, first spawn
+        Assert.Single(run.Sim.State.Enemies);
+        Enemy first = run.Sim.State.Enemies[0];
+        Assert.Equal("cinderling", first.TypeId);
+        Assert.Equal(20, first.Hp);
+        Assert.Equal(2, first.LeakDamage);
+        Assert.Equal(3.0f, first.SpeedTilesPerSec);
+        Assert.Equal(new Vec2i(12, 0), first.Tile); // vent_north
+
+        AdvanceTicks(run.Sim, 29); // tick 30: second spawn
+        Assert.Equal(30, run.Sim.Tick);
+        Assert.Equal(2, run.Sim.State.Enemies.Count);
+
+        AdvanceTicks(run.Sim, 120); // tick 150: sixth spawn (due 150)
+        Assert.Equal(150, run.Sim.Tick);
+        Assert.Equal(6, run.Sim.State.Enemies.Count);
+
+        AdvanceTicks(run.Sim, 30); // tick 180: first leak happened at tick 160
+        Assert.Equal(180, run.Sim.Tick);
+        Assert.Equal(5, run.Sim.State.Enemies.Count);
+        Assert.Equal(98, run.Sim.State.SapLevel);
+    }
+
+    [Fact]
+    public void CinderlingStats_AndWave1Data_Shape()
+    {
+        // AC 8: data traceability — additive fields, top-level keys kept.
+        string enemiesPath = Path.Combine(RepoRoot(), "data", "enemies.json");
+        string wavesPath = Path.Combine(RepoRoot(), "data", "waves", "heartwood.json");
+
+        using JsonDocument enemies = JsonDocument.Parse(File.ReadAllText(enemiesPath));
+        Assert.True(enemies.RootElement.TryGetProperty("enemies", out JsonElement roster));
+        JsonElement cinderling = roster.EnumerateArray().First(e =>
+            e.GetProperty("id").GetString() == "cinderling");
+        Assert.Equal(20, cinderling.GetProperty("hp").GetInt32());
+        Assert.Equal(2, cinderling.GetProperty("leak_damage").GetInt32());
+        Assert.Equal(3.0, cinderling.GetProperty("speed_tiles_per_sec").GetDouble());
+        Assert.Equal("ground", cinderling.GetProperty("movement").GetString());
+
+        using JsonDocument waves = JsonDocument.Parse(File.ReadAllText(wavesPath));
+        Assert.True(waves.RootElement.TryGetProperty("waves", out JsonElement waveList));
+        JsonElement wave1 = waveList.EnumerateArray().First(w => w.GetProperty("wave").GetInt32() == 1);
+        Assert.Equal("vent_north", wave1.GetProperty("vent").GetString());
+        Assert.Equal(30, wave1.GetProperty("spawn_interval_ticks").GetInt32());
+        JsonElement composition = wave1.GetProperty("composition");
+        Assert.Equal(1, composition.GetArrayLength());
+        Assert.Equal("cinderling", composition[0].GetProperty("enemy").GetString());
+        Assert.Equal(6, composition[0].GetProperty("count").GetInt32());
     }
 }
