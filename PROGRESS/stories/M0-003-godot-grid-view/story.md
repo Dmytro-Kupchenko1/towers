@@ -1,6 +1,6 @@
 ---
 story-key: M0-003-godot-grid-view
-state: in test
+state: done
 lane: full
 depends-on: [M0-002-flow-field-enemy-march]
 ---
