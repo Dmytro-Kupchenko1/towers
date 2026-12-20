@@ -61,13 +61,14 @@ Boundary/convention review:
 - ArchitectureTests guards (zero-Godot Sim, no unseeded `Random`, no transcendentals, data
   top-level keys) green; pre-existing suites (`MapGridLoaderTests`, `RngTests`, `SimTests`
   incl. `SameSeed_Advance_IdenticalState`) green.
-- CI: `gh pr checks` run once after PR creation — see below.
+- CI: `gh pr checks` run once after PR creation — no checks reported on the branch
+  (best-effort; not blocking).
 
 ## Commit
 
 - Story code/artifact commits on `sdlc/M0-002-flow-field-enemy-march`: `b1fd281` (docs
   artifacts) through `6264cec` (cycle 8), plus `55699e2` (docs: impl report + story state).
-- This review commit: see branch head after push.
+- This review commit: `34d0f83` (docs: review approved, story state → done, PR #2).
 - Excluded as unrelated: `src/Bloomfall.Game/project.godot` (editor config, left dirty per
   orchestrator instruction).
 
