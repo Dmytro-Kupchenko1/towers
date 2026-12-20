@@ -1,10 +1,28 @@
 {
-  "$comment": "Heartwood MVP map (ARCHITECTURE §3.2, GDD §5). TODO: exact lattice/Root Node positions.",
+  "$comment": "Heartwood MVP map (ARCHITECTURE §3.2, GDD Appendix B). Flat; designed for optional z-axis (The Crown).",
   "id": "heartwood",
   "grid": { "width": 24, "height": 16 },
-  "root_nodes": 8,
-  "lanes": 2,
-  "vents": ["vent_a", "vent_b"],
-  "heartwood": { "sap_level": 100 },
+  "heartwood": { "tile": [12, 8], "sap_level": 100 },
+  "root_nodes": [
+    [11, 7], [12, 7], [13, 7],
+    [11, 8],          [13, 8],
+    [11, 9], [12, 9], [13, 9]
+  ],
+  "vents": [
+    { "id": "vent_north", "side": "north", "tile": [12, 0] },
+    { "id": "vent_east",  "side": "east",  "tile": [23, 8] }
+  ],
+  "lanes": [
+    { "id": "lane_north", "path": [[12,1],[12,2],[12,3],[12,4],[12,5],[12,6]] },
+    { "id": "lane_east",  "path": [[22,8],[21,8],[20,8],[19,8],[18,8],[17,8],[16,8],[15,8],[14,8]] }
+  ],
+  "lattice": [
+    [[11,2],[12,2]], [[12,2],[13,2]],
+    [[11,4],[12,4]], [[12,4],[13,4]],
+    [[11,6],[12,6]], [[12,6],[13,6]],
+    [[16,7],[16,8]], [[16,8],[16,9]],
+    [[19,7],[19,8]], [[19,8],[19,9]],
+    [[22,7],[22,8]], [[22,8],[22,9]]
+  ],
   "seasons": "fixed"
 }
