@@ -1,0 +1,54 @@
+# PROGRESS — Project Progress Tracker
+
+Source of truth for AI-driven SDLC progress. Committed to the repo (not gitignored).
+
+## Story key format
+
+`<milestone>-<NNN>-<slug>`
+
+| Part | Rule | Example |
+|------|------|---------|
+| milestone | `M0`–`M7` (ARCHITECTURE §8), or `BACKLOG` if unmapped | `M3` |
+| NNN | zero-padded 3-digit sequence **within the milestone**; orchestrator assigns the next free number at intake | `004` |
+| slug | kebab-case, lowercase, 3–6 words describing the story | `tickclock-night-phase` |
+
+- Regex: `^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$`
+- Full key example: `M3-004-tickclock-night-phase`
+- Directory: `PROGRESS/stories/<story-key>/`
+- Branch: `sdlc/<story-key>`
+
+## Layout
+
+```
+PROGRESS/
+├── README.md          # this file — conventions
+├── INDEX.md           # story board: key | title | state | depends-on | branch | PR
+├── knowledge/         # append-only shared knowledge (decisions, gotchas, patterns)
+├── shared/            # shared data artifacts (exports, metrics, generated tables)
+└── stories/
+    └── <story-key>/   # ALL story-related files live here
+        ├── story.md                  # frontmatter tracker + raw story
+        ├── story-plan.md             # step 1
+        ├── story-evaluation.md       # step 2 gate
+        ├── impl-plan.md              # step 3 (TDD)
+        ├── impl-plan-evaluation.md   # step 4 gate
+        ├── impl-report.md            # step 5
+        ├── review.md                 # step 6
+        └── ESCALATION.md             # only when escalated
+```
+
+## State machine
+
+`todo` → `new` → `in progress` → `code review` → `in test` → `done`
+
+- Written only by the orchestrator, in `story.md` frontmatter.
+- `INDEX.md` mirrors the state; keep both in sync at every state change.
+- `done` is set only after the human confirms the PR merge.
+
+## Knowledge & shared data
+
+- `knowledge/` — append-only. After a story finishes (done or escalated), reusable
+  learnings go here: decisions made, gotchas hit, patterns established. Format:
+  dated entries with the story key reference.
+- `shared/` — data artifacts that stories produce for others to consume
+  (balance exports, generated tables). Stories must not duplicate data that lives here.
