@@ -1,4 +1,5 @@
 using Bloomfall.Sim.Grid;
+using Bloomfall.Sim.Pathing;
 
 namespace Bloomfall.Sim.Core;
 
@@ -14,6 +15,9 @@ public sealed class Sim
     public RunState State { get; }
     public MapGrid Grid { get; }
 
+    /// <summary>BFS flow field from the Heartwood (ARCHITECTURE §3.3). Empty default map → no Heartwood, field stays sentinel.</summary>
+    public FlowField Field { get; }
+
     public RunPhase Phase => State.Phase;
     public long Tick => _clock.Tick;
     public float Alpha => _clock.Alpha;
@@ -23,6 +27,9 @@ public sealed class Sim
         _rng = new Rng(seed);
         Grid = grid ?? new MapGrid();
         State = new RunState();
+        Field = new FlowField(Grid);
+        if (Grid.Heartwood is not null)
+            Field.Recompute();
     }
 
     /// <summary>
