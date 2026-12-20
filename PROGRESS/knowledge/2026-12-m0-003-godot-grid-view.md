@@ -31,3 +31,35 @@ Reusable learnings:
 7. **Known nits (deferred)** — O(V×E) alive-check in `ViewSync.Sync` (fine at M0 scale);
    `Sim.Tick` long→int cast in HUD; tile-boundary interpolation snap on gradient turns
    (pinned as acceptable M0 polish).
+
+## Post-merge manual verification bugs (2026-12-20, all fixed on main)
+
+AC 9 was verified on a machine WITH Godot 4.8.stable.mono installed; four real bugs
+surfaced that headless tests and the merged PR could not catch:
+
+1. **Invisible enemies (the headline bug)** — `ViewSyncNode` created bare `Node2D`s for
+   enemy views: positioned correctly, but with no `_Draw` they rendered nothing, so the
+   march looked empty while the sim leaked correctly (Sap 100→88 with no visible
+   Cinderlings). Fix `8d63e77`: `EnemyViewNode : Node2D` with `_Draw` (ember dot + dark
+   outline; `enemies.json` carries no color field yet). **Lesson: a scene-tree node that
+   never overrides `_Draw` is invisible — "tests pass on the pure core" does not prove the
+   view layer renders anything. Verify view output with a real GUI run + screenshot.**
+2. **Editor stripped the tscn script binding** — the Godot editor rewrote `Boot.tscn` and
+   dropped `[ext_resource ... Boot.cs]` + `script = ExtResource(...)`, leaving a bare
+   `Node2D` main scene → grey screen with zero boot lines. Fix `da28b41` (restore binding,
+   keep editor-assigned scene uid, commit the generated `.uid` files). **Lesson: after any
+   editor session that saves a scene, diff `*.tscn` against git; the headless boot line
+   (`Bloomfall boot — ...`) is the canary that the script actually loads.**
+3. **Camera fit zeroed in editor runs** — `GetViewport().GetVisibleRect().Size` is zero
+   inside `_Ready` in the editor's embedded run, so a fit computed there yields zoom 0 →
+   whole grid collapses to a point (grey). Fix `6c50bcd`: defer the fit to the first
+   `_Process` frame with a laid-out viewport. Same symptom as (2) — distinguish via the
+   Console (`Cannot instantiate C# script` = (2); silent grey = (3)).
+4. **Filled `DrawRect` ignores `width`** — grid lines drawn filled rendered solid black
+   (384 warnings). Fix `0d8f757`: outline mode. **Lesson: Godot `DrawRect` with
+   `filled=true` has no line-width parameter; warnings are signal, not noise.**
+
+Also confirmed: stale in-memory assemblies run old sim code (restart/reload the editor
+after `dotnet build`); CLI runs while an editor is open hand off to the editor instance
+(single-instance) — to test the current code from the CLI, copy the project to a temp dir
+and place fresh `Bloomfall.*.dll`s in `.godot/mono/temp/bin/Debug/`.
