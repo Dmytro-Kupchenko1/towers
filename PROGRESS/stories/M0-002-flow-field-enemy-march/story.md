@@ -1,6 +1,7 @@
 ---
 story-key: M0-002-flow-field-enemy-march
-state: todo
+state: in test
+lane: full
 depends-on: [M0-001-data-driven-map-load]
 ---
 

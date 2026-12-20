@@ -1,13 +1,104 @@
+using System.Text.Json;
+using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grid;
+using Bloomfall.Sim.Waves;
 using SimCore = Bloomfall.Sim.Core.Sim;
 
 namespace Bloomfall.Sim;
 
 /// <summary>
 /// Aggregate root: wires all systems, owns the tick (ARCHITECTURE §2).
+/// M0-002 wiring: golden map (data/maps/heartwood.json), Cinderling stats
+/// (data/enemies.json), wave-1 spawn queue (data/waves/heartwood.json).
 /// </summary>
 public sealed class Run
 {
     public SimCore Sim { get; }
 
-    public Run(int seed) => Sim = new SimCore(seed);
+    public Run(int seed)
+    {
+        string root = FindRepoRoot();
+
+        // Map: fail fast, wrapped into the loader's exception contract
+        // (evaluator note 7) for missing file / missing keys.
+        string mapPath = Path.Combine(root, "data", "maps", "heartwood.json");
+        MapGrid grid;
+        try
+        {
+            grid = MapGridLoader.Load(mapPath);
+        }
+        catch (FileNotFoundException e)
+        {
+            throw new MapLoadException(mapPath, "map", "map_file_missing", e.Message);
+        }
+        catch (KeyNotFoundException e)
+        {
+            throw new MapLoadException(mapPath, "map", "map_key_missing", e.Message);
+        }
+
+        SimCore sim = new SimCore(seed, grid);
+
+        // Enemy stats: cinderling is mandatory in M0; other types join as
+        // their data gains hp/leak_damage/speed_tiles_per_sec.
+        string enemiesPath = Path.Combine(root, "data", "enemies.json");
+        var stats = new Dictionary<string, EnemyStats>();
+        using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(enemiesPath)))
+        {
+            foreach (JsonElement entry in doc.RootElement.GetProperty("enemies").EnumerateArray())
+            {
+                string id = entry.GetProperty("id").GetString()!;
+                if (!entry.TryGetProperty("hp", out _)
+                    || !entry.TryGetProperty("leak_damage", out _)
+                    || !entry.TryGetProperty("speed_tiles_per_sec", out _))
+                    continue; // stats not defined yet for this type
+                stats[id] = new EnemyStats(
+                    entry.GetProperty("hp").GetInt32(),
+                    entry.GetProperty("leak_damage").GetInt32(),
+                    entry.GetProperty("speed_tiles_per_sec").GetSingle());
+            }
+        }
+        if (!stats.ContainsKey("cinderling"))
+            throw new MapLoadException(enemiesPath, "cinderling", "enemy_stats_missing",
+                $"{enemiesPath}: [enemy_stats_missing] cinderling — requires hp, leak_damage, speed_tiles_per_sec");
+        sim.EnemyStats = stats;
+
+        // Wave 1 → SpawnQueue: due ticks are 0-indexed (i × spawn_interval_ticks).
+        string wavesPath = Path.Combine(root, "data", "waves", "heartwood.json");
+        using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(wavesPath)))
+        {
+            JsonElement wave1 = doc.RootElement.GetProperty("waves").EnumerateArray()
+                .First(w => w.GetProperty("wave").GetInt32() == 1);
+            string ventId = wave1.GetProperty("vent").GetString()!;
+            int interval = wave1.GetProperty("spawn_interval_ticks").GetInt32();
+            Vent vent = grid.Vents.FirstOrDefault(v => v.Id == ventId)
+                ?? throw new MapLoadException(wavesPath, "vent", "vent_id_unknown",
+                    $"{wavesPath}: [vent_id_unknown] vent — unknown vent id '{ventId}'");
+
+            var entries = new List<SpawnEntry>();
+            // Pinned convention: dues are 0-indexed i × spawn_interval_ticks
+            // (wave 1: 0/30/60/90/120/150 → released on ticks 1/30/…/150).
+            foreach (JsonElement comp in wave1.GetProperty("composition").EnumerateArray())
+            {
+                string enemyId = comp.GetProperty("enemy").GetString()!;
+                int count = comp.GetProperty("count").GetInt32();
+                for (int i = 0; i < count; i++)
+                    entries.Add(new SpawnEntry(enemyId, i * interval));
+            }
+            sim.Spawns = new SpawnQueue(vent.Tile, entries);
+        }
+
+        Sim = sim;
+    }
+
+    /// <summary>Walk up from the test/run base directory to the repo root
+    /// (BLOOMFALL.sln). Godot exports copy data via tools/SyncData → res/data
+    /// and own their path resolution (M0-003).</summary>
+    private static string FindRepoRoot()
+    {
+        DirectoryInfo? dir = new(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "BLOOMFALL.sln")))
+            dir = dir.Parent;
+        return dir?.FullName
+            ?? throw new FileNotFoundException("repo root (BLOOMFALL.sln) not found", AppContext.BaseDirectory);
+    }
 }

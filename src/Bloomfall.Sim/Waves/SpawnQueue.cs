@@ -1,0 +1,42 @@
+using Bloomfall.Sim.Core;
+
+namespace Bloomfall.Sim.Waves;
+
+/// <summary>One pending spawn: enemy table id due at <see cref="DueTick"/>
+/// (0-indexed tick; released when `DueTick &lt;= TickClock.Tick`, so the first
+/// entry releases on tick 1 — impl-plan pinned convention).</summary>
+public sealed record SpawnEntry(string EnemyId, int DueTick);
+
+/// <summary>
+/// A wave's spawn schedule from one vent. Releases due entries exactly once
+/// each; wave 1 (Appendix B) is the only wave with composition in M0.
+/// </summary>
+public sealed class SpawnQueue
+{
+    public Vec2i VentTile { get; }
+
+    private readonly List<SpawnEntry> _pending;
+
+    public SpawnQueue(Vec2i ventTile, IEnumerable<SpawnEntry> entries)
+    {
+        VentTile = ventTile;
+        _pending = new List<SpawnEntry>(entries);
+        _pending.Sort((a, b) => a.DueTick.CompareTo(b.DueTick));
+    }
+
+    /// <summary>Pops and returns entries with `DueTick &lt;= tick`, each once.</summary>
+    public List<SpawnEntry> ReleaseDue(long tick)
+    {
+        var released = new List<SpawnEntry>();
+        for (int i = _pending.Count - 1; i >= 0; i--)
+        {
+            if (_pending[i].DueTick <= tick)
+            {
+                released.Add(_pending[i]);
+                _pending.RemoveAt(i);
+            }
+        }
+        released.Reverse();
+        return released;
+    }
+}

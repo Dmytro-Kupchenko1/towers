@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
 using Xunit;
 using SimType = Bloomfall.Sim.Core.Sim;
 
@@ -44,7 +45,17 @@ public class SimTests
     public void RunState_SerializesAndRoundTrips()
     {
         // RunState must stay fully serializable (mercy checkpoints / replays, ARCHITECTURE §3).
-        var state = new RunState { Phase = RunPhase.Scouting, Wave = 3, Sap = 42, Compost = 7, Fertility = 0.5 };
+        // M0-002: SapLevel + marching enemies must survive the round trip.
+        var state = new RunState
+        {
+            Phase = RunPhase.Scouting, Wave = 3, Sap = 42, Compost = 7, Fertility = 0.5,
+            SapLevel = 88,
+        };
+        state.Enemies.Add(new Enemy
+        {
+            Id = 1, TypeId = "cinderling", Hp = 20, LeakDamage = 2,
+            SpeedTilesPerSec = 3.0f, Tile = new Vec2i(12, 3), Progress = 0.35f,
+        });
         string json = JsonSerializer.Serialize(state);
         var restored = JsonSerializer.Deserialize<RunState>(json);
         Assert.NotNull(restored);
@@ -53,5 +64,15 @@ public class SimTests
         Assert.Equal(state.Sap, restored.Sap);
         Assert.Equal(state.Compost, restored.Compost);
         Assert.Equal(state.Fertility, restored.Fertility);
+        Assert.Equal(88, restored.SapLevel);
+        Assert.Single(restored.Enemies);
+        Enemy enemy = restored.Enemies[0];
+        Assert.Equal(1, enemy.Id);
+        Assert.Equal("cinderling", enemy.TypeId);
+        Assert.Equal(20, enemy.Hp);
+        Assert.Equal(2, enemy.LeakDamage);
+        Assert.Equal(3.0f, enemy.SpeedTilesPerSec);
+        Assert.Equal(new Vec2i(12, 3), enemy.Tile); // Vec2i record struct: positional ctor, no converters
+        Assert.Equal(0.35f, enemy.Progress);
     }
 }
