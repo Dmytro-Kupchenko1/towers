@@ -95,4 +95,64 @@ public class EnemyMarchTests
         Assert.Equal(new Vec2i(12, 1), enemy.Tile);
         Assert.True(enemy.Progress < 1.0f);
     }
+
+    // ------------------------------------------------------------- Cycle 5
+
+    /// <summary>Golden map + hand-built wave-1 queue (6 × cinderling, dues
+    /// 0/30/…/150, vent_north [12,0]) + inline Cinderling stats (Cycle 6
+    /// replaces them with real data).</summary>
+    private static SimType NewMarchSim()
+    {
+        SimType sim = new(seed: 7, GoldenGrid());
+        sim.Spawns = new SpawnQueue(
+            new Vec2i(12, 0),
+            Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30)));
+        sim.EnemyStats = new Dictionary<string, EnemyStats>
+        {
+            ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 3.0f),
+        };
+        return sim;
+    }
+
+    [Fact]
+    public void UndefendedMarch_LeaksTwoSapPerCinderling()
+    {
+        SimType sim = NewMarchSim();
+        Assert.Equal(100, sim.State.SapLevel); // initialized from Heartwood Sap Level
+
+        // Tick 160 = first spawn (tick 1) + 8 tiles × 20 ticks/tile → first leak.
+        AdvanceTicks(sim, 160);
+        Assert.Equal(160, sim.Tick);
+        Assert.Equal(98, sim.State.SapLevel);
+        Assert.Equal(5, sim.State.Enemies.Count); // 6 spawned by tick 150, 1 consumed
+
+        // Tick 309 = last spawn (tick 150) + 159 → last leak.
+        AdvanceTicks(sim, 149);
+        Assert.Equal(309, sim.Tick);
+        Assert.Equal(88, sim.State.SapLevel);     // 100 − 6 × 2
+        Assert.Empty(sim.State.Enemies);
+    }
+
+    [Fact]
+    public void Defeat_AtZeroSapLevel_StopsStepping()
+    {
+        // Evaluator note 1: low seeded SapLevel — wave 1 max damage (12) < 100.
+        SimType sim = NewMarchSim();
+        sim.State.SapLevel = 4;
+
+        AdvanceTicks(sim, 160); // leak tick 160: 4 → 2
+        Assert.Equal(2, sim.State.SapLevel);
+        Assert.Equal(RunPhase.Scouting, sim.Phase);
+
+        AdvanceTicks(sim, 29);  // leak tick 189: 2 → 0 → Defeat
+        Assert.Equal(0, sim.State.SapLevel);
+        Assert.Equal(RunPhase.Defeat, sim.Phase);
+
+        // Step returns early: positions frozen, no further leaks.
+        var frozen = sim.State.Enemies.Select(e => (e.Id, e.Tile, e.Progress)).ToList();
+        AdvanceTicks(sim, 60);
+        Assert.Equal(RunPhase.Defeat, sim.Phase);
+        Assert.Equal(0, sim.State.SapLevel);
+        Assert.Equal(frozen, sim.State.Enemies.Select(e => (e.Id, e.Tile, e.Progress)).ToList());
+    }
 }

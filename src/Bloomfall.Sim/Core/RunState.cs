@@ -1,8 +1,11 @@
+using Bloomfall.Sim.Entities;
+
 namespace Bloomfall.Sim.Core;
 
 /// <summary>
-/// Mutable run state: phase, wave, wallets, fertility.
-/// Grows with the systems it feeds (ARCHITECTURE §3).
+/// Mutable run state: phase, wave, wallets, fertility, Heartwood Sap Level,
+/// and marching enemies. Fully serializable (mercy checkpoints / replays,
+/// ARCHITECTURE §1). Grows with the systems it feeds (ARCHITECTURE §3).
 /// </summary>
 public sealed class RunState
 {
@@ -19,4 +22,14 @@ public sealed class RunState
 
     /// <summary>Fertility 0..1+ (§7.1). Power and poison: drives growth multiplier and rot.</summary>
     public double Fertility { get; set; }
+
+    /// <summary>
+    /// Live mutable Heartwood Sap Level (§7). The immutable `Heartwood` record
+    /// keeps the starting value only; leaks subtract from this (clamped at 0),
+    /// and reaching 0 ends the run in Defeat. Default 100 (evaluator note 3).
+    /// </summary>
+    public int SapLevel { get; set; } = 100;
+
+    /// <summary>Enemies currently marching toward the Heartwood (M0-002).</summary>
+    public List<Enemy> Enemies { get; set; } = new();
 }
