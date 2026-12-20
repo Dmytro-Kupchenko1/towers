@@ -40,7 +40,14 @@ PROGRESS/stories/<story-key>/ (plan, evaluations, impl report, review)
 
 ## Rules
 
-- If `gh` is missing/unauthenticated or push is rejected, keep the local commits and
-  end with `PR NEEDS_HUMAN — <reason>` (the orchestrator should then run `sdlc-escalate`).
+- If `gh` is missing/unauthenticated, no remote is configured, or push is rejected,
+  keep the local commits and end with `VERDICT: NEEDS_HUMAN — <reason>` (the
+  orchestrator should then run `sdlc-escalate`).
 - Base branch = the repo's default branch; never open a PR against another feature branch.
-- End with: `PR DONE — <url>` or `PR NEEDS_HUMAN — <reason>`.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: DONE — <pr-url>`
+- `VERDICT: NEEDS_HUMAN — <reason>`

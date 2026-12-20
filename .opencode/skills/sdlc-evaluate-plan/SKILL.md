@@ -36,4 +36,14 @@ Evaluate each item PASS / FAIL with a one-line justification:
 ## Required revisions      (only if REVISE; numbered, actionable)
 ```
 
-Verdict is `APPROVED` only if all items PASS. End your reply with the verdict line.
+Verdict is `APPROVED` only if all items PASS.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: APPROVED — PROGRESS/stories/<story-key>/impl-plan-evaluation.md`
+- `VERDICT: REVISE — PROGRESS/stories/<story-key>/impl-plan-evaluation.md`
+
+The orchestrator cross-checks this line against the `## Verdict:` line in the
+artifact — keep them identical.

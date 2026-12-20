@@ -28,4 +28,10 @@ Commit the current work on branch `sdlc/<story-key>` cleanly. Do not push (use
 - One logical change per commit; if the work splits cleanly, make multiple commits.
 - Never `git add -A` blindly; never commit secrets or `.env` files.
 - If pre-commit checks fail (build/tests), fix or report — do not commit broken code.
-- End with: `COMMIT DONE — <sha> on <branch>` or `COMMIT BLOCKED — <reason>`.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: DONE — <sha> on <branch>`
+- `VERDICT: BLOCKED — <reason>`

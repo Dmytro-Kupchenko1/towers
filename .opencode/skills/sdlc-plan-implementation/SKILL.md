@@ -47,4 +47,12 @@ tests yet; only write the plan artifact.
 - Tests strictly first: every cycle names the failing test before the implementation.
 - Determinism: seeded `Rng` with named streams; no transcendentals in rule code.
 - Keep cycles small enough that each ends with a green suite.
-- End your reply with: `STEP 3 DONE — impl-plan.md written for <story-key>`.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: DONE — PROGRESS/stories/<story-key>/impl-plan.md`
+- `VERDICT: BLOCKED — <reason>`
+
+The orchestrator verifies the artifact exists before proceeding — write it first.

@@ -1,0 +1,28 @@
+name: CI
+
+# Neutral verification for AI-authored SDLC stories: build + sim tests on every
+# PR (and main). The Godot editor is not needed — Bloomfall.Game builds via
+# Godot.NET.Sdk/GodotSharp from NuGet; gameplay verification lives in
+# tests/Bloomfall.Sim.Tests (headless, deterministic).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Godot.NET.Sdk 4.8 / GodotSharp requires .NET 10 SDK (AGENTS.md).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build BLOOMFALL.sln --configuration Release
+
+      - name: Test (sim)
+        run: dotnet test tests/Bloomfall.Sim.Tests --configuration Release --no-build

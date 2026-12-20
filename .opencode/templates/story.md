@@ -1,6 +1,6 @@
 ---
 story-key: <milestone>-<NNN>-<slug>   # e.g. M3-004-tickclock-night-phase; see PROGRESS/README.md
-state: todo                  # todo | new | in progress | code review | in test | done
+state: todo                  # todo | new | in progress | code review | in test | done | blocked
 depends-on: []               # story keys that must reach 'done' first, e.g. [M2-003-night-phase]
 ---
 

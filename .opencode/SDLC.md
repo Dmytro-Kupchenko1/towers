@@ -33,6 +33,7 @@ Load skill sdlc-plan-story and run it for story-key <key>.
 │   ├── sdlc-review/SKILL.md              # 6. review/commit/PR → review.md + PR
 │   ├── sdlc-commit/SKILL.md              # helper: stage + conventional commit
 │   ├── sdlc-create-pr/SKILL.md           # helper: push + gh pr create
+│   ├── sdlc-status/SKILL.md              # helper: read-only board/resume report
 │   └── sdlc-escalate/SKILL.md            # helper: ESCALATION.md + blocking report
 └── templates/story.md
 
@@ -44,11 +45,11 @@ PROGRESS/                               # project progress tracker (committed)
 └── stories/<story-key>/               # ALL story-related files (see table below)
 ```
 
-Helpers (`sdlc-commit`, `sdlc-create-pr`, `sdlc-escalate`) are step-independent.
-Escalation is centralized: **only the orchestrator escalates** — steps return
-`NEEDS_HUMAN`/`BLOCKED` reports upward, and the orchestrator runs `sdlc-escalate`
-for any uncertain case (doubled REVISE gates, doc contradictions, scope ambiguity,
-missing auth).
+Helpers (`sdlc-commit`, `sdlc-create-pr`, `sdlc-status`, `sdlc-escalate`) are
+step-independent. Escalation is centralized: **only the orchestrator escalates** —
+steps return `NEEDS_HUMAN`/`BLOCKED` reports upward, and the orchestrator runs
+`sdlc-escalate` for any uncertain case (doubled REVISE gates, doc contradictions,
+scope ambiguity, missing auth).
 
 Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 
@@ -69,27 +70,56 @@ Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 sequence within the milestone (assigned by the orchestrator at intake), kebab-case slug.
 
 `story.md` carries frontmatter: `story-key`, `state`
-(`todo` → `new` → `in progress` → `code review` → `in test` → `done`), and
-`depends-on` (story keys that must be `done` first). Only the orchestrator writes
-`state` and mirrors it into `PROGRESS/INDEX.md`; `done` is set only after the human
-confirms the PR merge. Step 1 flags unsatisfied dependencies; the orchestrator
-resolves ordering at intake. Reusable learnings are appended to
-`PROGRESS/knowledge/` when a story finishes; shared data lives in `PROGRESS/shared/`.
+(`todo` → `new` → `in progress` → `code review` → `in test` → `done`; `blocked`
+is a side-state set while a story is escalated), and `depends-on` (story keys
+that must be `done` first). Only the orchestrator writes `state` and mirrors it
+into `PROGRESS/INDEX.md`; `done` is set only after the human confirms the PR
+merge. Step 1 flags unsatisfied dependencies; the orchestrator resolves ordering
+at intake. Reusable learnings are appended to `PROGRESS/knowledge/` when a story
+finishes; shared data lives in `PROGRESS/shared/`.
+
+## Verdict contract
+
+Every sub-agent's **final reply line** must be exactly:
+
+| Step | Final line |
+|------|-----------|
+| 1 plan story | `VERDICT: DONE — PROGRESS/stories/<key>/story-plan.md` or `VERDICT: BLOCKED — <reason>` |
+| 2 evaluate story | `VERDICT: APPROVED — <path>/story-evaluation.md` or `VERDICT: REVISE — <same>` |
+| 3 impl plan | `VERDICT: DONE — PROGRESS/stories/<key>/impl-plan.md` or `VERDICT: BLOCKED — <reason>` |
+| 4 evaluate plan | `VERDICT: APPROVED — <path>/impl-plan-evaluation.md` or `VERDICT: REVISE — <same>` |
+| 5 implement | `VERDICT: DONE — PROGRESS/stories/<key>/impl-report.md` or `VERDICT: BLOCKED — <reason>` |
+| 6 review | `VERDICT: APPROVED — <path>/review.md` or `VERDICT: NEEDS_HUMAN — <reason>` (+ `PR: <url>` line if created) |
+| commit helper | `VERDICT: DONE — <sha> on <branch>` or `VERDICT: BLOCKED — <reason>` |
+| create-pr helper | `VERDICT: DONE — <pr-url>` or `VERDICT: NEEDS_HUMAN — <reason>` |
+| status helper | `VERDICT: DONE — <n> stories (<done> done, <blocked> blocked)` |
+| escalate helper | `VERDICT: ESCALATED — <key>` or `VERDICT: RESUMED — resuming at step <n>` |
+
+**Orchestrator verification:** before acting on a verdict, confirm the artifact
+exists and its `## Verdict:` line matches the reply's `VERDICT:` line. Mismatch or
+missing artifact → re-dispatch the step once, then escalate. Trust artifacts,
+not replies.
 
 ## Gates & escalation
 
 - Steps 2 and 4 are gates: `APPROVED` proceeds, `REVISE` re-dispatches the producing
   step (max 2 loops per gate), then escalates to the human.
-- Step 6 escalates (`NEEDS_HUMAN`) on unfixable blockers, missing `gh`/auth, or any
-  conflict with AGENTS.md hard boundaries.
+- Step 6 escalates (`NEEDS_HUMAN`) on unfixable blockers, missing `gh`/auth/remote,
+  or any conflict with AGENTS.md hard boundaries.
+- Escalated stories get `state: blocked` (mirrored in INDEX with the blocked step
+  number); the orchestrator restores the pre-escalation state when the human answers.
 - Nothing is merged: step 6 only opens a PR; a human reviews and merges.
+- CI (`.github/workflows/ci.yml`) builds the solution and runs the sim tests on
+  every PR — the neutral verifier for AI-authored code. Step 6 records
+  `gh pr checks` status best-effort; awaiting CI is the `in test` state.
 
 ## Known skeleton gaps (for next iterations)
 
-- No persistent queue/resume: an interrupted run must be restarted manually from
-  artifacts; no `status` command yet.
 - No per-step agent files (all steps reuse built-in `general`); dedicated step agents
   with tailored permissions (e.g. read-only evaluators) are a planned improvement.
-- No CI hook: step 6 re-runs build/tests locally but doesn't wait for PR checks.
+- No fast lane for small/data-only stories — the full 6-step pipeline runs for
+  everything, which is heavy for one-JSON-field changes.
+- `PROGRESS/knowledge/` is write-only so far; steps don't read it back yet.
 - Story-key numbering (scanning `PROGRESS/stories/` for the next free `NNN`) and
-  branch-base handling are conventions, not enforced tooling.
+  branch-base handling are conventions, not enforced tooling; no parallel-story
+  support (worktrees) yet.

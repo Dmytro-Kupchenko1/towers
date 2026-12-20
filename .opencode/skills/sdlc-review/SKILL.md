@@ -33,20 +33,33 @@ You are an isolated SDLC sub-agent and the final gate.
    - Load `sdlc-create-pr` to push `sdlc/<story-key>` and open the PR with the
      standard SDLC description (story summary, acceptance criteria checklist,
      verification results, plan deviations, artifact links).
-   If either helper reports a problem (missing `gh`, auth failure, push rejected),
-   keep the local commits and end with verdict `NEEDS_HUMAN`. Do not escalate to
-   the human yourself — return the blocker to the orchestrator, which runs the
-   `sdlc-escalate` helper.
-4. **Write `review.md`:**
+   If either helper reports a problem (missing `gh`, auth failure, push rejected,
+   no remote configured), keep the local commits and end with verdict `NEEDS_HUMAN`.
+   Do not escalate to the human yourself — return the blocker to the orchestrator,
+   which runs the `sdlc-escalate` helper.
+4. **CI check (best effort).** If a PR was created and `gh` is available, run
+   `gh pr checks <pr-url>` once and record the result in `review.md` under
+   Verification. Do not block on it — CI may still be running; the `in test`
+   state covers awaiting CI/human verification.
+5. **Write `review.md`:**
 
 ```markdown
 # Review: <story-key>
 ## Verdict: APPROVED | NEEDS_HUMAN
 ## Findings               (severity, file:line, note)
-## Verification           (build/test results)
+## Verification           (build/test results; CI status if checked)
 ## Commit                 (SHA + message)
 ## PR                     (URL or "not created — reason")
 ## Escalation             (question for the human, if NEEDS_HUMAN)
 ```
 
-End your reply with the verdict line and PR URL (if any).
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: APPROVED — PROGRESS/stories/<story-key>/review.md`
+- `VERDICT: NEEDS_HUMAN — <reason> (see review.md)`
+
+If a PR was created, add `PR: <url>` as the line after the verdict.
+The orchestrator cross-checks this line against the `## Verdict:` line in the
+artifact — keep them identical.

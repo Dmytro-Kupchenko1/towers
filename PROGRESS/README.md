@@ -41,6 +41,10 @@ PROGRESS/
 
 `todo` → `new` → `in progress` → `code review` → `in test` → `done`
 
+Side-state: `blocked` — set by the orchestrator while a story is escalated to the
+human (INDEX row records the blocked step number). Restored to the pre-escalation
+state when the human answers and the pipeline resumes.
+
 - Written only by the orchestrator, in `story.md` frontmatter.
 - `INDEX.md` mirrors the state; keep both in sync at every state change.
 - `done` is set only after the human confirms the PR merge.

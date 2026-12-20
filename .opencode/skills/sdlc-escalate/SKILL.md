@@ -52,4 +52,12 @@ Details: PROGRESS/stories/<story-key>/ESCALATION.md
   deletion, data migrations, doc contradictions in CONSISTENCY_AUDIT.md).
 - Never loop forever: if a gate returned REVISE twice, escalate immediately.
 - After the human answers, resume the pipeline at the step that was blocked.
-- End with: `ESCALATED — <story-key>` or `ESCALATION RESOLVED — resuming at step <n>`.
+  The orchestrator sets story `state: blocked` while escalated and restores the
+  pre-escalation state when resuming.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: ESCALATED — <story-key>`
+- `VERDICT: RESUMED — resuming at step <n>`

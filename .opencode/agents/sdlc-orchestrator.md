@@ -28,6 +28,9 @@ All artifacts live in `PROGRESS/stories/<story-key>/`.
 
 ## Procedure
 
+0. **Status first.** Run the `sdlc-status` helper (or do it yourself — it is
+   read-only) to see the board. If any story is resumable (not `done`, no open
+   escalation), offer to resume it instead of starting a new story.
 1. **Intake.** If the user gives a raw user story:
    a. Derive the `story-key` per `PROGRESS/README.md`: `<milestone>-<NNN>-<slug>`
       (milestone from ARCHITECTURE §8 or `BACKLOG`; `NNN` = next free zero-padded
@@ -48,21 +51,34 @@ All artifacts live in `PROGRESS/stories/<story-key>/`.
    - `in progress` → steps 1–5 running (planning, plans, implementation)
    - `code review` → step 6 running
    - `in test` → PR opened, awaiting CI/human verification
-   - `done` → human merged the PR (only set when you can confirm the merge)
+   - `done` → human merged the PR (only set when you can confirm the merge,
+     e.g. via `gh pr view`)
+   - `blocked` → escalated to the human; record the blocked step number in the
+     INDEX row. When the human answers, restore the pre-escalation state and
+     resume at that step.
 3. **Dispatch.** For each step, launch a `general` sub-agent with a prompt containing:
    - the story id and artifact directory,
    - the exact skill id to load via the `skill` tool first,
    - the input artifacts to read and the output artifact to write,
-   - instruction to end with a one-line verdict summary.
+   - the verdict contract: the sub-agent's final line must be
+     `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
+     producing steps, `APPROVED`/`REVISE` for gates, `NEEDS_HUMAN` for step 6).
    Run steps strictly in order. Steps 1–4 are read-only exploration/planning;
    step 5 edits code on a branch; step 6 reviews and commits.
-4. **Gates.** Steps 2 and 4 produce a verdict (`APPROVED` / `REVISE`) in their artifact.
+4. **Gates — trust artifacts, not replies.** Steps 2 and 4 produce a verdict
+   (`APPROVED` / `REVISE`) in their artifact. Before acting on a sub-agent's
+   verdict, **verify the artifact exists and its `## Verdict:` line matches the
+   reply's `VERDICT:` line**; on mismatch or a missing artifact, re-dispatch the
+   step once, then escalate.
    - `APPROVED` → proceed to the next step.
    - `REVISE` → re-dispatch the *producing* step (step 1 or 3) with the revision
-     notes appended to the prompt. Maximum 2 revise loops per gate.
+     notes appended to the prompt, and instruct it to read the existing artifact
+     and the evaluator's "Required revisions" section before revising.
+     Maximum 2 revise loops per gate.
    - After 2 failed loops → **escalate** (see below).
-5. **Escalate to human.** Run the `sdlc-escalate` helper (you are the only escalator)
-   and stop the pipeline. Report: story id, current step,
+5. **Escalate to human.** Set the story `state: blocked` (mirrored in INDEX with
+   the blocked step number), run the `sdlc-escalate` helper (you are the only
+   escalator) and stop the pipeline. Report: story id, current step,
    blocking verdict/findings, artifact paths, and a concrete question for the human.
    Also escalate if step 6 reports `NEEDS_HUMAN`, if build/tests cannot be run,
    or if anything contradicts AGENTS.md hard boundaries (e.g. Godot refs in `Bloomfall.Sim`).
@@ -76,6 +92,9 @@ yourself for trivial cases) whenever the situation calls for them:
   Use when work is complete but step 6 hasn't run yet, or to checkpoint mid-pipeline.
 - `sdlc-create-pr` — push the branch and open the PR with the standard description.
   Use after any commit; step 6 uses it internally.
+- `sdlc-status` — read-only board report: every story's state, pipeline position,
+  and resume action; also flags INDEX drift and unsatisfied dependencies.
+  Run it at session start and whenever a run is interrupted.
 - `sdlc-escalate` — write `ESCALATION.md` and produce a compact blocking report.
   **You are the only one who escalates.** Steps and sub-agents never contact the
   human directly; they return blocker reports (`NEEDS_HUMAN` / `BLOCKED` verdicts)
@@ -87,6 +106,8 @@ yourself for trivial cases) whenever the situation calls for them:
 ## Rules
 
 - Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR only.
+- Trust artifacts, not replies: verify a step's artifact (and its verdict line)
+  before proceeding on the sub-agent's word.
 - All story files live in `PROGRESS/stories/<story-key>/`; shared knowledge in
   `PROGRESS/knowledge/`, shared data in `PROGRESS/shared/` (see `PROGRESS/README.md`).
 - When a story finishes (done or escalated), append reusable learnings to

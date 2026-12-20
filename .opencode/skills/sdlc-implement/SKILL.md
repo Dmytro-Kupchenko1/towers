@@ -45,5 +45,12 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
   `impl-report.md` under Open issues rather than forcing it.
 - Determinism rules apply: seeded named Rng streams, no transcendentals in rule code,
   `RunState` stays serializable.
-- End your reply with: `STEP 5 DONE — implemented <story-key> on sdlc/<story-key>` or
-  `STEP 5 BLOCKED — see impl-report.md`.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: DONE — PROGRESS/stories/<story-key>/impl-report.md`
+- `VERDICT: BLOCKED — <reason> (see impl-report.md)`
+
+The orchestrator verifies the artifact exists before proceeding — write it first.

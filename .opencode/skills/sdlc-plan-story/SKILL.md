@@ -40,4 +40,12 @@ You are an isolated SDLC sub-agent. Work only inside `PROGRESS/stories/<story-ke
 - Acceptance criteria must be verifiable by `dotnet test` or explicit manual check.
 - Game numbers must trace to `data/` JSON or the GDD — never invent numbers.
 - Respect hard boundaries: no Godot API in `Bloomfall.Sim`; numbers live in `data/`.
-- End your reply with: `STEP 1 DONE — story-plan.md written for <story-key>`.
+
+## Final line (verdict contract)
+
+Your last reply line must be exactly one of:
+
+- `VERDICT: DONE — PROGRESS/stories/<story-key>/story-plan.md`
+- `VERDICT: BLOCKED — <reason>`
+
+The orchestrator verifies the artifact exists before proceeding — write it first.
