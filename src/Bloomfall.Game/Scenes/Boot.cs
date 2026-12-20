@@ -1,21 +1,59 @@
-using Godot;
+using System.IO;
+using Bloomfall.Game.Ui;
+using Bloomfall.Game.View;
 using Bloomfall.Sim;
+using Godot;
 
 namespace Bloomfall.Game.Scenes;
 
 /// <summary>
-/// Boot scene: constructs the seeded run and drives the sim from _Process.
-/// The sim steps at a fixed 60 Hz internally; rendering interpolates.
+/// Boot scene (M0-003 wiring, impl-plan Cycle 7): constructs the seeded run,
+/// builds the view layer children in code (Boot.tscn stays untouched — no
+/// editor available), and drives sim → view sync → HUD from _Process. The
+/// view never steps the sim; it only projects RunState.
 /// </summary>
 public partial class Boot : Node2D
 {
     private Run _run = null!;
+    private GridRenderer _grid = null!;
+    private ViewSyncNode _viewSync = null!;
+    private Hud _hud = null!;
 
     public override void _Ready()
     {
-        _run = new Run(seed: 1234);
-        GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}");
+        // AC 5: data root resolution. SyncData copies data/ → res/data, and
+        // res:// maps to the project root, so the exported/editor path is
+        // res://res/data — NOT res://data. Fall back to the repo-root walk
+        // (new Run(seed)) before the first SyncData run.
+        // (GodotSharp 4.8 has no Project.GetResourcePath; ProjectSettings.
+        // GlobalizePath is the res://→absolute-path equivalent.)
+        string resData = ProjectSettings.GlobalizePath("res://res/data");
+        _run = File.Exists(Path.Combine(resData, "maps", "heartwood.json"))
+            ? new Run(seed: 1234, dataRoot: resData)
+            : new Run(seed: 1234);
+
+        // Children in code: static grid, pooled enemy views, minimal HUD,
+        // camera centered on the 24×16 grid at 64 px/tile → (768, 512) px.
+        _grid = new GridRenderer { Name = "GridRenderer" };
+        _grid.Setup(_run.Sim.Grid);
+        AddChild(_grid);
+
+        _viewSync = new ViewSyncNode { Name = "ViewSync" };
+        AddChild(_viewSync);
+
+        _hud = new Hud { Name = "Hud" };
+        AddChild(_hud);
+
+        Camera2D camera = new() { Name = "Camera2D", Position = new Vector2(768, 512) };
+        AddChild(camera);
+
+        GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
     }
 
-    public override void _Process(double delta) => _run.Sim.Advance((float)delta);
+    public override void _Process(double delta)
+    {
+        _run.Sim.Advance((float)delta);
+        _viewSync.SyncViews(_run);
+        _hud.Refresh(_run);
+    }
 }

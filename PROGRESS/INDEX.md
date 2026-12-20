@@ -9,7 +9,7 @@ this table at every state change. Keep in sync with `PROGRESS/stories/*/story.md
 | BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 (least-privilege agents, fast lane, knowledge read-back) | in progress | — | sdlc/BACKLOG-002-sdlc-p1-agents-fastlane | not created — no remote |
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
-| M0-003-godot-grid-view | Godot grid view — see the march | todo | M0-002 | — | — |
+| M0-003-godot-grid-view | Godot grid view — see the march | in test | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (open) |
 | M1-001-sap-compost-wallets | Sap/Compost wallets + trickle | todo | M0-002 | — | — |
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | todo | M1-001 | — | — |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | todo | M1-002 | — | — |

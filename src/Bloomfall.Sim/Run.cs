@@ -15,13 +15,15 @@ public sealed class Run
 {
     public SimCore Sim { get; }
 
-    public Run(int seed)
+    public Run(int seed, string? dataRoot = null)
     {
-        string root = FindRepoRoot();
+        // Explicit data root wins (Boot passes res://res/data — ARCHITECTURE
+        // §2); otherwise the repo-root walk for tests/editor. M0-003 (AC 5).
+        string dataDir = dataRoot ?? Path.Combine(FindRepoRoot(), "data");
 
         // Map: fail fast, wrapped into the loader's exception contract
         // (evaluator note 7) for missing file / missing keys.
-        string mapPath = Path.Combine(root, "data", "maps", "heartwood.json");
+        string mapPath = Path.Combine(dataDir, "maps", "heartwood.json");
         MapGrid grid;
         try
         {
@@ -40,7 +42,7 @@ public sealed class Run
 
         // Enemy stats: cinderling is mandatory in M0; other types join as
         // their data gains hp/leak_damage/speed_tiles_per_sec.
-        string enemiesPath = Path.Combine(root, "data", "enemies.json");
+        string enemiesPath = Path.Combine(dataDir, "enemies.json");
         var stats = new Dictionary<string, EnemyStats>();
         using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(enemiesPath)))
         {
@@ -63,7 +65,7 @@ public sealed class Run
         sim.EnemyStats = stats;
 
         // Wave 1 → SpawnQueue: due ticks are 0-indexed (i × spawn_interval_ticks).
-        string wavesPath = Path.Combine(root, "data", "waves", "heartwood.json");
+        string wavesPath = Path.Combine(dataDir, "waves", "heartwood.json");
         using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(wavesPath)))
         {
             JsonElement wave1 = doc.RootElement.GetProperty("waves").EnumerateArray()
