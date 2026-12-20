@@ -7,6 +7,7 @@ this table at every state change. Keep in sync with `PROGRESS/stories/*/story.md
 |-----------|-------|-------|------------|--------|----|
 | BACKLOG-001-sdlc-p0-hardening | SDLC P0 hardening (verdict contract, status, CI, arch guards) | done | — | sdlc/BACKLOG-001-sdlc-p0-hardening | landed via main, branch empty (closed 2026-12-20) |
 | BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 (least-privilege agents, fast lane, knowledge read-back) | done | — | — | landed via main, branch never created (closed 2026-12-20) |
+| BACKLOG-003-sdlc-ci-storyboard-hardening | SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool | in progress | — | sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening | — |
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
 | M0-003-godot-grid-view | Godot grid view — see the march | done | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged) |
