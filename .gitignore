@@ -2,6 +2,10 @@
 .godot/
 !import/
 
+# SyncData output (data/ → src/Bloomfall.Game/res/data); regenerate with
+# `dotnet run --project tools/SyncData` before any Godot export build.
+src/Bloomfall.Game/res/
+
 # .NET / Mono
 bin/
 obj/

@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using Bloomfall.Sim;
+using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
+
+namespace Bloomfall.Game.View;
+
+/// <summary>
+/// Pooled enemy views keyed by <see cref="Entities.Enemy.Id"/>
+/// (ARCHITECTURE §2/§7). Pure headless-testable core: no Godot node usage.
+/// Sync is a read-only projection of <see cref="Run"/> — never writes
+/// RunState/MapGrid/FlowField (ARCHITECTURE §9). Steady-state path allocates
+/// nothing: dictionaries and the released-list scratch buffer are reused.
+/// </summary>
+public sealed class ViewSync
+{
+    private readonly Dictionary<int, EnemyView> _views = new();
+    private readonly ViewPool<EnemyView> _pool;
+    private readonly List<int> _removedIds = new();
+    private readonly List<EnemyView> _released = new();
+
+    public ViewSync() => _pool = new ViewPool<EnemyView>(() => new EnemyView());
+
+    /// <summary>Active views, keyed by enemy id.</summary>
+    public IReadOnlyDictionary<int, EnemyView> Views => _views;
+
+    /// <summary>Views released by the most recent Sync (consumed by the node wrapper).</summary>
+    public IReadOnlyList<EnemyView> Released => _released;
+
+    public int ActiveCount => _views.Count;
+
+    /// <summary>Pool bookkeeping: total instances ever created / currently free.</summary>
+    public int TotalCreated => _pool.TotalCreated;
+
+    public int FreeCount => _pool.FreeCount;
+
+    /// <summary>
+    /// Sync views to the current sim state: release views whose enemies are
+    /// gone (leak rule consumed them), acquire pooled views for new enemies,
+    /// and set each view's interpolated render position via the same
+    /// read-only <see cref="Pathing.FlowField.NextStep"/> query the sim
+    /// movement uses.
+    /// </summary>
+    public void Sync(Run run)
+    {
+        List<Enemy> enemies = run.Sim.State.Enemies;
+        Vec2i goal = run.Sim.Grid.Heartwood!.Tile; // M0 golden map always has a Heartwood
+
+        // (1) Release views for enemies no longer in RunState.Enemies.
+        _removedIds.Clear();
+        foreach (KeyValuePair<int, EnemyView> pair in _views)
+        {
+            bool alive = false;
+            foreach (Enemy enemy in enemies)
+            {
+                if (enemy.Id == pair.Key)
+                {
+                    alive = true;
+                    break;
+                }
+            }
+            if (!alive)
+                _removedIds.Add(pair.Key);
+        }
+        _released.Clear();
+        foreach (int id in _removedIds)
+        {
+            EnemyView view = _views[id];
+            _views.Remove(id);
+            _released.Add(view);
+            _pool.Release(view);
+        }
+
+        // (2) Acquire for new enemies and update positions (read-only sim reads).
+        foreach (Enemy enemy in enemies)
+        {
+            EnemyView view;
+            if (!_views.TryGetValue(enemy.Id, out view!))
+            {
+                view = _pool.Acquire();
+                view.Id = enemy.Id;
+                _views[enemy.Id] = view;
+            }
+            view.RenderPosition = ViewMath.EnemyRenderPosition(
+                enemy.Tile, run.Sim.Field.NextStep(enemy.Tile, goal),
+                enemy.Progress, enemy.SpeedTilesPerSec, run.Sim.Alpha);
+        }
+    }
+}
