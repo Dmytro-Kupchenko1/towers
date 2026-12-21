@@ -4,6 +4,7 @@ state: in progress
 lane: full
 depends-on: []
 lane-rationale: "full lane — CI workflow + new dotnet tool (tools/StoryBoard) + xunit suite + skill/doc rewrites; more than 2 source files, new tooling project"
+branch: sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening
 ---
 
 # User Story: SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool

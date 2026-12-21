@@ -3,6 +3,7 @@ story-key: BACKLOG-002-sdlc-p1-agents-fastlane
 state: done
 lane: fast
 depends-on: []
+pr: landed via main, branch never created (closed 2026-12-20)
 ---
 
 > **Resolution (2026-12-20):** landed via main, branch empty — no

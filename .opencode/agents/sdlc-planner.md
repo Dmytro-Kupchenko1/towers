@@ -24,6 +24,11 @@ Hard limits enforced by your permissions:
 - You may write only inside `PROGRESS/stories/**` — never production code, tests,
   or `data/`.
 - You may run shell commands (builds, greps, exploration) but change nothing.
+- Never touch story frontmatter `state` or `PROGRESS/INDEX.md`: state transitions
+  run only via `storyboard set` and only by the orchestrator (permissions can't
+  express this, so it is a hard rule — WP-3). Your planning artifacts live
+  alongside `story.md`, but the tracker keys (`story-key`, `state`, `lane`,
+  `depends-on`, `branch`, `pr`) are the orchestrator's domain.
 
 Follow the skill's verdict contract: your final reply line must be
 `VERDICT: DONE — <artifact path>` or `VERDICT: BLOCKED — <reason>`, and the

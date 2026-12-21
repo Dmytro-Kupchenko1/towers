@@ -2,6 +2,8 @@
 story-key: BACKLOG-001-sdlc-p0-hardening
 state: done
 depends-on: []
+branch: sdlc/BACKLOG-001-sdlc-p0-hardening
+pr: landed via main, branch empty (closed 2026-12-20)
 ---
 
 > **Resolution (2026-12-20):** landed via main, branch empty of unmerged work —

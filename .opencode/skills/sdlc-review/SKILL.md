@@ -16,8 +16,9 @@ You are an isolated SDLC sub-agent and the final gate.
 
 ## Process
 
-1. **Review.** Re-run verification yourself: `dotnet build BLOOMFALL.sln` and
-   `dotnet test tests/Bloomfall.Sim.Tests`. Then review the diff for:
+1. **Review.** Re-run verification yourself: `dotnet build BLOOMFALL.sln`,
+   `dotnet test tests/Bloomfall.Sim.Tests`, `dotnet test tests/Bloomfall.Game.Tests`,
+   and `dotnet test tests/Bloomfall.Tool.Tests`. Then review the diff for:
    - correctness vs acceptance criteria and the approved plan,
    - TDD evidence (tests exist and assert behavior, not implementation details),
    - AGENTS.md conventions: Sim has zero Godot deps, numbers in `data/`, seeded Rng

@@ -34,6 +34,7 @@ Reusable learnings:
    (pinned as acceptable M0 polish).
 
 ## Post-merge manual verification bugs (2026-12-20, all fixed on main)
+verified-on: 2026-12-20
 
 AC 9 was verified on a machine WITH Godot 4.8.stable.mono installed; four real bugs
 surfaced that headless tests and the merged PR could not catch:

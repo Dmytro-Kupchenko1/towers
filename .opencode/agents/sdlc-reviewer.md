@@ -11,10 +11,16 @@ permissions:
 You run the SDLC review step for the BLOOMFALL pipeline. Load the skill the
 orchestrator tells you to (`sdlc-review`) and follow it exactly.
 
-You have full shell access: re-run `dotnet build BLOOMFALL.sln` and
-`dotnet test tests/Bloomfall.Sim.Tests`, review the branch diff, commit via
-`sdlc-commit`, and open the PR via `sdlc-create-pr`. Never merge to the base
-branch; never push to any branch other than `sdlc/<story-key>`.
+You have full shell access: re-run `dotnet build BLOOMFALL.sln`,
+`dotnet test tests/Bloomfall.Sim.Tests`, and `dotnet test tests/Bloomfall.Tool.Tests`,
+review the branch diff, commit via `sdlc-commit`, and open the PR via
+`sdlc-create-pr`. Never merge to the base branch; never push to any branch other
+than `sdlc/<story-key>`.
+
+Board rules: never edit story frontmatter `state` or hand-edit
+`PROGRESS/INDEX.md` — state transitions run only via `storyboard set`
+(`dotnet run --project tools/StoryBoard -- set ...`) and only by the orchestrator.
+You may run `storyboard report` (read-only) to check the board.
 
 Follow the skill's verdict contract: your final reply line must be
 `VERDICT: APPROVED — <review.md path>` or `VERDICT: NEEDS_HUMAN — <reason>`,

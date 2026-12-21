@@ -65,13 +65,17 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
       `state: todo`, `lane` (propose `fast` if eligible per the Lanes criteria,
       confirm with the user), `depends-on`) and the story text verbatim plus
       clarifications.
-   c. Add a row for the story to `PROGRESS/INDEX.md`.
+   c. INDEX is generated — run `dotnet run --project tools/StoryBoard -- set
+      <story-key> todo` (or `regen`) to add the story's row to `PROGRESS/INDEX.md`;
+      never hand-edit INDEX.
    d. Check `depends-on`: each listed story key must exist in `PROGRESS/stories/`
       with `state: done`; if a dependency is not done, say so and ask the user
       whether to run it first (or escalate via `sdlc-escalate`).
-2. **State tracking.** Update the `state` field in `story.md` frontmatter as the
-   pipeline progresses — you are the only writer of `state`, and you mirror every
-   change into `PROGRESS/INDEX.md`:
+2. **State tracking.** Update the `state` field as the pipeline progresses — you are
+   the only writer of `state`, and every change goes through `storyboard set`
+   (`dotnet run --project tools/StoryBoard -- set <story-key> <state> [--branch <b>]
+   [--pr <p>]`), which updates the story frontmatter and regenerates
+   `PROGRESS/INDEX.md` in one step (no separate mirroring, no hand-edits):
    - `todo` → story accepted into backlog, pipeline not started
    - `new` → pipeline started, step 1 dispatched
    - `in progress` → steps 1–5 running (planning, plans, implementation)
@@ -79,9 +83,10 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
    - `in test` → PR opened, awaiting CI/human verification
    - `done` → human merged the PR (only set when you can confirm the merge,
      e.g. via `gh pr view`)
-   - `blocked` → escalated to the human; record the blocked step number in the
-     INDEX row. When the human answers, restore the pre-escalation state and
-     resume at that step.
+   - `blocked` → escalated to the human; record the blocked step number via
+     `storyboard set <story-key> blocked --branch <branch>` (the INDEX row
+     updates automatically). When the human answers, restore the pre-escalation
+     state and resume at that step.
 3. **Dispatch.** For each step, launch the dedicated agent from the pipeline table
    (`sdlc-planner`, `sdlc-evaluator`, `sdlc-implementer`, `sdlc-reviewer`; fall back
    to `general` if unavailable) with a prompt containing:
@@ -106,9 +111,9 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
      and the evaluator's "Required revisions" section before revising.
      Maximum 2 revise loops per gate.
    - After 2 failed loops → **escalate** (see below).
-5. **Escalate to human.** Set the story `state: blocked` (mirrored in INDEX with
-   the blocked step number), run the `sdlc-escalate` helper (you are the only
-   escalator) and stop the pipeline. Report: story id, current step,
+5. **Escalate to human.** Set the story `state: blocked` via `storyboard set`
+   (INDEX row updates automatically, carrying the blocked step number), run the
+   `sdlc-escalate` helper (you are the only escalator) and stop the pipeline. Report: story id, current step,
    blocking verdict/findings, artifact paths, and a concrete question for the human.
    Also escalate if step 6 reports `NEEDS_HUMAN`, if build/tests cannot be run,
    or if anything contradicts AGENTS.md hard boundaries (e.g. Godot refs in `Bloomfall.Sim`).
@@ -137,9 +142,9 @@ yourself for trivial cases) whenever the situation calls for them:
 
 - Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR only.
 - **Abort-recovery:** after any aborted/interrupted dispatch (or at the start of a
-  session), run `sdlc-status` (or `storyboard report` once WP-3 lands) and state the
-  board — states, last artifact, resume point — before taking the next action. An
-  interrupted run must never leave the board unstated (M1-001 lesson).
+  session), run `sdlc-status` / `dotnet run --project tools/StoryBoard -- report`
+  and state the board — states, last artifact, resume point — before taking the
+  next action. An interrupted run must never leave the board unstated (M1-001 lesson).
 - **No polling:** background sub-agents notify natively when they finish; never
   re-dispatch or spin on a running sub-agent. Wait for its result message.
 - Trust artifacts, not replies: verify a step's artifact (and its verdict line)

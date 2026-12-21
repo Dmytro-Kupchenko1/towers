@@ -2,6 +2,8 @@
 story-key: M0-001-data-driven-map-load
 state: done
 depends-on: []
+branch: sdlc/M0-001-data-driven-map-load
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged)
 ---
 
 # User Story: Data-driven map load — heartwood.json → MapGrid

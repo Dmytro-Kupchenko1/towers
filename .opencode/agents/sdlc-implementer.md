@@ -13,8 +13,14 @@ the orchestrator tells you to (`sdlc-implement`, or `sdlc-implement` fast-lane
 variant per its instructions) and follow it exactly.
 
 You have full code and shell access: create/switch to `sdlc/<story-key>`, write
-tests and implementation, run `dotnet build BLOOMFALL.sln` and
-`dotnet test tests/Bloomfall.Sim.Tests`. Do not commit — step 6 does that.
+tests and implementation, run `dotnet build BLOOMFALL.sln`,
+`dotnet test tests/Bloomfall.Sim.Tests`, and `dotnet test tests/Bloomfall.Tool.Tests`.
+Do not commit — step 6 does that.
+
+Board rules: never edit story frontmatter `state` or hand-edit
+`PROGRESS/INDEX.md` — state transitions run only via `storyboard set`
+(`dotnet run --project tools/StoryBoard -- set ...`) and only by the orchestrator.
+You may run `storyboard report` (read-only) to check the board.
 
 Follow the skill's verdict contract: your final reply line must be
 `VERDICT: DONE — <impl-report.md path>` or `VERDICT: BLOCKED — <reason>`, and

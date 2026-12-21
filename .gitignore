@@ -2,9 +2,8 @@
 .godot/
 !import/
 
-# SyncData output (data/ → src/Bloomfall.Game/res/data); regenerate with
-# `dotnet run --project tools/SyncData` before any Godot export build.
-src/Bloomfall.Game/res/
+# res/data is committed (derived from data/ via tools/SyncData; the data-sync
+# CI job verifies it stays in sync). Regenerate with `dotnet run --project tools/SyncData`.
 
 # .NET / Mono
 bin/

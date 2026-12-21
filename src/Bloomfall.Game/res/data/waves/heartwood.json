@@ -1,0 +1,18 @@
+{
+  "$comment": "Heartwood wave table (GDD Appendix B). Rewards: +30 Sap at wave 1 rising to +90 at wave 11 (§7.1). Wave 1 composition/vent/interval pinned by M0-002 (6 × cinderling from vent_north every 30 ticks); TODO: per-wave composition, vents, dream triggers for waves 2-11.",
+  "waves": [
+    { "wave": 1,  "sap_reward": 30, "vent": "vent_north", "spawn_interval_ticks": 30, "composition": [{ "enemy": "cinderling", "count": 6 }] },
+    { "wave": 2,  "sap_reward": 36 },
+    { "wave": 3,  "sap_reward": 42 },
+    { "wave": 4,  "sap_reward": 48 },
+    { "wave": 5,  "sap_reward": 54 },
+    { "wave": 6,  "sap_reward": 60 },
+    { "wave": 7,  "sap_reward": 66 },
+    { "wave": 8,  "sap_reward": 72 },
+    { "wave": 9,  "sap_reward": 78 },
+    { "wave": 10, "sap_reward": 84 },
+    { "wave": 11, "sap_reward": 90 }
+  ],
+  "vents_by_wave": {},
+  "$comment_rewards": "Linear interpolation 30→90 is a placeholder; confirm against Appendix B."
+}
