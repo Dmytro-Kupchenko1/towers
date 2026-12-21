@@ -155,7 +155,7 @@ public class ViewSyncEntityTests
         Assert.NotEmpty(run.Sim.State.Projectiles); // thorn fired within range window
 
         sync.Sync(run);
-        Assert.Equal(1, sync.Projectiles.Count);
+        Assert.Single(sync.Projectiles);
         Projectile p = run.Sim.State.Projectiles[0];
         ProjectileView view = sync.Projectiles[p.Id];
         Assert.Equal(p.Id, view.Id);
@@ -173,7 +173,7 @@ public class ViewSyncEntityTests
         Assert.Empty(run.Sim.State.Projectiles);
 
         sync.Sync(run);
-        Assert.Equal(0, sync.Projectiles.Count);
+        Assert.Empty(sync.Projectiles);
         Assert.Equal(1, sync.ReleasedProjectileCount);
         Assert.Equal(1, sync.ProjectilePoolTotalCreated());
     }
