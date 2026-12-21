@@ -12,4 +12,12 @@ public readonly record struct Vec2i(int X, int Y)
     {
         new(1, 0), new(-1, 0), new(0, 1), new(0, -1),
     };
+
+    /// <summary>
+    /// Chebyshev (king-move) distance in tiles — the single pinned metric for
+    /// M1-003: thorn targeting range (`≤ rng`, data/organs.json) and corpse-pile
+    /// adjacency (`≤ 1`, GDD §7.1). Pure arithmetic (+ − × ÷), no transcendentals.
+    /// </summary>
+    public static int ChebyshevDistance(Vec2i a, Vec2i b) =>
+        Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 }

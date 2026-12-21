@@ -1,3 +1,4 @@
+using Bloomfall.Sim.Combat;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Pathing;
@@ -14,7 +15,7 @@ public sealed class Sim
     private readonly TickClock _clock = new();
     private readonly Rng _rng;
 
-    public RunState State { get; }
+    public RunState State { get; set; }
     public MapGrid Grid { get; }
 
     /// <summary>BFS flow field from the Heartwood (ARCHITECTURE §3.3). Empty default map → no Heartwood, field stays sentinel.</summary>
@@ -54,7 +55,15 @@ public sealed class Sim
     public OrganCatalog Organs { get; set; } = new();
 
     private int _nextEnemyId;
+    private int _nextProjectileId;
     private double _trickleAccum;
+
+    /// <summary>
+    /// Projectile free-list pool (M1-003, ARCHITECTURE §3.4): Sim-side only,
+    /// never serialized (impl-plan Risk 9). Fire takes from the pool and
+    /// allocates only when empty; resolution returns the instance.
+    /// </summary>
+    private readonly List<Projectile> _projectilePool = new();
 
     public RunPhase Phase => State.Phase;
     public long Tick => _clock.Tick;
@@ -138,6 +147,19 @@ public sealed class Sim
                 $"need {frame.SapCost} Sap, wallet has {State.Sap.Amount}");
 
         State.Sap.Spend(frame.SapCost);
+
+        // Charged cooldown (impl-plan pin 4): start at the full period
+        // (1/RATE) per slotted organ so the first shot fires on the first
+        // eligible tick. Multiple projectile organs → the longest period wins;
+        // no rate-carrying organ → 0 (fires immediately when a target appears).
+        double cooldown = 0;
+        foreach (string organId in cmd.OrganIds)
+        {
+            OrganDef? def = Organs.Find(organId);
+            if (def?.Rate is > 0)
+                cooldown = Math.Max(cooldown, 1.0 / def.Rate.Value);
+        }
+
         State.Organisms.Add(new Organism
         {
             FrameId = cmd.FrameId,
@@ -146,6 +168,7 @@ public sealed class Sim
             GrowthStage = 0,
             FedCompost = 0,
             IsFeral = false,
+            Cooldown = cooldown,
         });
         return new PlantOutcome(true, PlantRejection.None, null);
     }
@@ -181,7 +204,10 @@ public sealed class Sim
 
     private void Step()
     {
-        // Pinned step order (impl-plan): defeat check → spawn → move → leak → defeat.
+        // Pinned step order (impl-plan, M1-003): defeat check → spawn → move →
+        // combat → leak → defeat → trickle. Combat = cooldown tick → fire →
+        // projectile travel/hit → deaths → pile update; deaths resolve BEFORE
+        // leak (a killed enemy never leaks).
         if (State.Phase == RunPhase.Defeat)
             return;
 
@@ -205,6 +231,7 @@ public sealed class Sim
                     Hp = stats.Hp,
                     LeakDamage = stats.LeakDamage,
                     SpeedTilesPerSec = stats.SpeedTilesPerSec,
+                    Movement = stats.Movement,
                     Tile = Spawns.VentTile,
                     Progress = 0f,
                 });
@@ -224,7 +251,12 @@ public sealed class Sim
             }
         }
 
-        // (4) Leak resolution: enemies on the Heartwood tile deal LeakDamage
+        // (4) Combat (M1-003, ARCHITECTURE §3.5): cooldown tick → fire →
+        // projectile travel/hit → deaths → pile update. Runs every tick like
+        // movement/leak (no phase gate); deaths resolve before leak below.
+        CombatStep();
+
+        // (5) Leak resolution: enemies on the Heartwood tile deal LeakDamage
         // (clamped at 0) and are consumed.
         for (int i = State.Enemies.Count - 1; i >= 0; i--)
         {
@@ -236,11 +268,11 @@ public sealed class Sim
             }
         }
 
-        // (5) Defeat transition.
+        // (6) Defeat transition.
         if (State.SapLevel <= 0)
             State.Phase = RunPhase.Defeat;
 
-        // (6) Sap trickle (M1-001, §3.1/§7): combat-only, data-driven rate
+        // (7) Sap trickle (M1-001, §3.1/§7): combat-only, data-driven rate
         // (data/fertility.json `sap_trickle_seconds` = Sap per second; 0.125 ≡
         // 1 Sap per 8 s, GDD §7). Fractional double accumulator emits integer
         // Sap when it crosses 1.0 — pure arithmetic (+ × ÷), no RNG (§3.14).
@@ -256,7 +288,185 @@ public sealed class Sim
             }
         }
 
-        // TODO (§3.1): corpse decay timers, combat, tool cooldowns.
+        // TODO (§3.1): corpse decay timers, tool cooldowns.
         // Systems get wired in via Run.cs.
+    }
+
+    /// <summary>
+    /// First slotted organ that carries the M1-003 projectile combat keys
+    /// (`rng` + `projectile_speed` in data/organs.json — Thorn only for now).
+    /// Null when the organism has no projectile organ.
+    /// </summary>
+    private OrganDef? FindProjectileOrgan(Organism organism)
+    {
+        foreach (string organId in organism.OrganSlots)
+        {
+            OrganDef? def = Organs.Find(organId);
+            if (def?.Rng is not null && def.ProjectileSpeed is not null)
+                return def;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// One combat tick (M1-003, pinned order): cooldown tick → fire →
+    /// projectile travel/hit → deaths → pile update. No RNG anywhere (§3.14):
+    /// targeting ties break by Id, deaths resolve in Id order.
+    /// </summary>
+    private void CombatStep()
+    {
+        // (a) Cooldown tick → fire. Charged convention (impl-plan pin 4):
+        // planted organisms start fully charged (1/RATE), fire on the first
+        // eligible tick, reset to 0, then count up by Dt per tick while a
+        // target is eligible. No eligible target → cooldown untouched (stays
+        // at the full period). Epsilon absorbs the ~2e-7 float drift of the
+        // 60×(1/60) sum against the exact 1.0 period.
+        foreach (Organism organism in State.Organisms)
+        {
+            OrganDef? organ = FindProjectileOrgan(organism);
+            if (organ is null)
+                continue;
+
+            Enemy? target = Targeting.SelectTarget(organism.Tile, organ.Rng!.Value,
+                State.Enemies,
+                e => EnemyStats.TryGetValue(e.TypeId, out EnemyStats s) ? s : new EnemyStats(0, 0, 0f));
+            if (target is null)
+                continue;
+
+            double period = organ.Rate is > 0 ? 1.0 / organ.Rate.Value : 1.0;
+            if (organism.Cooldown >= period - 1e-6)
+            {
+                FireProjectile(organism, organ, target);
+                organism.Cooldown = 0;
+            }
+            else
+            {
+                organism.Cooldown += TickClock.Dt;
+            }
+        }
+
+        // (b) Projectile travel + arrival (M1-003, AC 3): each combat tick
+        // advances Travelled += speed × Dt; arrival when Travelled ≥ the
+        // CURRENT Chebyshev distance to the target's tile (re-evaluated each
+        // tick, so a marching target shortens its own flight). Fizzle (pin 6):
+        // target dead (Hp ≤ 0) or gone on arrival → no damage, released to the
+        // pool. Iterating backwards keeps removals stable.
+        for (int i = State.Projectiles.Count - 1; i >= 0; i--)
+        {
+            Projectile projectile = State.Projectiles[i];
+            projectile.Travelled += projectile.Speed * TickClock.Dt;
+
+            Enemy? target = FindEnemyById(projectile.TargetEnemyId);
+            bool arrived = target is null
+                || projectile.Travelled >= Vec2i.ChebyshevDistance(projectile.OriginTile, target.Tile);
+            if (!arrived)
+                continue;
+
+            if (target is not null && target.Hp > 0)
+            {
+                // Cycle 4: all hits route through Combat/DamagePipeline.Apply
+                // (12 DMG clamp-0). Dead enemies are removed by the Id-order
+                // death sweep below (cycle 5), BEFORE the leak step — a killed
+                // enemy never leaks.
+                DamagePipeline.Apply(projectile.Dmg, target);
+            }
+
+            State.Projectiles.RemoveAt(i);
+            _projectilePool.Add(projectile);
+        }
+
+        // (c) Pile update (aging): piles that existed before this tick's
+        // deaths age += Dt. Piles formed/merged this tick start at AgeSeconds
+        // 0 and only begin aging the next tick (CorpsePileTests pins).
+        foreach (CorpsePile pile in State.CorpsePiles)
+            pile.AgeSeconds += TickClock.Dt;
+
+        // (d) Deaths: resolve in Id order (determinism pin, no RNG) — remove
+        // from the march list and record the corpse pile at the death tile.
+        List<Enemy> dead = State.Enemies
+            .Where(e => e.Hp <= 0)
+            .OrderBy(e => e.Id)
+            .ToList();
+        foreach (Enemy enemy in dead)
+        {
+            State.Enemies.Remove(enemy);
+            RecordCorpseDeath(enemy.Tile);
+        }
+    }
+
+    /// <summary>
+    /// Corpse-pile record/merge (M1-003 AC 6, GDD §7.1): a death records a
+    /// solo entry (Members 1, Age 0) at the death tile. All entries within
+    /// Chebyshev ≤ 1 of the trigger tile (the single pinned metric) merge into
+    /// ONE pile at the triggering death's tile once the members-inclusive
+    /// count reaches ≥ 3; members are summed. Age: joining a formed pile
+    /// (Members ≥ 3) keeps its formation clock (never reset by joins — the
+    /// oldest formed age wins); young merges start the timer (the new solo's
+    /// age 0 is the earliest formation).
+    /// </summary>
+    private void RecordCorpseDeath(Vec2i tile)
+    {
+        var solo = new CorpsePile { Tile = tile, Members = 1, AgeSeconds = 0 };
+        List<CorpsePile> adjacent = State.CorpsePiles
+            .Where(p => Vec2i.ChebyshevDistance(p.Tile, tile) <= 1)
+            .ToList();
+
+        int totalMembers = solo.Members + adjacent.Sum(p => p.Members);
+        if (totalMembers < 3)
+        {
+            State.CorpsePiles.Add(solo);
+            return;
+        }
+
+        State.CorpsePiles.RemoveAll(p => adjacent.Contains(p));
+        List<CorpsePile> formed = adjacent.Where(p => p.Members >= 3).ToList();
+        double age = formed.Count > 0
+            ? formed.Max(p => p.AgeSeconds) // formation clock survives the join
+            : 0; // young merge: timer starts at the triggering death
+        State.CorpsePiles.Add(new CorpsePile
+        {
+            Tile = tile,
+            Members = totalMembers,
+            AgeSeconds = age,
+        });
+    }
+
+    /// <summary>First enemy with the given Id, or null (gone/fizzled targets).</summary>
+    private Enemy? FindEnemyById(int id)
+    {
+        foreach (Enemy enemy in State.Enemies)
+        {
+            if (enemy.Id == id)
+                return enemy;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Launch a projectile from the organism's tile toward the target: takes a
+    /// pooled instance (allocates only when the free list is empty) and adds it
+    /// to <see cref="RunState.Projectiles"/>. Id is assigned once at fresh
+    /// allocation and kept across reuse (impl-plan Cycle 3 pin).
+    /// </summary>
+    private void FireProjectile(Organism organism, OrganDef organ, Enemy target)
+    {
+        Projectile projectile;
+        if (_projectilePool.Count > 0)
+        {
+            int index = _projectilePool.Count - 1;
+            projectile = _projectilePool[index];
+            _projectilePool.RemoveAt(index);
+        }
+        else
+        {
+            projectile = new Projectile { Id = ++_nextProjectileId };
+        }
+
+        projectile.TargetEnemyId = target.Id;
+        projectile.Dmg = organ.Dmg ?? 0;
+        projectile.Travelled = 0;
+        projectile.Speed = organ.ProjectileSpeed!.Value;
+        projectile.OriginTile = organism.Tile;
+        State.Projectiles.Add(projectile);
     }
 }

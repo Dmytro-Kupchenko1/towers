@@ -15,7 +15,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M0-003-godot-grid-view | Godot grid view — see the march | done | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged) |
 | M1-001-sap-compost-wallets | Sap/Compost wallets + trickle — the economy exists | done | M0-002 | sdlc/M1-001-sap-compost-wallets | https://github.com/Dmytro-Kupchenko1/towers/pull/6 |
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | done | M1-001 | sdlc/M1-002-plant-organisms-root-nodes | 7 |
-| M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | todo | M1-002 | — | — |
+| M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | in progress | M1-002 | — | — |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | todo | M1-003, M0-003 | — | — |
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | todo | M1-003 | — | — |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | todo | M2-001, M1-002 | — | — |

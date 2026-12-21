@@ -54,10 +54,17 @@ public sealed class Run
                     || !entry.TryGetProperty("leak_damage", out _)
                     || !entry.TryGetProperty("speed_tiles_per_sec", out _))
                     continue; // stats not defined yet for this type
+                // M1-003: movement archetype (data key `movement`, default
+                // "ground" when absent — cinderling/ash_moth/burrower carry it).
+                string movement = entry.TryGetProperty("movement", out JsonElement movementElement)
+                    && movementElement.ValueKind == JsonValueKind.String
+                        ? movementElement.GetString()!
+                        : "ground";
                 stats[id] = new EnemyStats(
                     entry.GetProperty("hp").GetInt32(),
                     entry.GetProperty("leak_damage").GetInt32(),
-                    entry.GetProperty("speed_tiles_per_sec").GetSingle());
+                    entry.GetProperty("speed_tiles_per_sec").GetSingle(),
+                    movement);
             }
         }
         if (!stats.ContainsKey("cinderling"))

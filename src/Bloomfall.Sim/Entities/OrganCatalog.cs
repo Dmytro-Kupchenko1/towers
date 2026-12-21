@@ -6,17 +6,22 @@ namespace Bloomfall.Sim.Entities;
 /// <summary>
 /// A base organ definition from data/organs.json (GDD §6, M1-002). Dmg/Rate
 /// are optional per organ — only Thorn (12 DMG / 1.0 RATE) is GDD Appendix A
-/// pinned; other organs gain stats as their systems land.
+/// pinned; other organs gain stats as their systems land. M1-003 adds the
+/// optional combat keys: Rng (targeting range in tiles) and ProjectileSpeed
+/// (tiles/sec) — Thorn carries the flagged tuning defaults (4 / 10, GDD
+/// unpinned; data/organs.json $comment).
 /// </summary>
-public sealed record OrganDef(string Id, string Kind, int? Dmg, double? Rate);
+public sealed record OrganDef(string Id, string Kind, int? Dmg, double? Rate,
+    int? Rng = null, double? ProjectileSpeed = null);
 
 /// <summary>
 /// Organ catalog loaded from data/organs.json (M1-002, ARCHITECTURE §9 —
 /// validate every data file at load time). Missing file → raw
 /// FileNotFoundException; malformed JSON or missing required keys →
 /// <see cref="MapLoadException"/> with the M0-001 message contract. `dmg`/
-/// `rate` are optional and validated as numbers when present (rate may be
-/// fractional). The default (empty) catalog backs the empty default Sim, so
+/// `rate`/`rng`/`projectile_speed` are optional and validated as numbers when
+/// present (rate/projectile_speed may be fractional; rng must be an integer).
+/// The default (empty) catalog backs the empty default Sim, so
 /// planting with any organ id is rejected as unknown.
 /// </summary>
 public sealed class OrganCatalog
@@ -66,8 +71,11 @@ public sealed class OrganCatalog
                 string kind = ReadString(entry, path, "kind", "organ_kind_missing");
                 int? dmg = ReadOptionalInt(entry, path, "dmg", "organ_dmg_invalid");
                 double? rate = ReadOptionalDouble(entry, path, "rate", "organ_rate_invalid");
+                int? rng = ReadOptionalInt(entry, path, "rng", "organ_rng_invalid");
+                double? projectileSpeed = ReadOptionalDouble(entry, path, "projectile_speed",
+                    "organ_projectile_speed_invalid");
 
-                if (!organsById.TryAdd(id, new OrganDef(id, kind, dmg, rate)))
+                if (!organsById.TryAdd(id, new OrganDef(id, kind, dmg, rate, rng, projectileSpeed)))
                     throw new MapLoadException(path, "id", "organ_id_duplicate",
                         $"{path}: [organ_id_duplicate] id — organ '{id}' appears more than once (entry #{index})");
             }

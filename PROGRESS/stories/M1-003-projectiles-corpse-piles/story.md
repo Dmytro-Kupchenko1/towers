@@ -1,6 +1,6 @@
 ---
 story-key: M1-003-projectiles-corpse-piles
-state: todo
+state: in progress
 depends-on: [M1-002-plant-organisms-root-nodes]
 ---
 
