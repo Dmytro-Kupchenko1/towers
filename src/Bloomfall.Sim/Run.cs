@@ -109,6 +109,13 @@ public sealed class Run
         sim.State.Fertility.Value = economy.StartingFertility;
         // Compost stays 0 — wallet default (Appendix B; no data key).
 
+        // Catalogs (M1-002): frames.json + organs.json load after fertility —
+        // order pinned map → enemies → waves → fertility → frames → organs, so
+        // the per-file exception pins (RunDataRootTests, EconomyTests) stay
+        // intact. Raw FileNotFoundException on missing files (per-file contract).
+        sim.Frames = FrameCatalog.Load(Path.Combine(dataDir, "frames.json"));
+        sim.Organs = OrganCatalog.Load(Path.Combine(dataDir, "organs.json"));
+
         Sim = sim;
     }
 

@@ -1,10 +1,10 @@
 {
-  "$comment": "GDD §6 frame table. Sockets = organ slot count.",
+  "$comment": "GDD §6 frame table. Sockets = organ slot count (validated, not re-invented: Bulb 2 / Stalk 3 / Maw 2 / Bloom 3 / Spire 4). sap_cost = Sap to plant. Bulb = 40 is GDD Appendix A-pinned (line 304: a bare Bulb with one Thorn ≈ 12 DMG at 1.0 RATE for 40 Sap). Stalk 60 / Maw 70 / Bloom 80 / Spire 100 are tuning defaults (GDD does not pin them) — flag for the M4/balance pass; Spire plants with Compost (GDD §6, M4).",
   "frames": [
-    { "id": "bulb",  "name": "Bulb",  "role": "standard",   "sockets": 2, "notes": "Cheap, fast-growing baseline" },
-    { "id": "stalk", "name": "Stalk", "role": "long_range", "sockets": 3, "notes": "Fragile, tall, hits air units" },
-    { "id": "maw",   "name": "Maw",   "role": "melee_aura", "sockets": 2, "notes": "Only frame plantable on open lane tiles; blocks the tile (enemies reroute); eats corpse piles/rot tiles within 1 tile at 1.5x decay Compost rate; primary fertility sink" },
-    { "id": "bloom", "name": "Bloom", "role": "support",    "sockets": 3, "notes": "No attack; buffs neighbors" },
-    { "id": "spire", "name": "Spire", "role": "elite",      "sockets": 4, "notes": "Late-run only; costs Compost to plant" }
+    { "id": "bulb",  "name": "Bulb",  "role": "standard",   "sockets": 2, "sap_cost": 40,  "notes": "Cheap, fast-growing baseline" },
+    { "id": "stalk", "name": "Stalk", "role": "long_range", "sockets": 3, "sap_cost": 60,  "notes": "Fragile, tall, hits air units" },
+    { "id": "maw",   "name": "Maw",   "role": "melee_aura", "sockets": 2, "sap_cost": 70,  "notes": "Only frame plantable on open lane tiles; blocks the tile (enemies reroute); eats corpse piles/rot tiles within 1 tile at 1.5x decay Compost rate; primary fertility sink" },
+    { "id": "bloom", "name": "Bloom", "role": "support",    "sockets": 3, "sap_cost": 80,  "notes": "No attack; buffs neighbors" },
+    { "id": "spire", "name": "Spire", "role": "elite",      "sockets": 4, "sap_cost": 100, "notes": "Late-run only; costs Compost to plant" }
   ]
 }

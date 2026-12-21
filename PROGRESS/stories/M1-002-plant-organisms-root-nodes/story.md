@@ -1,6 +1,6 @@
 ---
 story-key: M1-002-plant-organisms-root-nodes
-state: todo
+state: in progress
 depends-on: [M1-001-sap-compost-wallets]
 ---
 
