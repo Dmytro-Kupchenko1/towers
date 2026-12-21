@@ -52,4 +52,22 @@ public class HudLabelTests
         Assert.Equal("Wave: 0", wave);
         Assert.Equal("Tick: 160", tick);
     }
+
+    [Fact]
+    public void Wave1_Format_AfterKickoffShape()
+    {
+        // M1-004 Cycle 9 (D2 Boot-side kickoff): Boot sets Phase=Combat and
+        // Wave=1 directly at setup (M1-001 knowledge #2 pattern) — the HUD
+        // then formats the wave honestly as 1, not 0.
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.State.Phase = RunPhase.Combat;
+        run.Sim.State.Wave = 1;
+        AdvanceTicks(run, 30);
+
+        (string sap, string wave, string tick) =
+            HudLabels.Format(run.Sim.State.SapLevel, run.Sim.State.Wave, (int)run.Sim.Tick);
+        Assert.Equal("Wave: 1", wave);
+        Assert.Equal("Sap Level: 100", sap); // first cinderling spawns at tick 1, no leak yet
+        Assert.Equal("Tick: 30", tick);
+    }
 }
