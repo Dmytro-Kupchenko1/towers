@@ -1,7 +1,8 @@
 ---
 story-key: M1-001-sap-compost-wallets
-state: todo
+state: code review
 depends-on: [M0-002-flow-field-enemy-march]
+branch: sdlc/M1-001-sap-compost-wallets
 ---
 
 # User Story: Sap/Compost wallets + trickle — the economy exists

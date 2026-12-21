@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Waves;
@@ -87,7 +88,26 @@ public sealed class Run
                     entries.Add(new SpawnEntry(enemyId, i * interval));
             }
             sim.Spawns = new SpawnQueue(vent.Tile, entries);
+
+            // M1-001 AC-5: wave → sap_reward table (wave 1 = +30 … wave 11 = +90).
+            var rewards = new Dictionary<int, int>();
+            foreach (JsonElement wave in doc.RootElement.GetProperty("waves").EnumerateArray())
+            {
+                if (wave.TryGetProperty("sap_reward", out JsonElement reward))
+                    rewards[wave.GetProperty("wave").GetInt32()] = reward.GetInt32();
+            }
+            sim.WaveSapRewards = rewards;
         }
+
+        // Economy (M1-001): fertility.json loads last (additive — keeps the
+        // per-file exception pins in RunDataRootTests intact). Trickle rate +
+        // Appendix B starting state; missing keys fail fast (AC-10).
+        string fertilityPath = Path.Combine(dataDir, "fertility.json");
+        EconomyConfig economy = EconomyConfig.Load(fertilityPath);
+        sim.SapTricklePerSecond = economy.SapTricklePerSecond;
+        sim.State.Sap.Amount = economy.StartingSap;
+        sim.State.Fertility.Value = economy.StartingFertility;
+        // Compost stays 0 — wallet default (Appendix B; no data key).
 
         Sim = sim;
     }

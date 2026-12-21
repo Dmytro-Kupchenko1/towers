@@ -1,3 +1,4 @@
+using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 
 namespace Bloomfall.Sim.Core;
@@ -14,14 +15,18 @@ public sealed class RunState
     /// <summary>Current wave number (1-based; 0 before the first wave).</summary>
     public int Wave { get; set; }
 
-    /// <summary>Sap wallet (§7). Trickle source: Heartwood Sap Level.</summary>
-    public int Sap { get; set; }
+    /// <summary>
+    /// Sap wallet (§7, M1-001). Fed by the combat sap trickle (from data/
+    /// fertility.json rate) and wave rewards; distinct from the Heartwood
+    /// Sap Level below — wallet ops never touch SapLevel.
+    /// </summary>
+    public SapWallet Sap { get; set; } = new();
 
-    /// <summary>Compost wallet (§7). From corpse decay/harvest and Maw eating.</summary>
-    public int Compost { get; set; }
+    /// <summary>Compost wallet (§7). From corpse decay/harvest and Maw eating (later stories); default 0 (Appendix B).</summary>
+    public CompostWallet Compost { get; set; } = new();
 
-    /// <summary>Fertility 0..1+ (§7.1). Power and poison: drives growth multiplier and rot.</summary>
-    public double Fertility { get; set; }
+    /// <summary>Fertility 0..1 (§7.1). Power and poison: drives growth multiplier and rot. Clamped 0–100%.</summary>
+    public FertilityMeter Fertility { get; set; } = new();
 
     /// <summary>
     /// Live mutable Heartwood Sap Level (§7). The immutable `Heartwood` record
