@@ -86,7 +86,12 @@ jobs:
       - name: SyncData + build game
         run: |
           dotnet run --project tools/SyncData
-          dotnet build src/Bloomfall.Game --configuration Release
+          # Godot loads the assembly from .godot/mono/temp/bin/Debug/ when the
+          # project is launched directly (`godot --headless .`), regardless of
+          # configuration — a Release-only build puts the dll under bin/Release/
+          # and boot dies with "Cannot instantiate C# script" (observed on PR #4).
+          # Build Debug (the default configuration).
+          dotnet build src/Bloomfall.Game
 
       - name: Headless boot (15s wall clock)
         run: |
