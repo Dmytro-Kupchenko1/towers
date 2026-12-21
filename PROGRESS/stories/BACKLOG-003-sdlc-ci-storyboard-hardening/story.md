@@ -1,10 +1,11 @@
 ---
 story-key: BACKLOG-003-sdlc-ci-storyboard-hardening
-state: in progress
+state: in test
 lane: full
 depends-on: []
 lane-rationale: "full lane — CI workflow + new dotnet tool (tools/StoryBoard) + xunit suite + skill/doc rewrites; more than 2 source files, new tooling project"
 branch: sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/4
 ---
 
 # User Story: SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool
