@@ -79,6 +79,7 @@ public sealed class ViewSync
             {
                 view = _pool.Acquire();
                 view.Id = enemy.Id;
+                view.SpriteKey = enemy.TypeId;
                 _views[enemy.Id] = view;
             }
             view.RenderPosition = ViewMath.EnemyRenderPosition(
