@@ -25,10 +25,17 @@ public sealed class ViewSync
     private readonly List<Vec2i> _removedTiles = new();
     private readonly List<OrganismView> _releasedOrganisms = new();
 
+    // M1-004 Cycle 5: corpse pile views keyed by tile (one pile per tile).
+    private readonly Dictionary<Vec2i, CorpsePileView> _corpsePiles = new();
+    private readonly ViewPool<CorpsePileView> _corpsePilePool;
+    private readonly List<Vec2i> _removedPileTiles = new();
+    private readonly List<CorpsePileView> _releasedPiles = new();
+
     public ViewSync()
     {
         _pool = new ViewPool<EnemyView>(() => new EnemyView());
         _organismPool = new ViewPool<OrganismView>(() => new OrganismView());
+        _corpsePilePool = new ViewPool<CorpsePileView>(() => new CorpsePileView());
     }
 
     /// <summary>Active views, keyed by enemy id.</summary>
@@ -55,6 +62,18 @@ public sealed class ViewSync
 
     /// <summary>Organism views released by the most recent Sync (count).</summary>
     public int ReleasedOrganismCount => _releasedOrganisms.Count;
+
+    /// <summary>Active corpse pile views, keyed by tile (M1-004 Cycle 5).</summary>
+    public IReadOnlyDictionary<Vec2i, CorpsePileView> CorpsePiles => _corpsePiles;
+
+    /// <summary>Corpse pile views released by the most recent Sync.</summary>
+    public IReadOnlyList<CorpsePileView> ReleasedPiles => _releasedPiles;
+
+    /// <summary>Corpse pile pool bookkeeping (M1-004 Cycle 5 test surface).</summary>
+    public int CorpsePilePoolTotalCreated() => _corpsePilePool.TotalCreated;
+
+    /// <summary>Corpse pile views released by the most recent Sync (count).</summary>
+    public int ReleasedCorpsePileCount => _releasedPiles.Count;
 
     /// <summary>
     /// Sync views to the current sim state: release views whose enemies are
@@ -146,6 +165,44 @@ public sealed class ViewSync
             view.FrameId = organism.FrameId;
             view.GrowthStage = organism.GrowthStage;
             view.SpriteKey = $"{organism.FrameId}_s{organism.GrowthStage}";
+        }
+
+        // (4) M1-004 Cycle 5: corpse pile views keyed by tile. Release views
+        // whose tile no longer holds a pile, acquire pooled views for new
+        // tiles, pass members/age through exactly.
+        List<CorpsePile> piles = run.Sim.State.CorpsePiles;
+        _removedPileTiles.Clear();
+        foreach (KeyValuePair<Vec2i, CorpsePileView> pair in _corpsePiles)
+        {
+            bool alive = false;
+            foreach (CorpsePile pile in piles)
+                if (pile.Tile == pair.Key)
+                {
+                    alive = true;
+                    break;
+                }
+            if (!alive)
+                _removedPileTiles.Add(pair.Key);
+        }
+        _releasedPiles.Clear();
+        foreach (Vec2i tile in _removedPileTiles)
+        {
+            CorpsePileView view = _corpsePiles[tile];
+            _corpsePiles.Remove(tile);
+            _releasedPiles.Add(view);
+            _corpsePilePool.Release(view);
+        }
+        foreach (CorpsePile pile in piles)
+        {
+            CorpsePileView view;
+            if (!_corpsePiles.TryGetValue(pile.Tile, out view!))
+            {
+                view = _corpsePilePool.Acquire();
+                view.Tile = pile.Tile;
+                _corpsePiles[pile.Tile] = view;
+            }
+            view.Members = pile.Members;
+            view.AgeSeconds = pile.AgeSeconds;
         }
     }
 }

@@ -96,4 +96,37 @@ public class ViewSyncEntityTests
         Assert.Equal(1, sync.Organisms.Count);
         Assert.Equal(1, sync.OrganismPoolTotalCreated()); // reused, not re-created
     }
+
+    [Fact]
+    public void CorpsePileViews_MembersAndAgePassthrough_ReleasedOnRemoval()
+    {
+        // M1-004 Cycle 5: corpse piles get pooled views keyed by tile
+        // (one pile per tile — merges happen sim-side). Members and age pass
+        // through exactly (the node wrapper scales the pile by members).
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.State.CorpsePiles.Add(new CorpsePile { Tile = new Vec2i(12, 5), Members = 1, AgeSeconds = 2.5 });
+        run.Sim.State.CorpsePiles.Add(new CorpsePile { Tile = new Vec2i(12, 7), Members = 3, AgeSeconds = 1.0667 });
+
+        ViewSync sync = new();
+        sync.Sync(run);
+
+        Assert.Equal(2, sync.CorpsePiles.Count);
+        CorpsePileView solo = sync.CorpsePiles[new Vec2i(12, 5)];
+        CorpsePileView merged = sync.CorpsePiles[new Vec2i(12, 7)];
+        Assert.Equal(1, solo.Members);
+        Assert.Equal(2.5, solo.AgeSeconds, 4);
+        Assert.Equal(3, merged.Members);
+        Assert.Equal(1.0667, merged.AgeSeconds, 4);
+
+        // Removal releases the view; re-adding reuses the pooled instance.
+        run.Sim.State.CorpsePiles.Clear();
+        sync.Sync(run);
+        Assert.Equal(0, sync.CorpsePiles.Count);
+        Assert.Equal(2, sync.ReleasedCorpsePileCount);
+
+        run.Sim.State.CorpsePiles.Add(new CorpsePile { Tile = new Vec2i(12, 5), Members = 2, AgeSeconds = 9.0 });
+        sync.Sync(run);
+        Assert.Equal(1, sync.CorpsePiles.Count);
+        Assert.Equal(2, sync.CorpsePilePoolTotalCreated()); // one released, one reused
+    }
 }
