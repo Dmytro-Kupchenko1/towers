@@ -1,7 +1,9 @@
 ---
 story-key: M1-003-projectiles-corpse-piles
-state: in progress
+state: done
 depends-on: [M1-002-plant-organisms-root-nodes]
+branch: sdlc/M1-003-projectiles-corpse-piles
+pr: 8
 ---
 
 # User Story: Combat — Thorn fires, enemies die, corpses pile
