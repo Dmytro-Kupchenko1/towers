@@ -1,6 +1,6 @@
 ---
 story-key: BACKLOG-003-sdlc-ci-storyboard-hardening
-state: in test
+state: done
 lane: full
 depends-on: []
 lane-rationale: "full lane — CI workflow + new dotnet tool (tools/StoryBoard) + xunit suite + skill/doc rewrites; more than 2 source files, new tooling project"
