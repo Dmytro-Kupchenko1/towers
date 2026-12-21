@@ -104,8 +104,12 @@ Re-run independently at review time (working tree = committed state f531af7):
 
 ## PR
 
-Opening via `sdlc-create-pr` on `sdlc/M1-001-sap-compost-wallets`; URL recorded
-in the dispatch reply (and appended here once known).
+- https://github.com/Dmytro-Kupchenko1/towers/pull/6 (base `main`, head
+  `sdlc/M1-001-sap-compost-wallets`; not merged — human review/merge).
+- CI (best-effort, checked once at creation): 3 jobs **pending** —
+  `build-test`, `data-sync`, `godot-boot` (run
+  https://github.com/Dmytro-Kupchenko1/towers/actions/runs/50796943793). Not
+  blocking; `in test` covers awaiting CI/human verification.
 
 ## Escalation
 
