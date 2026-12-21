@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Xunit;
 using SimType = Bloomfall.Sim.Core.Sim;
@@ -36,9 +37,9 @@ public class SimTests
         Assert.Equal(a.Sim.Tick, b.Sim.Tick);
         Assert.Equal(a.Sim.State.Phase, b.Sim.State.Phase);
         Assert.Equal(a.Sim.State.Wave, b.Sim.State.Wave);
-        Assert.Equal(a.Sim.State.Sap, b.Sim.State.Sap);
-        Assert.Equal(a.Sim.State.Compost, b.Sim.State.Compost);
-        Assert.Equal(a.Sim.State.Fertility, b.Sim.State.Fertility);
+        Assert.Equal(a.Sim.State.Sap.Amount, b.Sim.State.Sap.Amount);
+        Assert.Equal(a.Sim.State.Compost.Amount, b.Sim.State.Compost.Amount);
+        Assert.Equal(a.Sim.State.Fertility.Value, b.Sim.State.Fertility.Value);
     }
 
     [Fact]
@@ -46,9 +47,13 @@ public class SimTests
     {
         // RunState must stay fully serializable (mercy checkpoints / replays, ARCHITECTURE §3).
         // M0-002: SapLevel + marching enemies must survive the round trip.
+        // M1-001: wallets/meter are owned objects — amounts/values must survive too.
         var state = new RunState
         {
-            Phase = RunPhase.Scouting, Wave = 3, Sap = 42, Compost = 7, Fertility = 0.5,
+            Phase = RunPhase.Scouting, Wave = 3,
+            Sap = new SapWallet { Amount = 42 },
+            Compost = new CompostWallet { Amount = 7 },
+            Fertility = new FertilityMeter { Value = 0.5 },
             SapLevel = 88,
         };
         state.Enemies.Add(new Enemy
@@ -61,9 +66,9 @@ public class SimTests
         Assert.NotNull(restored);
         Assert.Equal(state.Phase, restored.Phase);
         Assert.Equal(state.Wave, restored.Wave);
-        Assert.Equal(state.Sap, restored.Sap);
-        Assert.Equal(state.Compost, restored.Compost);
-        Assert.Equal(state.Fertility, restored.Fertility);
+        Assert.Equal(42, restored.Sap.Amount);
+        Assert.Equal(7, restored.Compost.Amount);
+        Assert.Equal(0.5, restored.Fertility.Value);
         Assert.Equal(88, restored.SapLevel);
         Assert.Single(restored.Enemies);
         Enemy enemy = restored.Enemies[0];

@@ -27,11 +27,38 @@ public sealed class Sim
     public IReadOnlyDictionary<string, EnemyStats> EnemyStats { get; set; } =
         new Dictionary<string, EnemyStats>();
 
+    /// <summary>
+    /// Sap trickle rate in Sap per second, from data/fertility.json
+    /// `sap_trickle_seconds` (M1-001: 0.125 Sap/s ≡ 1 Sap per 8 s, GDD §7).
+    /// 0 → no trickle (empty default Sim). Run wires it; tests set it inline.
+    /// </summary>
+    public double SapTricklePerSecond { get; set; }
+
+    /// <summary>
+    /// Wave number → Sap reward, from data/waves/heartwood.json `sap_reward`
+    /// (M1-001: wave 1 = +30 … wave 11 = +90, GDD Appendix B). Run wires it.
+    /// </summary>
+    public IReadOnlyDictionary<int, int> WaveSapRewards { get; set; } =
+        new Dictionary<int, int>();
+
     private int _nextEnemyId;
+    private double _trickleAccum;
 
     public RunPhase Phase => State.Phase;
     public long Tick => _clock.Tick;
     public float Alpha => _clock.Alpha;
+
+    /// <summary>
+    /// Grant the Sap reward for a wave (M1-001 AC-5): adds the table-driven
+    /// `sap_reward` from data/waves/heartwood.json into the Sap wallet.
+    /// Unknown wave → no-op (full 12-wave director lands in M3-002). Never
+    /// touches SapLevel (§7 naming rule, AC-7).
+    /// </summary>
+    public void GrantWaveReward(int wave)
+    {
+        if (WaveSapRewards.TryGetValue(wave, out int reward))
+            State.Sap.Grant(reward);
+    }
 
     public Sim(int seed, MapGrid? grid = null)
     {
@@ -123,7 +150,23 @@ public sealed class Sim
         if (State.SapLevel <= 0)
             State.Phase = RunPhase.Defeat;
 
-        // TODO (§3.1): sap trickle (1/8s), corpse decay timers, combat,
-        // tool cooldowns. Systems get wired in via Run.cs.
+        // (6) Sap trickle (M1-001, §3.1/§7): combat-only, data-driven rate
+        // (data/fertility.json `sap_trickle_seconds` = Sap per second; 0.125 ≡
+        // 1 Sap per 8 s, GDD §7). Fractional double accumulator emits integer
+        // Sap when it crosses 1.0 — pure arithmetic (+ × ÷), no RNG (§3.14).
+        // Strict Combat gate (never "not Tending"; decision 2). Sits after the
+        // heartwood-null early return: trickle is drawn from the Heartwood.
+        if (State.Phase == RunPhase.Combat && SapTricklePerSecond > 0)
+        {
+            _trickleAccum += SapTricklePerSecond * TickClock.Dt;
+            while (_trickleAccum >= 1.0)
+            {
+                _trickleAccum -= 1.0;
+                State.Sap.Grant(1);
+            }
+        }
+
+        // TODO (§3.1): corpse decay timers, combat, tool cooldowns.
+        // Systems get wired in via Run.cs.
     }
 }

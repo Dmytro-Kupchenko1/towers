@@ -26,5 +26,7 @@
     "compost_per_growth_stage": 10,
     "overfeed_trigger_compost_per_tending_phase": 40
   },
-  "sap_trickle_seconds": 0.125
+  "sap_trickle_seconds": 0.125,
+  "starting_sap": 120,
+  "starting_fertility": 0.2
 }

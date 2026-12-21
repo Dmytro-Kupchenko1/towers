@@ -13,7 +13,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
 | M0-003-godot-grid-view | Godot grid view — see the march | done | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged) |
-| M1-001-sap-compost-wallets | Sap/Compost wallets + trickle — the economy exists | todo | M0-002 | — | — |
+| M1-001-sap-compost-wallets | Sap/Compost wallets + trickle — the economy exists | code review | M0-002 | sdlc/M1-001-sap-compost-wallets | — |
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | todo | M1-001 | — | — |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | todo | M1-002 | — | — |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | todo | M1-003, M0-003 | — | — |
