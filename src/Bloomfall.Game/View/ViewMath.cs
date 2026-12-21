@@ -20,6 +20,14 @@ public static class ViewMath
         new((tile.X + 0.5f) * TileSizePx, (tile.Y + 0.5f) * TileSizePx);
 
     /// <summary>
+    /// Inverse of <see cref="TileCenter"/>: world px → tile, floor per axis
+    /// (M1-004 Cycle 2 — Boot's click→tile mapping for planting). Presentation
+    /// math: floor(px / 64), no game numbers.
+    /// </summary>
+    public static Vec2i TileFromWorld(Vector2 worldPx) =>
+        new((int)MathF.Floor(worldPx.X / TileSizePx), (int)MathF.Floor(worldPx.Y / TileSizePx));
+
+    /// <summary>
     /// Interpolated enemy render position in world px (ARCHITECTURE §3.1):
     /// extrapolate <paramref name="progress"/> by speed × Dt × Alpha toward
     /// <paramref name="nextTile"/>, clamped to [0, 1] tiles. The direction is

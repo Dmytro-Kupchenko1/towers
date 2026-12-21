@@ -55,6 +55,19 @@ public class ViewMathTests
     }
 
     [Fact]
+    public void TileFromWorld_IsFloorPxOverTileSize()
+    {
+        // M1-004 Cycle 2: inverse of TileCenter — click→tile mapping for
+        // Boot's planting input. Floor per axis (presentation math, no game
+        // numbers): tile = floor(px / 64).
+        Assert.Equal(new Vec2i(11, 8), ViewMath.TileFromWorld(new Vector2(11 * 64 + 32, 8 * 64 + 32)));
+        Assert.Equal(new Vec2i(0, 0), ViewMath.TileFromWorld(new Vector2(0, 0)));
+        Assert.Equal(new Vec2i(0, 0), ViewMath.TileFromWorld(new Vector2(63.9f, 63.9f)));
+        Assert.Equal(new Vec2i(1, 0), ViewMath.TileFromWorld(new Vector2(64, 0)));
+        Assert.Equal(new Vec2i(-1, -1), ViewMath.TileFromWorld(new Vector2(-32, -32))); // floor, not truncation
+    }
+
+    [Fact]
     public void EnemyRenderPosition_ClampsAtOneTile()
     {
         // Progress 0.98 + 3.0 × (1/60) × 1.0 ≈ 1.03 ≥ 1 → t == 1 exactly →
