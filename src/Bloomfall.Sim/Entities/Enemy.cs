@@ -21,6 +21,13 @@ public sealed class Enemy
 
     public float SpeedTilesPerSec { get; set; }
 
+    /// <summary>
+    /// Movement archetype from data/enemies.json `movement` (M1-003; default
+    /// "ground"). M1-003 targeting only accepts "ground" — flying/burrower
+    /// eligibility lands M3b (ARCHITECTURE §3.5).
+    /// </summary>
+    public string Movement { get; set; } = "ground";
+
     /// <summary>Current tile.</summary>
     public Vec2i Tile { get; set; }
 
@@ -31,5 +38,8 @@ public sealed class Enemy
 /// <summary>
 /// Per-type march stats loaded from `data/enemies.json` (Cycle 6). M0 subset:
 /// HP / leak damage / speed; combat and behaviors land with later milestones.
+/// M1-003 adds the trailing optional `Movement` (data `movement` key, default
+/// "ground") — additive so existing inline constructions stay source-compatible.
 /// </summary>
-public sealed record EnemyStats(int Hp, int LeakDamage, float SpeedTilesPerSec);
+public sealed record EnemyStats(int Hp, int LeakDamage, float SpeedTilesPerSec,
+    string Movement = "ground");

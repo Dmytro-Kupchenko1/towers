@@ -44,4 +44,19 @@ public sealed class RunState
     /// at 8 Root Nodes. Fully serializable (mercy checkpoint/replay, §1).
     /// </summary>
     public List<Organism> Organisms { get; set; } = new();
+
+    /// <summary>
+    /// In-flight projectiles (M1-003). Mid-flight travel state serializes with
+    /// the rest of RunState (mercy checkpoint/replay); the Sim-side free-list
+    /// pool stays out of RunState by design (impl-plan Risk 9).
+    /// </summary>
+    public List<Projectile> Projectiles { get; set; } = new();
+
+    /// <summary>
+    /// Corpse piles (M1-003, GDD §7.1): dead enemies recorded at their death
+    /// tile; adjacent entries (Chebyshev ≤ 1) merge once members-inclusive
+    /// count reaches ≥ 3. Fully serializable (mercy checkpoint/replay);
+    /// inert apart from per-tick aging until M2-001 decay/harvest.
+    /// </summary>
+    public List<CorpsePile> CorpsePiles { get; set; } = new();
 }

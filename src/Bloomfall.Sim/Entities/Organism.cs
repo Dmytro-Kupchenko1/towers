@@ -29,4 +29,14 @@ public sealed class Organism
 
     /// <summary>Feral organisms (M2-003+); default false.</summary>
     public bool IsFeral { get; set; }
+
+    /// <summary>
+    /// Attack cooldown in seconds (M1-003, charged convention — impl-plan pin 4):
+    /// set to the full period (1/RATE) when planted via Sim.PlantOrganism, so the
+    /// first shot fires on the first eligible tick; fires reset it to 0 and it
+    /// counts up by TickClock.Dt per combat tick while a target is eligible
+    /// (untouched — stays at the full period — while no target exists).
+    /// Serialized on RunState (mercy checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public double Cooldown { get; set; }
 }
