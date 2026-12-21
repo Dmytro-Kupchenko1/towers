@@ -1,7 +1,9 @@
 ---
 story-key: M1-004-wave-one-playable-loop
-state: todo
+state: code review
+lane: full
 depends-on: [M1-003-projectiles-corpse-piles, M0-003-godot-grid-view]
+branch: sdlc/M1-004-wave-one-playable-loop
 ---
 
 # User Story: Wave 1 playable end-to-end with production sprites

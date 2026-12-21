@@ -16,7 +16,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M1-001-sap-compost-wallets | Sap/Compost wallets + trickle — the economy exists | done | M0-002 | sdlc/M1-001-sap-compost-wallets | https://github.com/Dmytro-Kupchenko1/towers/pull/6 |
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | done | M1-001 | sdlc/M1-002-plant-organisms-root-nodes | 7 |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | done | M1-002 | sdlc/M1-003-projectiles-corpse-piles | 8 |
-| M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | todo | M1-003, M0-003 | — | — |
+| M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | code review | M1-003, M0-003 | sdlc/M1-004-wave-one-playable-loop | — |
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | todo | M1-003 | — | — |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | todo | M2-001, M1-002 | — | — |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | todo | M2-001, M0-002 | — | — |

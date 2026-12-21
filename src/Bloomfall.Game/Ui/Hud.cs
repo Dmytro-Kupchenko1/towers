@@ -24,6 +24,7 @@ public partial class Hud : CanvasLayer
     private readonly Label _sapLabel = new();
     private readonly Label _waveLabel = new();
     private readonly Label _tickLabel = new();
+    private readonly Label _hintLabel = new();
 
     private int _lastSap = int.MinValue;
     private int _lastWave = int.MinValue;
@@ -34,10 +35,20 @@ public partial class Hud : CanvasLayer
         _sapLabel.Position = new Vector2(16, 16);
         _waveLabel.Position = new Vector2(16, 40);
         _tickLabel.Position = new Vector2(16, 64);
+        // M1-004 Cycle 9: planting-rejection / wave-clear hint line.
+        _hintLabel.Position = new Vector2(16, 88);
         AddChild(_sapLabel);
         AddChild(_waveLabel);
         AddChild(_tickLabel);
+        AddChild(_hintLabel);
     }
+
+    /// <summary>Show a transient hint (planting rejection detail, wave clear).
+    /// Cleared by the next successful action or <see cref="ClearHint"/>.</summary>
+    public void ShowHint(string text) => _hintLabel.Text = text;
+
+    /// <summary>Clear the hint line (e.g. on a successful plant).</summary>
+    public void ClearHint() => _hintLabel.Text = "";
 
     /// <summary>Refresh labels from the run; only changed values re-text.</summary>
     public void Refresh(Run run)
