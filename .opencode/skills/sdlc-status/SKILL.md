@@ -1,6 +1,6 @@
 ---
 name: SDLC Helper - Status
-description: Read-only pipeline status. Scans PROGRESS/stories/*/story.md frontmatter, reports each story's state, pipeline position, and resume point. Usable by the orchestrator or any agent at any time.
+description: Read-only pipeline status. Runs `dotnet run --project tools/StoryBoard -- report` (tools/StoryBoard scans PROGRESS/stories/*/story.md frontmatter) and formats its output: story states, pipeline position, resume points, INDEX drift, unsatisfied dependencies, stale knowledge. Usable by the orchestrator or any agent at any time.
 ---
 
 # Helper: Status (read-only)
@@ -9,18 +9,38 @@ Report the state of all stories. Make no writes anywhere.
 
 ## Process
 
-1. Enumerate `PROGRESS/stories/*/story.md` (ignore `.gitkeep` and non-story
-   directories). If none exist, report an empty board.
-2. For each story, read the frontmatter: `story-key`, `state`, `depends-on`.
-   Validate the key against `^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$`
-   (see `PROGRESS/README.md`); flag invalid keys.
-3. Determine pipeline position from which artifacts exist, in order:
-   `story.md` → `story-plan.md` → `story-evaluation.md` (verdict?) →
-   `impl-plan.md` → `impl-plan-evaluation.md` (verdict?) → `impl-report.md` →
-   `review.md`. `ESCALATION.md` present means the story is blocked/escalated.
-4. Cross-check `PROGRESS/INDEX.md` rows against frontmatter states; report any
-   drift (a story missing from INDEX, or a state mismatch).
-5. Check `depends-on`: list any dependency whose story is not `state: done`.
+1. Run the board tool from the repo root:
+
+   ```bash
+   dotnet run --project tools/StoryBoard -- report
+   ```
+
+   It is read-only: it scans `PROGRESS/stories/*/story.md` frontmatter, parses
+   `PROGRESS/INDEX.md`, and prints everything below. Exit 0 = success.
+   If no stories exist, it reports an empty board.
+
+2. The tool's output already carries every section this skill needs — relay it
+   (verbatim or lightly reformatted), do not re-derive anything by hand:
+
+   - `STATUS — <n> stories (<done> done, <blocked> blocked, <in flight> in flight)`
+     summary line.
+   - Resume table: `| key | state | last artifact | next step / resume action |` —
+     pipeline position is the last existing artifact in order
+     `story.md → story-plan.md → story-evaluation.md → impl-plan.md →
+     impl-plan-evaluation.md → impl-report.md → review.md`; `ESCALATION.md`
+     present means the story is blocked/escalated. Every non-`done` story gets a
+     concrete resume action, e.g. "M3-004: state 'in progress', last artifact
+     impl-plan-evaluation.md (APPROVED) → dispatch step 5 (`sdlc-implement`)".
+   - `INDEX DRIFT:` — stories missing from INDEX or state mismatches between
+     INDEX rows and frontmatter (none expected after `storyboard set`/`regen`).
+   - `UNSATISFIED DEPENDENCIES:` — any `depends-on` story not `state: done`.
+   - `STALE KNOWLEDGE: <n>` — `## ` sections in `PROGRESS/knowledge/*.md`
+     (README.md excluded) lacking `verified-on:`; check those entries before
+     relying on them.
+
+3. Key validation is handled by the tool (keys must match
+   `^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$`, see `PROGRESS/README.md`);
+   invalid keys surface as drift/parse problems in the report.
 
 ## Output
 
@@ -31,10 +51,11 @@ STATUS — <n> stories (<done> done, <blocked> blocked, <in flight> in flight)
 |-----|-------|---------------|---------------------------|
 ```
 
-For every story not `done`, state the concrete resume action, e.g.
-"M3-004: state 'in progress', last artifact impl-plan-evaluation.md (APPROVED)
-→ dispatch step 5 (`sdlc-implement`)".
-
 ## Final line (verdict contract)
 
+The tool prints the verdict line itself — relay it exactly:
+
 `VERDICT: DONE — <n> stories (<done> done, <blocked> blocked)`
+
+The orchestrator's artifact-verification logic depends on this exact format
+(risk 8); do not paraphrase it.

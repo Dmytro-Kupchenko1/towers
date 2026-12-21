@@ -1,4 +1,5 @@
 # Knowledge — M0-001 data-driven map load (2026-12-20)
+verified-on: 2026-12-20
 
 Story: M0-001-data-driven-map-load (PR https://github.com/Dmytro-Kupchenko1/towers/pull/1, commit ccedb42).
 

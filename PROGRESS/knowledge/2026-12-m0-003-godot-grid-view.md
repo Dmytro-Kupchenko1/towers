@@ -1,4 +1,5 @@
 # Knowledge — M0-003 Godot grid view (2026-12-20)
+verified-on: 2026-12-20
 
 Story: M0-003-godot-grid-view (PR https://github.com/Dmytro-Kupchenko1/towers/pull/3, merged
 ad7f135; branch sdlc/M0-003-godot-grid-view).
@@ -33,6 +34,7 @@ Reusable learnings:
    (pinned as acceptable M0 polish).
 
 ## Post-merge manual verification bugs (2026-12-20, all fixed on main)
+verified-on: 2026-12-20
 
 AC 9 was verified on a machine WITH Godot 4.8.stable.mono installed; four real bugs
 surfaced that headless tests and the merged PR could not catch:

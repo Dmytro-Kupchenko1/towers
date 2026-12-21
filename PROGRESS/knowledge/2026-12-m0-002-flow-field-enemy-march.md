@@ -1,4 +1,5 @@
 # Knowledge — M0-002 flow field + enemy march (2026-12-20)
+verified-on: 2026-12-20
 
 Story: M0-002-flow-field-enemy-march (PR https://github.com/Dmytro-Kupchenko1/towers/pull/2, branch sdlc/M0-002-flow-field-enemy-march).
 

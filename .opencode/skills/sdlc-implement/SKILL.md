@@ -27,6 +27,8 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
 3. After all cycles: full verification:
    - `dotnet build BLOOMFALL.sln`
    - `dotnet test tests/Bloomfall.Sim.Tests`
+   - `dotnet test tests/Bloomfall.Game.Tests`
+   - `dotnet test tests/Bloomfall.Tool.Tests`
 4. Write `impl-report.md`:
 
 ```markdown

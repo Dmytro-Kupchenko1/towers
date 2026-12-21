@@ -21,6 +21,9 @@ public partial class Boot : Node2D
     private Hud _hud = null!;
     private Camera2D _camera = null!;
     private bool _fitPending = true;
+    // AC 6 / CI godot-boot: log one line per 60-tick crossing so the headless
+    // boot job can prove the sim actually ticks. Reads Sim.Tick (long) only.
+    private long _lastLoggedTick;
 
     public override void _Ready()
     {
@@ -72,6 +75,13 @@ public partial class Boot : Node2D
         }
 
         _run.Sim.Advance((float)delta);
+        // AC 6: one log line per 60-tick crossing (CI godot-boot greps for it).
+        long tick = _run.Sim.Tick;
+        if (tick / 60 > _lastLoggedTick / 60)
+        {
+            _lastLoggedTick = tick;
+            GD.Print($"Bloomfall sim tick — tick={tick}");
+        }
         _viewSync.SyncViews(_run);
         _hud.Refresh(_run);
     }

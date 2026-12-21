@@ -3,6 +3,8 @@ story-key: M0-003-godot-grid-view
 state: done
 lane: full
 depends-on: [M0-002-flow-field-enemy-march]
+branch: sdlc/M0-003-godot-grid-view
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged)
 ---
 
 # User Story: Godot grid view — see the march

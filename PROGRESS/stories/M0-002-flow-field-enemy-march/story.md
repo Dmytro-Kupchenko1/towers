@@ -3,6 +3,8 @@ story-key: M0-002-flow-field-enemy-march
 state: done
 lane: full
 depends-on: [M0-001-data-driven-map-load]
+branch: sdlc/M0-002-flow-field-enemy-march
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged)
 ---
 
 # User Story: Flow field + enemy march — watch a wave walk and lose HP

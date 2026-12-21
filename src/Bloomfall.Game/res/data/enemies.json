@@ -1,0 +1,21 @@
+{
+  "$comment": "GDD §10 roster + §6.1 organ sample drop table. TODO: full §10 stats (HP, speed, leak damage, behaviors).",
+  "$comment_m0_tuning": "M0-002 pins cinderling at 3.0 tiles/sec (GDD §10 only says 'Fast'), hp 20, leak_damage 2 — invented tuning target; balance passes may retune without code changes.",
+  "enemies": [
+    { "id": "cinderling",   "primary_sample": "thorn",    "secondary_sample": "lash", "hp": 20, "leak_damage": 2, "speed_tiles_per_sec": 3.0, "movement": "ground" },
+    { "id": "husk",         "primary_sample": "spit",     "secondary_sample": "rootlock" },
+    { "id": "ash_moth",     "primary_sample": "hum",      "secondary_sample": "lure", "movement": "flying" },
+    { "id": "burrower",     "primary_sample": "rootlock", "secondary_sample": "eye",  "movement": "burrower" },
+    { "id": "corruptor",    "primary_sample": "spit",     "secondary_sample": "leech", "soil_poison": true },
+    { "id": "spore_thief",  "primary_sample": "lure",     "secondary_sample": "beacon", "steals_slotted_organ": true },
+    { "id": "siege_bellow", "primary_sample": "hum",      "secondary_sample": "leech", "knockback_roar": true },
+    { "id": "soloist",      "boss": true, "sample_rule": "any two table organs the player is missing" }
+  ],
+  "sample_drops": {
+    "first_kill_of_type": "guaranteed primary organ sample",
+    "repeat_kill_secondary_chance": 0.25,
+    "run_start_rack": ["thorn", "lure"],
+    "rack_cap": 6,
+    "overflow_converts_to_compost": 5
+  }
+}

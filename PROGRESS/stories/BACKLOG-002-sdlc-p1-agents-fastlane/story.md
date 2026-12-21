@@ -1,9 +1,16 @@
 ---
 story-key: BACKLOG-002-sdlc-p1-agents-fastlane
-state: in progress
+state: done
 lane: fast
 depends-on: []
+pr: landed via main, branch never created (closed 2026-12-20)
 ---
+
+> **Resolution (2026-12-20):** landed via main, branch empty — no
+> `sdlc/BACKLOG-002-sdlc-p1-agents-fastlane` branch exists locally or on origin
+> (fast-lane work was committed straight to main: 4 agents, orchestrator lanes,
+> knowledge read-back — see impl-report.md). Closed done per
+> SDLC-IMPROVEMENTS-PLAN WP-8.
 
 # User Story: SDLC P1 — least-privilege step agents, fast lane, knowledge read-back
 
