@@ -17,3 +17,6 @@ obj/
 
 # OS
 .DS_Store
+
+# Night shift lock (transient; see .opencode/agents/sdlc-night-shift.md)
+.night-shift.lock

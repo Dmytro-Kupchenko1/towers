@@ -25,6 +25,7 @@ PROGRESS/
 ├── INDEX.md           # story board: key | title | state | depends-on | branch | PR
 ├── knowledge/         # append-only shared knowledge (decisions, gotchas, patterns)
 ├── shared/            # shared data artifacts (exports, metrics, generated tables)
+├── night-reports/     # night-shift morning reports (one per cycle)
 └── stories/
     └── <story-key>/   # ALL story-related files live here
         ├── story.md                  # frontmatter tracker + raw story
@@ -47,7 +48,9 @@ state when the human answers and the pipeline resumes.
 
 - Written only by the orchestrator, in `story.md` frontmatter.
 - `INDEX.md` mirrors the state; keep both in sync at every state change.
-- `done` is set only after the human confirms the PR merge.
+- `done` is set only after the PR merge is confirmed — by the human (daytime) or
+  by the night-shift merge gate (`gh pr view` shows merged; see
+  `.opencode/agents/sdlc-night-shift.md`).
 
 ## Knowledge & shared data
 

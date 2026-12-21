@@ -50,6 +50,17 @@ Steps 1–4 are skipped. If the implementer reports the scope grew beyond the
 eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
 (restart at step 1).
 
+## Night-shift mode
+
+When the dispatch prompt declares **night-shift mode** (run by the
+`sdlc-night-shift` foreman; no human is available): work only on the dispatched
+story and ignore board-wide resume offers; skip intake confirmations (the story
+already exists as `todo`); run steps 1–6 as usual and **stop at state `in test`
+with the PR opened** — the foreman merge-gates it (skill `sdlc-merge`) and sets
+`done` after confirming the merge via `gh pr view`. Escalations work unchanged
+(`ESCALATION.md` + `state: blocked`); the foreman carries them to the morning
+report.
+
 ## Procedure
 
 0. **Status first.** Run the `sdlc-status` helper (or do it yourself — it is
@@ -81,8 +92,9 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
    - `in progress` → steps 1–5 running (planning, plans, implementation)
    - `code review` → step 6 running
    - `in test` → PR opened, awaiting CI/human verification
-   - `done` → human merged the PR (only set when you can confirm the merge,
-     e.g. via `gh pr view`)
+   - `done` → the PR merged and the merge is confirmed (e.g. via `gh pr view`);
+     in daytime a human merges and confirms, in night-shift mode the foreman
+     sets it after its merge gate
    - `blocked` → escalated to the human; record the blocked step number via
      `storyboard set <story-key> blocked --branch <branch>` (the INDEX row
      updates automatically). When the human answers, restore the pre-escalation
@@ -167,7 +179,9 @@ yourself for trivial cases) whenever the situation calls for them:
 
 ## Rules
 
-- Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR only.
+- Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR
+  only (in night shift, the `sdlc-night-shift` foreman merges via the
+  `sdlc-merge` skill on green CI).
 - **Abort-recovery:** after any aborted/interrupted dispatch (or at the start of a
   session), run `sdlc-status` / `dotnet run --project tools/StoryBoard -- report`
   and state the board — states, last artifact, resume point — before taking the

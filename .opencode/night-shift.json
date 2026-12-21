@@ -1,0 +1,9 @@
+{
+  "maxStoriesPerNight": 5,
+  "deadlineLocal": "06:30",
+  "mergeStrategy": "merge",
+  "ciWaitMinutes": 30,
+  "maxConsecutiveBlocks": 2,
+  "milestoneOrder": ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "BACKLOG"],
+  "nightReportsDir": "PROGRESS/night-reports"
+}
