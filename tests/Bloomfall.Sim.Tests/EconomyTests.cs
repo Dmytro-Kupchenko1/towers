@@ -49,6 +49,12 @@ public class EconomyTests
         else
             File.Copy(Path.Combine(GoldenDataDir, "fertility.json"),
                 Path.Combine(root, "fertility.json"));
+        // M1-002 (impl-plan Cycle 3, pinned deviation): fail-fast Run wiring
+        // means every temp data root must carry the catalog files too.
+        File.Copy(Path.Combine(GoldenDataDir, "frames.json"),
+            Path.Combine(root, "frames.json"));
+        File.Copy(Path.Combine(GoldenDataDir, "organs.json"),
+            Path.Combine(root, "organs.json"));
         return root;
     }
 

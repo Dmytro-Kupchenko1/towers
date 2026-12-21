@@ -37,4 +37,11 @@ public sealed class RunState
 
     /// <summary>Enemies currently marching toward the Heartwood (M0-002).</summary>
     public List<Enemy> Enemies { get; set; } = new();
+
+    /// <summary>
+    /// Planted organisms (M1-002). List + per-organism tile, no
+    /// Dictionary&lt;Vec2i, …&gt; keys (plan Risk 7/8): occupancy is a list-scan
+    /// at 8 Root Nodes. Fully serializable (mercy checkpoint/replay, §1).
+    /// </summary>
+    public List<Organism> Organisms { get; set; } = new();
 }

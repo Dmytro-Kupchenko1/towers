@@ -41,6 +41,18 @@ public sealed class Sim
     public IReadOnlyDictionary<int, int> WaveSapRewards { get; set; } =
         new Dictionary<int, int>();
 
+    /// <summary>
+    /// Frame catalog from data/frames.json (M1-002, GDD §6). Run wires it;
+    /// empty default → every frame id is unknown (planting rejects).
+    /// </summary>
+    public FrameCatalog Frames { get; set; } = new();
+
+    /// <summary>
+    /// Organ catalog from data/organs.json (M1-002, GDD §6). Run wires it;
+    /// empty default → every organ id is unknown (planting rejects).
+    /// </summary>
+    public OrganCatalog Organs { get; set; } = new();
+
     private int _nextEnemyId;
     private double _trickleAccum;
 
@@ -58,6 +70,84 @@ public sealed class Sim
     {
         if (WaveSapRewards.TryGetValue(wave, out int reward))
             State.Sap.Grant(reward);
+    }
+
+    /// <summary>
+    /// Plant an organism on a Root Node (M1-002, GDD §6). Applies immediately
+    /// to <see cref="State"/> (ARCHITECTURE §3.1) — no queue, no deferred
+    /// tick. Validation order is pinned for a deterministic first-failure
+    /// reason: phase → frame → organs → root node → occupancy → sockets →
+    /// sap cost. The sap sufficiency check precedes spending because
+    /// <c>SapWallet.Spend</c> clamps at 0 — an unchecked spend would
+    /// partially drain (AC 6 no-partial-spend). No RNG drawn anywhere in
+    /// this path (§3.14).
+    /// </summary>
+    public PlantOutcome PlantOrganism(GameCommandPlantOrganism cmd)
+    {
+        // (1) Phase gate: Combat/Tending only (Scouting/Victory/Defeat reject).
+        if (State.Phase != RunPhase.Combat && State.Phase != RunPhase.Tending)
+            return new PlantOutcome(false, PlantRejection.PhaseIllegal,
+                $"planting is illegal in phase '{State.Phase}' (Combat or Tending only)");
+
+        // (2) Frame must exist in the catalog.
+        FrameDef? frame = Frames.Find(cmd.FrameId);
+        if (frame is null)
+            return new PlantOutcome(false, PlantRejection.UnknownFrame,
+                $"unknown frame id '{cmd.FrameId}' (data/frames.json)");
+
+        // (3) Every organ id must exist in the catalog.
+        foreach (string organId in cmd.OrganIds)
+        {
+            if (Organs.Find(organId) is null)
+                return new PlantOutcome(false, PlantRejection.UnknownOrgan,
+                    $"unknown organ id '{organId}' (data/organs.json)");
+        }
+
+        // (4) Tile must be a Root Node (list-scan; 8 nodes in the golden map,
+        // plan Risk 8 — no occupancy dictionary).
+        bool isRootNode = false;
+        foreach (RootNode node in Grid.RootNodes)
+        {
+            if (node.Tile == cmd.Node)
+            {
+                isRootNode = true;
+                break;
+            }
+        }
+        if (!isRootNode)
+            return new PlantOutcome(false, PlantRejection.NotRootNode,
+                $"tile ({cmd.Node.X}, {cmd.Node.Y}) is not a Root Node");
+
+        // (5) No existing organism on the tile (list-scan).
+        foreach (Organism existing in State.Organisms)
+        {
+            if (existing.Tile == cmd.Node)
+                return new PlantOutcome(false, PlantRejection.Occupied,
+                    $"tile ({cmd.Node.X}, {cmd.Node.Y}) already has an organism");
+        }
+
+        // (6) Socket cap: organ count ≤ frame sockets (per-frame data, not a
+        // Bulb constant — plan Cycle 5).
+        if (cmd.OrganIds.Length > frame.Sockets)
+            return new PlantOutcome(false, PlantRejection.TooManyOrgans,
+                $"frame '{cmd.FrameId}' has {frame.Sockets} sockets, got {cmd.OrganIds.Length} organs");
+
+        // (7) Sap sufficiency — checked BEFORE spending (no partial spend).
+        if (State.Sap.Amount < frame.SapCost)
+            return new PlantOutcome(false, PlantRejection.InsufficientSap,
+                $"need {frame.SapCost} Sap, wallet has {State.Sap.Amount}");
+
+        State.Sap.Spend(frame.SapCost);
+        State.Organisms.Add(new Organism
+        {
+            FrameId = cmd.FrameId,
+            OrganSlots = cmd.OrganIds.ToArray(),
+            Tile = cmd.Node,
+            GrowthStage = 0,
+            FedCompost = 0,
+            IsFeral = false,
+        });
+        return new PlantOutcome(true, PlantRejection.None, null);
     }
 
     public Sim(int seed, MapGrid? grid = null)
