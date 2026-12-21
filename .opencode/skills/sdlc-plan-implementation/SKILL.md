@@ -49,6 +49,39 @@ tests yet; only write the plan artifact.
 - Determinism: seeded `Rng` with named streams; no transcendentals in rule code.
 - Keep cycles small enough that each ends with a green suite.
 
+## Provenance header (AC 5)
+
+`impl-plan.md` must start with a provenance header block, as its first lines,
+delimited by `---`, with keys `story-key`, `step`, `subject`, `subject-revision`,
+and `produced-at`:
+
+```markdown
+---
+story-key: <key>
+step: 3
+subject: PROGRESS/stories/<story-key>/story-plan.md + PROGRESS/stories/<story-key>/story-evaluation.md
+subject-revision: <git rev-parse --short HEAD> + <sha256 of story-plan.md, first 8 hex> + <sha256 of story-evaluation.md, first 8 hex>
+produced-at: <YYYY-MM-DD HH:MM>
+---
+```
+
+**Subject convention:** `subject` = the pipeline artifact(s) the step consumes
+and transforms, in pipeline order, joined `" + "`; `subject-revision` = one
+short HEAD sha, then one first-8-hex sha256 per subject in the same order, all
+joined by ` + `. Single subject: `subject-revision: <head> + <hash>`. Two
+subjects: `subject-revision: <head> + <hash-of-first> + <hash-of-second>`.
+
+**Supply rule:** the orchestrator computes HEAD sha + each subject's hash at
+dispatch time (`git rev-parse --short HEAD`, `shasum -a 256 <file> | cut -c1-8`)
+and passes them in the dispatch prompt; read-only evaluators copy them
+verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
+
+**This step's row (AC 5 table):** step 3 `impl-plan.md` ← `story-plan.md + story-evaluation.md`
+(`produced-at`).
+
+The header is the artifact's first lines; the orchestrator verifies it at
+every dispatch (mismatch or missing header → stale → re-dispatch).
+
 ## Final line (verdict contract)
 
 Your last reply line must be exactly one of:

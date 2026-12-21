@@ -8,7 +8,7 @@ namespace Bloomfall.Tool.Tests;
 /// INDEX generation contract (impl-plan Cycle 2, AC 11): lexicographic order,
 /// do-not-edit header, column set, H1 titles with slug fallback, short
 /// depends-on keys, em-dash placeholders, byte-level idempotency, and a live
-/// 30-story parse smoke.
+/// floor-30-story parse smoke (count-agnostic: future intakes can't re-stale it).
 /// </summary>
 public class IndexGeneratorTests : IDisposable
 {
@@ -125,10 +125,12 @@ public class IndexGeneratorTests : IDisposable
     }
 
     [Fact]
-    public void BoardStore_LiveRepo_LoadsThirtyStoriesWithValidKeys()
+    public void BoardStore_LiveRepo_LoadsAtLeastThirtyStoriesWithValidKeys()
     {
         var records = BoardStore.Load(RepoRoot());
-        Assert.Equal(30, records.Count);
+        // Floor, not pin: 30 = story count at BACKLOG-003 merge; intake commits
+        // (e.g. f983111 adding BACKLOG-004) must not re-stale this smoke.
+        Assert.True(records.Count >= 30, $"Expected at least 30 stories in PROGRESS/stories, found {records.Count}");
         Regex keyRegex = new(@"^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$");
         foreach (var r in records)
             Assert.Matches(keyRegex, r.Key);

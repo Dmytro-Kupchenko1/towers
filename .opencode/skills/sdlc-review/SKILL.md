@@ -55,6 +55,83 @@ You are an isolated SDLC sub-agent and the final gate.
 ## Escalation             (question for the human, if NEEDS_HUMAN)
 ```
 
+## Godot smoke gate (AC 1)
+
+Active iff the story's diff (`git diff --name-only origin/main...HEAD`) touches
+`src/Bloomfall.Game/**` or `data/` shapes consumed by views. Use exactly the
+proven CI pattern — wall-clock cap, NOT frame-count `--quit-after` (which
+elapses in <1s headless, before tick 60):
+
+```bash
+dotnet run --project tools/SyncData
+dotnet build src/Bloomfall.Game          # Debug: Godot loads the Debug assembly
+cd src/Bloomfall.Game && timeout 15 /Applications/Godot_mono.app/Contents/MacOS/Godot --headless . 2>&1 | tee /tmp/godot-smoke-<step>.log || [ $? -eq 124 ]
+```
+
+Three mechanical pass criteria:
+
+1. Pipeline exit 0 or 124 (timeout kill of the still-running engine is expected).
+2. Log contains none of `SCRIPT ERROR`, `Invalid set index`, `null instance`,
+   `Cannot instantiate C# script` (the last is the binding-stripping canary).
+3. Log contains `Bloomfall sim tick` — Boot.cs's tick log already exists
+   (BACKLOG-003); grep only, no code change.
+
+## GUI frame capture for "see X" ACs (AC 2)
+
+For any acceptance criterion phrased as a visible outcome, run the GUI build
+(`/Applications/Godot_mono.app/Contents/MacOS/Godot` from `src/Bloomfall.Game`,
+without `--headless`, after the stale-assembly checklist below) and attach a
+frame capture (`ffmpeg -f avfoundation` on macOS or a screenshot) saved under
+`PROGRESS/shared/<story-key>/`, linked from `review.md`. Best-effort rule: if
+no display/capture tooling is available, record the reason in `review.md` —
+the headless smoke gate (AC 1) remains the hard requirement.
+
+## Stale-assembly checklist (AC 3)
+
+**SyncData → `dotnet build` → restart/reload the Godot editor (or Build →
+Reload Current Project) → run.** A stale in-memory assembly is the #1 cause of
+false GUI verdicts. Same checklist as `sdlc-implement` (step 5) and the
+standing item in `AGENTS.md`.
+
+## `.tscn` diff eyeball (AC 4)
+
+Run `git diff origin/main...HEAD -- '*.tscn'` and eyeball the binding lines
+(`[ext_resource type="Script" …]` + `script = ExtResource("…")`) — the
+editor-stripping failure mode strips them while the scene still loads.
+
+## Provenance header (AC 5)
+
+`review.md` must start with a provenance header block, as its first lines,
+delimited by `---`, with keys `story-key`, `step`, `subject`, `subject-revision`,
+and `produced-at`:
+
+```markdown
+---
+story-key: <key>
+step: 6
+subject: PROGRESS/stories/<story-key>/impl-plan.md + PROGRESS/stories/<story-key>/impl-report.md
+subject-revision: <git rev-parse --short HEAD> + <sha256 of impl-plan.md, first 8 hex> + <sha256 of impl-report.md, first 8 hex>
+produced-at: <YYYY-MM-DD HH:MM>
+---
+```
+
+**Subject convention:** `subject` = the pipeline artifact(s) the step consumes
+and transforms, in pipeline order, joined `" + "`; `subject-revision` = one
+short HEAD sha, then one first-8-hex sha256 per subject in the same order, all
+joined by ` + `. Single subject: `subject-revision: <head> + <hash>`. Two
+subjects: `subject-revision: <head> + <hash-of-first> + <hash-of-second>`.
+
+**Supply rule:** the orchestrator computes HEAD sha + each subject's hash at
+dispatch time (`git rev-parse --short HEAD`, `shasum -a 256 <file> | cut -c1-8`)
+and passes them in the dispatch prompt; read-only evaluators copy them
+verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
+
+**This step's row (AC 5 table):** step 6 `review.md` ← `impl-plan.md + impl-report.md`
+(`produced-at`).
+
+The header is the artifact's first lines; the orchestrator verifies it at
+every dispatch (mismatch or missing header → stale → re-dispatch).
+
 ## Final line (verdict contract)
 
 Your last reply line must be exactly one of:

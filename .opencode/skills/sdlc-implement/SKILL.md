@@ -42,6 +42,34 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
 ## Open issues
 ```
 
+## Godot smoke gate (AC 1)
+
+Active iff the story's diff (`git diff --name-only <base>...HEAD`, plus
+uncommitted changes at step 5) touches `src/Bloomfall.Game/**` or `data/`
+shapes consumed by views. Use exactly the proven CI pattern — wall-clock cap,
+NOT frame-count `--quit-after` (which elapses in <1s headless, before tick 60):
+
+```bash
+dotnet run --project tools/SyncData
+dotnet build src/Bloomfall.Game          # Debug: Godot loads the Debug assembly
+cd src/Bloomfall.Game && timeout 15 /Applications/Godot_mono.app/Contents/MacOS/Godot --headless . 2>&1 | tee /tmp/godot-smoke-<step>.log || [ $? -eq 124 ]
+```
+
+Three mechanical pass criteria:
+
+1. Pipeline exit 0 or 124 (timeout kill of the still-running engine is expected).
+2. Log contains none of `SCRIPT ERROR`, `Invalid set index`, `null instance`,
+   `Cannot instantiate C# script` (the last is the binding-stripping canary).
+3. Log contains `Bloomfall sim tick` — Boot.cs's tick log already exists
+   (BACKLOG-003); grep only, no code change.
+
+## Stale-assembly checklist (AC 3)
+
+**SyncData → `dotnet build` → restart/reload the Godot editor (or Build →
+Reload Current Project) → run.** A stale in-memory assembly is the #1 cause of
+false GUI verdicts. Echo the same checklist in `sdlc-review` (step 6) and the
+standing item in `AGENTS.md`.
+
 ## Rules
 
 - Never mark a cycle done without observing red then green.
@@ -49,6 +77,39 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
   `impl-report.md` under Open issues rather than forcing it.
 - Determinism rules apply: seeded named Rng streams, no transcendentals in rule code,
   `RunState` stays serializable.
+
+## Provenance header (AC 5)
+
+`impl-report.md` must start with a provenance header block, as its first lines,
+delimited by `---`, with keys `story-key`, `step`, `subject`, `subject-revision`,
+and `produced-at`:
+
+```markdown
+---
+story-key: <key>
+step: 5
+subject: PROGRESS/stories/<story-key>/impl-plan.md
+subject-revision: <git rev-parse --short HEAD> + <sha256 of impl-plan.md, first 8 hex>
+produced-at: <YYYY-MM-DD HH:MM>
+---
+```
+
+**Subject convention:** `subject` = the pipeline artifact(s) the step consumes
+and transforms, in pipeline order, joined `" + "`; `subject-revision` = one
+short HEAD sha, then one first-8-hex sha256 per subject in the same order, all
+joined by ` + `. Single subject: `subject-revision: <head> + <hash>`. Two
+subjects: `subject-revision: <head> + <hash-of-first> + <hash-of-second>`.
+
+**Supply rule:** the orchestrator computes HEAD sha + each subject's hash at
+dispatch time (`git rev-parse --short HEAD`, `shasum -a 256 <file> | cut -c1-8`)
+and passes them in the dispatch prompt; read-only evaluators copy them
+verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
+
+**This step's row (AC 5 table):** step 5 `impl-report.md` ← `impl-plan.md`
+(`produced-at`).
+
+The header is the artifact's first lines; the orchestrator verifies it at
+every dispatch (mismatch or missing header → stale → re-dispatch).
 
 ## Final line (verdict contract)
 
