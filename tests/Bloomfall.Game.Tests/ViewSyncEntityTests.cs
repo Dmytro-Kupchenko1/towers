@@ -1,6 +1,7 @@
 using Bloomfall.Game.View;
 using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
 using Xunit;
 
 namespace Bloomfall.Game.Tests;
@@ -42,5 +43,57 @@ public class ViewSyncEntityTests
 
         Assert.Equal(1, sync.ActiveCount);
         Assert.Equal("cinderling", sync.Views[1].SpriteKey); // data/enemies.json id
+    }
+
+    [Fact]
+    public void OrganismViews_KeyedByTile_FrameAndStagePassthrough()
+    {
+        // M1-004 Cycle 4: planted organisms get pooled views keyed by tile
+        // (one organism per tile — planting replaces the tile's occupant).
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.State.Phase = RunPhase.Combat;
+        run.Sim.State.Wave = 1;
+        Assert.True(run.Sim.PlantOrganism(
+            new GameCommandPlantOrganism(new Vec2i(11, 8), "bulb", new[] { "thorn" })).Ok);
+        Assert.True(run.Sim.PlantOrganism(
+            new GameCommandPlantOrganism(new Vec2i(13, 8), "bulb", new[] { "thorn" })).Ok);
+
+        ViewSync sync = new();
+        sync.Sync(run);
+
+        Assert.Equal(2, sync.Organisms.Count);
+        OrganismView left = sync.Organisms[new Vec2i(11, 8)];
+        OrganismView right = sync.Organisms[new Vec2i(13, 8)];
+        Assert.Equal("bulb_s0", left.SpriteKey);         // sprite stem: frame + _s{stage}
+        Assert.Equal("bulb", left.FrameId);
+        Assert.Equal(0, left.GrowthStage);               // Sprout (M1-002 static)
+        Assert.Equal("bulb_s0", right.SpriteKey);
+        Assert.Equal(0, right.GrowthStage);
+    }
+
+    [Fact]
+    public void OrganismView_ReleasedOnRemoval_RecycledFromPool()
+    {
+        // M1-004 Cycle 4: removing the sim organism releases its view;
+        // re-adding it reuses the pooled instance (TotalCreated unchanged).
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.State.Phase = RunPhase.Combat;
+        Assert.True(run.Sim.PlantOrganism(
+            new GameCommandPlantOrganism(new Vec2i(11, 8), "bulb", new[] { "thorn" })).Ok);
+
+        ViewSync sync = new();
+        sync.Sync(run);
+        Assert.Equal(1, sync.Organisms.Count);
+        Assert.Equal(1, sync.OrganismPoolTotalCreated());
+
+        run.Sim.State.Organisms.Clear();
+        sync.Sync(run);
+        Assert.Equal(1, sync.ReleasedOrganismCount);
+        Assert.Equal(0, sync.Organisms.Count);
+
+        run.Sim.State.Organisms.Add(new Organism { Tile = new Vec2i(11, 8), FrameId = "bulb" });
+        sync.Sync(run);
+        Assert.Equal(1, sync.Organisms.Count);
+        Assert.Equal(1, sync.OrganismPoolTotalCreated()); // reused, not re-created
     }
 }

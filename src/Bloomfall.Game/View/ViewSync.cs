@@ -19,7 +19,17 @@ public sealed class ViewSync
     private readonly List<int> _removedIds = new();
     private readonly List<EnemyView> _released = new();
 
-    public ViewSync() => _pool = new ViewPool<EnemyView>(() => new EnemyView());
+    // M1-004 Cycle 4: organism views keyed by tile (one organism per tile).
+    private readonly Dictionary<Vec2i, OrganismView> _organisms = new();
+    private readonly ViewPool<OrganismView> _organismPool;
+    private readonly List<Vec2i> _removedTiles = new();
+    private readonly List<OrganismView> _releasedOrganisms = new();
+
+    public ViewSync()
+    {
+        _pool = new ViewPool<EnemyView>(() => new EnemyView());
+        _organismPool = new ViewPool<OrganismView>(() => new OrganismView());
+    }
 
     /// <summary>Active views, keyed by enemy id.</summary>
     public IReadOnlyDictionary<int, EnemyView> Views => _views;
@@ -27,12 +37,24 @@ public sealed class ViewSync
     /// <summary>Views released by the most recent Sync (consumed by the node wrapper).</summary>
     public IReadOnlyList<EnemyView> Released => _released;
 
+    /// <summary>Active organism views, keyed by tile (M1-004 Cycle 4).</summary>
+    public IReadOnlyDictionary<Vec2i, OrganismView> Organisms => _organisms;
+
+    /// <summary>Organism views released by the most recent Sync.</summary>
+    public IReadOnlyList<OrganismView> ReleasedOrganisms => _releasedOrganisms;
+
     public int ActiveCount => _views.Count;
 
     /// <summary>Pool bookkeeping: total instances ever created / currently free.</summary>
     public int TotalCreated => _pool.TotalCreated;
 
     public int FreeCount => _pool.FreeCount;
+
+    /// <summary>Organism pool bookkeeping (M1-004 Cycle 4 test surface).</summary>
+    public int OrganismPoolTotalCreated() => _organismPool.TotalCreated;
+
+    /// <summary>Organism views released by the most recent Sync (count).</summary>
+    public int ReleasedOrganismCount => _releasedOrganisms.Count;
 
     /// <summary>
     /// Sync views to the current sim state: release views whose enemies are
@@ -85,6 +107,45 @@ public sealed class ViewSync
             view.RenderPosition = ViewMath.EnemyRenderPosition(
                 enemy.Tile, run.Sim.Field.NextStep(enemy.Tile, goal),
                 enemy.Progress, enemy.SpeedTilesPerSec, run.Sim.Alpha);
+        }
+
+        // (3) M1-004 Cycle 4: organism views keyed by tile. Release views whose
+        // tile no longer holds an organism (replant/erase), acquire pooled
+        // views for new tiles, pass through frame id + growth stage.
+        List<Organism> organisms = run.Sim.State.Organisms;
+        _removedTiles.Clear();
+        foreach (KeyValuePair<Vec2i, OrganismView> pair in _organisms)
+        {
+            bool alive = false;
+            foreach (Organism organism in organisms)
+                if (organism.Tile == pair.Key)
+                {
+                    alive = true;
+                    break;
+                }
+            if (!alive)
+                _removedTiles.Add(pair.Key);
+        }
+        _releasedOrganisms.Clear();
+        foreach (Vec2i tile in _removedTiles)
+        {
+            OrganismView view = _organisms[tile];
+            _organisms.Remove(tile);
+            _releasedOrganisms.Add(view);
+            _organismPool.Release(view);
+        }
+        foreach (Organism organism in organisms)
+        {
+            OrganismView view;
+            if (!_organisms.TryGetValue(organism.Tile, out view!))
+            {
+                view = _organismPool.Acquire();
+                view.Tile = organism.Tile;
+                _organisms[organism.Tile] = view;
+            }
+            view.FrameId = organism.FrameId;
+            view.GrowthStage = organism.GrowthStage;
+            view.SpriteKey = $"{organism.FrameId}_s{organism.GrowthStage}";
         }
     }
 }
