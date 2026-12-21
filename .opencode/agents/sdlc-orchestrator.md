@@ -98,6 +98,23 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
    - the verdict contract: the sub-agent's final line must be
      `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
      producing steps, `APPROVED`/`REVISE` for gates, `NEEDS_HUMAN` for step 6).
+   - **Provenance (AC 5/AC 6).** At dispatch time, compute `git rev-parse --short HEAD`
+     and `shasum -a 256 <subject file> | cut -c1-8` for each subject of the step (per
+     the subject convention below and the AC 5 subject table), pass the computed values
+     in the prompt, and **record** them (you compare against the recorded values at
+     verification time — never recompute then).
+
+   **Subject convention:** `subject` = the pipeline artifact(s) the step consumes
+   and transforms, in pipeline order, joined `" + "`; `subject-revision` = one
+   short HEAD sha, then one first-8-hex sha256 per subject in the same order, all
+   joined by ` + `. Single subject: `subject-revision: <head> + <hash>`. Two
+   subjects: `subject-revision: <head> + <hash-of-first> + <hash-of-second>`.
+
+   **Supply rule:** the orchestrator computes HEAD sha + each subject's hash at
+   dispatch time (`git rev-parse --short HEAD`, `shasum -a 256 <file> | cut -c1-8`)
+   and passes them in the dispatch prompt; read-only evaluators copy them
+   verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
+
    Run steps strictly in order. Steps 1–4 are read-only exploration/planning;
    step 5 edits code on a branch; step 6 reviews and commits.
 4. **Gates — trust artifacts, not replies.** Steps 2 and 4 produce a verdict
@@ -105,6 +122,16 @@ eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
    verdict, **verify the artifact exists and its `## Verdict:` line matches the
    reply's `VERDICT:` line**; on mismatch or a missing artifact, re-dispatch the
    step once, then escalate.
+   - **Provenance header verification (AC 6).** For every step's artifact — gate
+     artifacts (steps 2/4) and producing artifacts (steps 1/3/5/6) alike — verify the
+     header block is present as the artifact's first lines with all keys
+     (`story-key`, `step`, `subject`, `subject-revision`, and the class-correct
+     timestamp key: `evaluated-at` for steps 2/4, `produced-at` for steps 1/3/5/6);
+     `subject` matches the intended input(s); `subject-revision` matches the
+     orchestrator's **recorded** dispatch-time computation. Never recompute at
+     verification time — at step 6 the reviewer has committed, so HEAD has moved;
+     compare against the recorded values. Missing header or mismatch →
+     **stale gate → re-dispatch** (the max-2-loops-then-escalate rule applies).
    - `APPROVED` → proceed to the next step.
    - `REVISE` → re-dispatch the *producing* step (step 1 or 3) with the revision
      notes appended to the prompt, and instruct it to read the existing artifact

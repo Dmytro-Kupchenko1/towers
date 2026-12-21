@@ -11,6 +11,10 @@ most later sim systems are still TODO stubs.
 - Godot **4.8.stable.mono is installed**: `/Applications/Godot_mono.app/Contents/MacOS/Godot`.
   - Headless smoke run: `cd src/Bloomfall.Game && /Applications/Godot_mono.app/Contents/MacOS/Godot --headless .` (boot, `_Draw`, and sim progress all execute; kill after a few seconds).
   - GUI run: same without `--headless`. Run SyncData first, and **restart the editor (or Build → Reload Current Project) after any `dotnet build`** — a stale in-memory assembly runs old sim code.
+  - **Stale-assembly checklist (standing item, AC 3):** SyncData → `dotnet build` →
+    restart/reload the Godot editor (or Build → Reload Current Project) → run —
+    a stale in-memory assembly is the #1 cause of false GUI verdicts. Echoed in
+    `sdlc-implement` (step 5) and `sdlc-review` (step 6) skills.
   - Node2D/scene-tree code crashes headless xunit; keep testable logic in pure cores (see `ViewMath`/`ViewPool` pattern).
 
 ## Project layout & hard boundaries
