@@ -83,17 +83,17 @@ public class ViewSyncEntityTests
 
         ViewSync sync = new();
         sync.Sync(run);
-        Assert.Equal(1, sync.Organisms.Count);
+        Assert.Single(sync.Organisms);
         Assert.Equal(1, sync.OrganismPoolTotalCreated());
 
         run.Sim.State.Organisms.Clear();
         sync.Sync(run);
         Assert.Equal(1, sync.ReleasedOrganismCount);
-        Assert.Equal(0, sync.Organisms.Count);
+        Assert.Empty(sync.Organisms);
 
         run.Sim.State.Organisms.Add(new Organism { Tile = new Vec2i(11, 8), FrameId = "bulb" });
         sync.Sync(run);
-        Assert.Equal(1, sync.Organisms.Count);
+        Assert.Single(sync.Organisms);
         Assert.Equal(1, sync.OrganismPoolTotalCreated()); // reused, not re-created
     }
 
@@ -121,12 +121,12 @@ public class ViewSyncEntityTests
         // Removal releases the view; re-adding reuses the pooled instance.
         run.Sim.State.CorpsePiles.Clear();
         sync.Sync(run);
-        Assert.Equal(0, sync.CorpsePiles.Count);
+        Assert.Empty(sync.CorpsePiles);
         Assert.Equal(2, sync.ReleasedCorpsePileCount);
 
         run.Sim.State.CorpsePiles.Add(new CorpsePile { Tile = new Vec2i(12, 5), Members = 2, AgeSeconds = 9.0 });
         sync.Sync(run);
-        Assert.Equal(1, sync.CorpsePiles.Count);
+        Assert.Single(sync.CorpsePiles);
         Assert.Equal(2, sync.CorpsePilePoolTotalCreated()); // one released, one reused
     }
 
