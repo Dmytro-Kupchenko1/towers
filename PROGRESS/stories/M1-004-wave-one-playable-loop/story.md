@@ -1,6 +1,7 @@
 ---
 story-key: M1-004-wave-one-playable-loop
-state: todo
+state: in progress
+lane: full
 depends-on: [M1-003-projectiles-corpse-piles, M0-003-godot-grid-view]
 ---
 
