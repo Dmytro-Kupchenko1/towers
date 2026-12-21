@@ -1,7 +1,9 @@
 ---
 story-key: M1-002-plant-organisms-root-nodes
-state: in progress
+state: done
 depends-on: [M1-001-sap-compost-wallets]
+branch: sdlc/M1-002-plant-organisms-root-nodes
+pr: 7
 ---
 
 # User Story: Plant organisms on Root Nodes
