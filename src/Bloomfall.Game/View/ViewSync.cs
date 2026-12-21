@@ -31,11 +31,18 @@ public sealed class ViewSync
     private readonly List<Vec2i> _removedPileTiles = new();
     private readonly List<CorpsePileView> _releasedPiles = new();
 
+    // M1-004 Cycle 6: projectile views keyed by Projectile.Id.
+    private readonly Dictionary<int, ProjectileView> _projectiles = new();
+    private readonly ViewPool<ProjectileView> _projectilePool;
+    private readonly List<int> _removedProjectileIds = new();
+    private readonly List<ProjectileView> _releasedProjectiles = new();
+
     public ViewSync()
     {
         _pool = new ViewPool<EnemyView>(() => new EnemyView());
         _organismPool = new ViewPool<OrganismView>(() => new OrganismView());
         _corpsePilePool = new ViewPool<CorpsePileView>(() => new CorpsePileView());
+        _projectilePool = new ViewPool<ProjectileView>(() => new ProjectileView());
     }
 
     /// <summary>Active views, keyed by enemy id.</summary>
@@ -74,6 +81,18 @@ public sealed class ViewSync
 
     /// <summary>Corpse pile views released by the most recent Sync (count).</summary>
     public int ReleasedCorpsePileCount => _releasedPiles.Count;
+
+    /// <summary>Active projectile views, keyed by Projectile.Id (M1-004 Cycle 6).</summary>
+    public IReadOnlyDictionary<int, ProjectileView> Projectiles => _projectiles;
+
+    /// <summary>Projectile views released by the most recent Sync.</summary>
+    public IReadOnlyList<ProjectileView> ReleasedProjectiles => _releasedProjectiles;
+
+    /// <summary>Projectile pool bookkeeping (M1-004 Cycle 6 test surface).</summary>
+    public int ProjectilePoolTotalCreated() => _projectilePool.TotalCreated;
+
+    /// <summary>Projectile views released by the most recent Sync (count).</summary>
+    public int ReleasedProjectileCount => _releasedProjectiles.Count;
 
     /// <summary>
     /// Sync views to the current sim state: release views whose enemies are
@@ -203,6 +222,46 @@ public sealed class ViewSync
             }
             view.Members = pile.Members;
             view.AgeSeconds = pile.AgeSeconds;
+        }
+
+        // (5) M1-004 Cycle 6: projectile views keyed by Projectile.Id. Release
+        // views for resolved projectiles, acquire pooled views for in-flight
+        // ones, pass travel/speed through exactly.
+        List<Projectile> projectiles = run.Sim.State.Projectiles;
+        _removedProjectileIds.Clear();
+        foreach (KeyValuePair<int, ProjectileView> pair in _projectiles)
+        {
+            bool alive = false;
+            foreach (Projectile projectile in projectiles)
+                if (projectile.Id == pair.Key)
+                {
+                    alive = true;
+                    break;
+                }
+            if (!alive)
+                _removedProjectileIds.Add(pair.Key);
+        }
+        _releasedProjectiles.Clear();
+        foreach (int id in _removedProjectileIds)
+        {
+            ProjectileView view = _projectiles[id];
+            _projectiles.Remove(id);
+            _releasedProjectiles.Add(view);
+            _projectilePool.Release(view);
+        }
+        foreach (Projectile projectile in projectiles)
+        {
+            ProjectileView view;
+            if (!_projectiles.TryGetValue(projectile.Id, out view!))
+            {
+                view = _projectilePool.Acquire();
+                view.Id = projectile.Id;
+                view.OriginTile = projectile.OriginTile;
+                view.TargetEnemyId = projectile.TargetEnemyId;
+                _projectiles[projectile.Id] = view;
+            }
+            view.Travelled = projectile.Travelled;
+            view.Speed = projectile.Speed;
         }
     }
 }

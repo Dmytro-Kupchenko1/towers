@@ -129,4 +129,52 @@ public class ViewSyncEntityTests
         Assert.Equal(1, sync.CorpsePiles.Count);
         Assert.Equal(2, sync.CorpsePilePoolTotalCreated()); // one released, one reused
     }
+
+    [Fact]
+    public void ProjectileViews_PassthroughAndReleasedOnResolution()
+    {
+        // M1-004 Cycle 6: in-flight projectiles get pooled views keyed by
+        // Projectile.Id with exact passthrough (id/origin/target/travelled/
+        // speed); resolution releases the view back to the pool.
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.State.Phase = RunPhase.Combat;
+        run.Sim.State.Wave = 1;
+        Assert.True(run.Sim.PlantOrganism(
+            new GameCommandPlantOrganism(new Vec2i(11, 8), "bulb", new[] { "thorn" })).Ok);
+
+        ViewSync sync = new();
+
+        // Thorn range 4, cinderling 3.0 t/s from [12,0]: first shot lands
+        // around tick ~80 (wave-1 playthrough pins first kill at tick 100).
+        int ticks = 0;
+        while (run.Sim.State.Projectiles.Count == 0 && ticks < 200)
+        {
+            AdvanceTicks(run, 1);
+            ticks++;
+        }
+        Assert.NotEmpty(run.Sim.State.Projectiles); // thorn fired within range window
+
+        sync.Sync(run);
+        Assert.Equal(1, sync.Projectiles.Count);
+        Projectile p = run.Sim.State.Projectiles[0];
+        ProjectileView view = sync.Projectiles[p.Id];
+        Assert.Equal(p.Id, view.Id);
+        Assert.Equal(p.OriginTile, view.OriginTile);
+        Assert.Equal(p.TargetEnemyId, view.TargetEnemyId);
+        Assert.Equal(p.Travelled, view.Travelled);
+        Assert.Equal(p.Speed, view.Speed);
+
+        // Advance until the projectile resolves (arrival or fizzle).
+        while (run.Sim.State.Projectiles.Count > 0 && ticks < 400)
+        {
+            AdvanceTicks(run, 1);
+            ticks++;
+        }
+        Assert.Empty(run.Sim.State.Projectiles);
+
+        sync.Sync(run);
+        Assert.Equal(0, sync.Projectiles.Count);
+        Assert.Equal(1, sync.ReleasedProjectileCount);
+        Assert.Equal(1, sync.ProjectilePoolTotalCreated());
+    }
 }
