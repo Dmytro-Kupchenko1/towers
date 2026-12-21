@@ -14,7 +14,7 @@ most later sim systems are still TODO stubs.
   - **Stale-assembly checklist (standing item, AC 3):** SyncData → `dotnet build` →
     restart/reload the Godot editor (or Build → Reload Current Project) → run —
     a stale in-memory assembly is the #1 cause of false GUI verdicts. Echoed in
-    `sdlc-implement` (step 5) and `sdlc-review` (step 6) skills.
+    `sdlc-implement` (step 5), `sdlc-manual-test` (step 6b), and `sdlc-review` (step 7) skills.
   - Node2D/scene-tree code crashes headless xunit; keep testable logic in pure cores (see `ViewMath`/`ViewPool` pattern).
 
 ## Project layout & hard boundaries

@@ -27,7 +27,8 @@ Report the state of all stories. Make no writes anywhere.
    - Resume table: `| key | state | last artifact | next step / resume action |` —
      pipeline position is the last existing artifact in order
      `story.md → story-plan.md → story-evaluation.md → impl-plan.md →
-     impl-plan-evaluation.md → impl-report.md → review.md`; `ESCALATION.md`
+     impl-plan-evaluation.md → impl-report.md → test-plan.md → test-report.md →
+     review.md`; `ESCALATION.md`
      present means the story is blocked/escalated. Every non-`done` story gets a
      concrete resume action, e.g. "M3-004: state 'in progress', last artifact
      impl-plan-evaluation.md (APPROVED) → dispatch step 5 (`sdlc-implement`)".

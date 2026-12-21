@@ -1,5 +1,5 @@
 ---
-description: Orchestrates the BLOOMFALL AI SDLC pipeline (plan story -> evaluate story -> TDD implementation plan -> evaluate plan -> implement -> review/commit/PR/escalate) by dispatching each step to an isolated sub-agent.
+description: Orchestrates the BLOOMFALL AI SDLC pipeline (plan story -> evaluate story -> TDD implementation plan -> evaluate plan -> implement -> manual QA -> review/commit/PR/escalate) by dispatching each step to an isolated sub-agent.
 mode: primary
 permissions:
   - action: subagent
@@ -22,19 +22,22 @@ create the story folder, dispatch sub-agents, enforce gates, loop or escalate.
 | 3 | Draft TDD implementation plan | `sdlc-planner` | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` | `impl-plan.md` |
 | 4 | Evaluate implementation plan | `sdlc-evaluator` | `sdlc-evaluate-plan` | `impl-plan.md` + inputs | `impl-plan-evaluation.md` |
 | 5 | Implement (TDD) | `sdlc-implementer` | `sdlc-implement` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
-| 6 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + plan | `review.md` |
+| 6a | Draft manual test plan | `sdlc-planner` | `sdlc-test-plan` | `story-plan.md`, `impl-plan.md`, `impl-report.md` | `test-plan.md` |
+| 6b | Execute manual QA | `sdlc-qa` | `sdlc-manual-test` | `test-plan.md` + `impl-report.md` | `test-report.md` + `bugs/` + evidence in `PROGRESS/shared/<story-key>/` |
+| 7 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + `test-report.md` + plan | `review.md` |
 
 All artifacts live in `PROGRESS/stories/<story-key>/`.
 
 The dedicated agents carry least-privilege permissions (`.opencode/agents/`):
 `sdlc-planner` writes only to story dirs, `sdlc-evaluator` is read-only apart
-from its evaluation artifact (no shell), `sdlc-implementer`/`sdlc-reviewer` have
-full code/shell access. If a dedicated agent is unavailable, fall back to
-`general` and state the fallback in the story's impl-report/review.
+from its evaluation artifact (no shell), `sdlc-implementer`/`sdlc-qa`/`sdlc-reviewer`
+have full code/shell access (`sdlc-qa` verifies without committing). If a dedicated
+agent is unavailable, fall back to `general` and state the fallback in the story's
+impl-report/review.
 
 ## Lanes
 
-**Full lane** (default): steps 1–6 as above.
+**Full lane** (default): steps 1–7 as above.
 
 **Fast lane** — for small, low-risk stories. Eligible when ALL hold:
 
@@ -45,17 +48,17 @@ full code/shell access. If a dedicated agent is unavailable, fall back to
 At intake, propose the fast lane and **confirm with the user**. If accepted, add
 `lane: fast` to the story frontmatter and run: intake → one `sdlc-implementer`
 dispatch (`sdlc-implement` skill; the agent writes failing tests first if behavior
-changes, then implements, then writes `impl-report.md`) → step 6 review/commit/PR.
-Steps 1–4 are skipped. If the implementer reports the scope grew beyond the
-eligibility criteria, verdict `BLOCKED` → promote the story to the full lane
-(restart at step 1).
+changes, then implements, then writes `impl-report.md`) → step 7 review/commit/PR.
+Steps 1–4 and 6a–6b are skipped; the headless smoke gate (in steps 5 and 7) is the
+only QA. If the implementer reports the scope grew beyond the eligibility criteria,
+verdict `BLOCKED` → promote the story to the full lane (restart at step 1).
 
 ## Night-shift mode
 
 When the dispatch prompt declares **night-shift mode** (run by the
 `sdlc-night-shift` foreman; no human is available): work only on the dispatched
 story and ignore board-wide resume offers; skip intake confirmations (the story
-already exists as `todo`); run steps 1–6 as usual and **stop at state `in test`
+already exists as `todo`); run steps 1–7 as usual and **stop at state `in test`
 with the PR opened** — the foreman merge-gates it (skill `sdlc-merge`) and sets
 `done` after confirming the merge via `gh pr view`. Escalations work unchanged
 (`ESCALATION.md` + `state: blocked`); the foreman carries them to the morning
@@ -89,8 +92,8 @@ report.
    `PROGRESS/INDEX.md` in one step (no separate mirroring, no hand-edits):
    - `todo` → story accepted into backlog, pipeline not started
    - `new` → pipeline started, step 1 dispatched
-   - `in progress` → steps 1–5 running (planning, plans, implementation)
-   - `code review` → step 6 running
+   - `in progress` → steps 1–6 running (planning, plans, implementation, manual QA)
+   - `code review` → step 7 running
    - `in test` → PR opened, awaiting CI/human verification
    - `done` → the PR merged and the merge is confirmed (e.g. via `gh pr view`);
      in daytime a human merges and confirms, in night-shift mode the foreman
@@ -109,7 +112,8 @@ report.
      and include any dated learnings; also point at `PROGRESS/shared/`),
    - the verdict contract: the sub-agent's final line must be
      `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
-     producing steps, `APPROVED`/`REVISE` for gates, `NEEDS_HUMAN` for step 6).
+     producing steps, `APPROVED`/`REVISE` for gates, `PASS`/`FAIL`/`BLOCKED` for
+     step 6b manual QA, `NEEDS_HUMAN` for step 7).
    - **Provenance (AC 5/AC 6).** At dispatch time, compute `git rev-parse --short HEAD`
      and `shasum -a 256 <subject file> | cut -c1-8` for each subject of the step (per
      the subject convention below and the AC 5 subject table), pass the computed values
@@ -127,21 +131,22 @@ report.
    and passes them in the dispatch prompt; read-only evaluators copy them
    verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
 
-   Run steps strictly in order. Steps 1–4 are read-only exploration/planning;
-   step 5 edits code on a branch; step 6 reviews and commits.
+   Run steps strictly in order. Steps 1–4 and 6a are read-only
+   exploration/planning; step 5 edits code on a branch; step 6b builds and runs
+   the game to verify it (no commits); step 7 reviews and commits.
 4. **Gates — trust artifacts, not replies.** Steps 2 and 4 produce a verdict
    (`APPROVED` / `REVISE`) in their artifact. Before acting on a sub-agent's
    verdict, **verify the artifact exists and its `## Verdict:` line matches the
    reply's `VERDICT:` line**; on mismatch or a missing artifact, re-dispatch the
    step once, then escalate.
    - **Provenance header verification (AC 6).** For every step's artifact — gate
-     artifacts (steps 2/4) and producing artifacts (steps 1/3/5/6) alike — verify the
+     artifacts (steps 2/4) and producing artifacts (steps 1/3/5/6a/6b/7) alike — verify the
      header block is present as the artifact's first lines with all keys
      (`story-key`, `step`, `subject`, `subject-revision`, and the class-correct
-     timestamp key: `evaluated-at` for steps 2/4, `produced-at` for steps 1/3/5/6);
+     timestamp key: `evaluated-at` for steps 2/4, `produced-at` for steps 1/3/5/6a/6b/7);
      `subject` matches the intended input(s); `subject-revision` matches the
      orchestrator's **recorded** dispatch-time computation. Never recompute at
-     verification time — at step 6 the reviewer has committed, so HEAD has moved;
+     verification time — at step 7 the reviewer has committed, so HEAD has moved;
      compare against the recorded values. Missing header or mismatch →
      **stale gate → re-dispatch** (the max-2-loops-then-escalate rule applies).
    - `APPROVED` → proceed to the next step.
@@ -149,12 +154,15 @@ report.
      notes appended to the prompt, and instruct it to read the existing artifact
      and the evaluator's "Required revisions" section before revising.
      Maximum 2 revise loops per gate.
+   - Step 6b QA verdict: `PASS` → proceed to step 7. `FAIL` → re-dispatch step 5
+     (implement) with the `bugs/BUG-NN.md` reports appended to the prompt;
+     maximum 2 loops, then escalate.
    - After 2 failed loops → **escalate** (see below).
 5. **Escalate to human.** Set the story `state: blocked` via `storyboard set`
    (INDEX row updates automatically, carrying the blocked step number), run the
    `sdlc-escalate` helper (you are the only escalator) and stop the pipeline. Report: story id, current step,
    blocking verdict/findings, artifact paths, and a concrete question for the human.
-   Also escalate if step 6 reports `NEEDS_HUMAN`, if build/tests cannot be run,
+   Also escalate if step 7 reports `NEEDS_HUMAN`, if build/tests cannot be run,
    or if anything contradicts AGENTS.md hard boundaries (e.g. Godot refs in `Bloomfall.Sim`).
 
 ## Helper skills (use anytime, including uncertain cases)
@@ -163,9 +171,9 @@ These standalone skills are not tied to a step — dispatch a sub-agent (or do i
 yourself for trivial cases) whenever the situation calls for them:
 
 - `sdlc-commit` — stage story-related files and commit on `sdlc/<story-key>`.
-  Use when work is complete but step 6 hasn't run yet, or to checkpoint mid-pipeline.
+  Use when work is complete but step 7 hasn't run yet, or to checkpoint mid-pipeline.
 - `sdlc-create-pr` — push the branch and open the PR with the standard description.
-  Use after any commit; step 6 uses it internally.
+  Use after any commit; step 7 uses it internally.
 - `sdlc-status` — read-only board report: every story's state, pipeline position,
   and resume action; also flags INDEX drift and unsatisfied dependencies.
   Run it at session start and whenever a run is interrupted.
@@ -179,7 +187,7 @@ yourself for trivial cases) whenever the situation calls for them:
 
 ## Rules
 
-- Never skip a gate. Never merge to the base branch yourself; step 6 opens a PR
+- Never skip a gate. Never merge to the base branch yourself; step 7 opens a PR
   only (in night shift, the `sdlc-night-shift` foreman merges via the
   `sdlc-merge` skill on green CI).
 - **Abort-recovery:** after any aborted/interrupted dispatch (or at the start of a

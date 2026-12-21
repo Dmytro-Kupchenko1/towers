@@ -46,7 +46,8 @@ Delete the lock file at the very end (phase 5), whatever happened.
 
 For every story not `done` and not `blocked` (e.g. state `in test` or
 `code review`): look for its PR (`gh pr list --head sdlc/<story-key> --state
-open`). If one exists and the story's `review.md` verdict is `APPROVED` with no
+open`). If one exists and the story's `review.md` verdict is `APPROVED`, its
+`test-report.md` verdict is `PASS` (fast lane exempt), and there is no
 `ESCALATION.md`, dispatch the merge gate (load skill `sdlc-merge`, or run it
 yourself with shell): CI green → merge, `storyboard set <key> done`, record in
 the report. CI red/timeout → leave as-is, list under "needs attention". If a PR
@@ -78,10 +79,10 @@ For each ready story key:
    ```text
    Night-shift mode — no human is available. Story: <key> (already in the backlog,
    state todo; lane per its frontmatter). Work ONLY on this story — ignore any
-   board-wide resume offers. Run the full SDLC pipeline (steps 1–6 per your agent
+   board-wide resume offers. Run the full SDLC pipeline (steps 1–7 per your agent
    doc; fast lane per frontmatter if applicable). Decide ambiguities per your
    rules; if a gate fails twice or something conflicts with AGENTS.md, escalate
-   (ESCALATION.md + state blocked) and end. After step 6, stop at state `in test`
+   (ESCALATION.md + state blocked) and end. After step 7, stop at state `in test`
    with the PR opened — the night-shift foreman owns the merge. Finish with your
    verdict contract line.
    ```
@@ -116,7 +117,7 @@ Write `<nightReportsDir>/<YYYY-MM-DD>.md` (default `PROGRESS/night-reports/`):
 ## Blocked / needs attention
 - <key> — step <n>: <concrete question from ESCALATION.md>
 
-## Skipped (CI red/timeout)
+## Skipped (CI red/timeout, or QA FAIL)
 - <key> — PR #<n> left open, story stays in test
 
 ## Failed (no artifacts)
@@ -137,8 +138,8 @@ entry on main (`chore(sdlc): night report <date>`), then delete
 
 - You never edit code, never commit story branches, never run pipeline steps
   yourself — dispatch and verify only.
-- Merge only through the `sdlc-merge` gate: CI green, verdict APPROVED, no
-  escalation, mergeable. Never force-merge, never touch other PRs.
+- Merge only through the `sdlc-merge` gate: CI green, verdict APPROVED, QA
+  PASS (test-report.md; fast lane exempt), no escalation, mergeable. Never force-merge, never touch other PRs.
 - One story at a time (no parallel worktrees); stories run strictly in queue order.
 - You are the only night-shift escalator: story sessions return blocker reports;
   you record them in the morning report. The user reads the report in the morning.

@@ -14,8 +14,8 @@ Run the SDLC for: "As a player, I want feral enemies to spawn at night so that..
 
 The orchestrator creates `PROGRESS/stories/<story-key>/story.md` and dispatches each step
 to a dedicated least-privilege sub-agent (`sdlc-planner`, `sdlc-evaluator`,
-`sdlc-implementer`, `sdlc-reviewer`; falls back to `general` if unavailable). You can
-also run a single step manually by telling any agent:
+`sdlc-implementer`, `sdlc-qa`, `sdlc-reviewer`; falls back to `general` if
+unavailable). You can also run a single step manually by telling any agent:
 
 ```text
 Load skill sdlc-plan-story and run it for story-key <key>.
@@ -25,12 +25,13 @@ Load skill sdlc-plan-story and run it for story-key <key>.
 
 Say **"start night shift"** to the `sdlc-night-shift` agent (pick it in the agent
 picker, or dispatch it as a subagent from any session). The foreman runs one
-cycle: triage in-flight PRs (merge on green CI), then ready `todo` stories in
+cycle: triage in-flight PRs (merge on green CI + QA PASS), then ready `todo` stories in
 dependency order (cap: `maxStoriesPerNight` in `.opencode/night-shift.json`),
 each story in a **fresh `sdlc-orchestrator` session**, and merge-gates each PR
-via the `sdlc-merge` helper (CI green + verdict APPROVED → merge commit, branch
-deleted, `state: done`). It finishes by writing `PROGRESS/night-reports/<date>.md`
-— your morning read. Config: `.opencode/night-shift.json`.
+via the `sdlc-merge` helper (CI green + review APPROVED + QA PASS → merge commit,
+branch deleted, `state: done`). It finishes by writing
+`PROGRESS/night-reports/<date>.md` — your morning read. Config:
+`.opencode/night-shift.json`.
 
 ## Pipeline & artifacts
 
@@ -38,10 +39,11 @@ deleted, `state: done`). It finishes by writing `PROGRESS/night-reports/<date>.m
 .opencode/                              # workflow definitions
 ├── agents/
 │   ├── sdlc-orchestrator.md            # primary agent: dispatch + gates + escalation
-│   ├── sdlc-planner.md                 # subagent: steps 1, 3 (writes only story dirs)
+│   ├── sdlc-planner.md                 # subagent: steps 1, 3, 6a (writes only story dirs)
 │   ├── sdlc-evaluator.md               # subagent: steps 2, 4 (read-only gate, no shell)
 │   ├── sdlc-implementer.md             # subagent: step 5 (full code/shell)
-│   ├── sdlc-reviewer.md                # subagent: step 6 (full code/shell + git/gh)
+│   ├── sdlc-qa.md                      # subagent: step 6b (full shell: build + run Godot)
+│   ├── sdlc-reviewer.md                # subagent: step 7 (full code/shell + git/gh)
 │   └── sdlc-night-shift.md             # foreman: night batch loop + merge gate ("start night shift")
 ├── skills/
 │   ├── sdlc-plan-story/SKILL.md          # 1. story.md        → story-plan.md
@@ -49,12 +51,14 @@ deleted, `state: done`). It finishes by writing `PROGRESS/night-reports/<date>.m
 │   ├── sdlc-plan-implementation/SKILL.md # 3. TDD plan:       → impl-plan.md
 │   ├── sdlc-evaluate-plan/SKILL.md       # 4. gate:           → impl-plan-evaluation.md
 │   ├── sdlc-implement/SKILL.md           # 5. implement TDD:  → code + impl-report.md
-│   ├── sdlc-review/SKILL.md              # 6. review/commit/PR → review.md + PR
+│   ├── sdlc-test-plan/SKILL.md           # 6a. manual QA plan: → test-plan.md
+│   ├── sdlc-manual-test/SKILL.md         # 6b. execute QA:    → test-report.md + evidence + bugs
+│   ├── sdlc-review/SKILL.md              # 7. review/commit/PR → review.md + PR
 │   ├── sdlc-commit/SKILL.md              # helper: stage + conventional commit
 │   ├── sdlc-create-pr/SKILL.md           # helper: push + gh pr create
 │   ├── sdlc-status/SKILL.md              # helper: read-only board/resume report
 │   ├── sdlc-escalate/SKILL.md            # helper: ESCALATION.md + blocking report
-│   └── sdlc-merge/SKILL.md               # helper: merge gate (CI green → merge, set done)
+│   └── sdlc-merge/SKILL.md               # helper: merge gate (CI green + QA PASS → merge, set done)
 ├── night-shift.json                     # night shift config (caps, merge strategy, CI wait)
 └── templates/story.md
 
@@ -74,14 +78,15 @@ scope ambiguity, missing auth).
 
 ## Lanes
 
-- **Full lane** (default): steps 1–6 with the dedicated agents above.
+- **Full lane** (default): steps 1–7 with the dedicated agents above.
 - **Fast lane**: for small, low-risk stories — data-only JSON tweaks, docs,
   workflow/meta tooling, or ≤2 source files with obvious test coverage; no
   gameplay-rule changes, no new sim systems, no GDD number/schema changes.
   The orchestrator proposes it at intake and the user confirms; `lane: fast` is
   recorded in the story frontmatter. Pipeline: intake → one implement dispatch
-  (test-first if behavior changes, writes `impl-report.md`) → step 6
-  review/commit/PR. Steps 1–4 are skipped. If scope grows beyond the criteria,
+  (test-first if behavior changes, writes `impl-report.md`) → step 7
+  review/commit/PR. Steps 1–4 and 6a–6b are skipped; the headless smoke gate
+  (in steps 5 and 7) is the only QA. If scope grows beyond the criteria,
   the implementer reports `BLOCKED` and the story is promoted to the full lane.
   Eligibility is decided by the mechanical table in WP-6 (SDLC-IMPROVEMENTS-PLAN),
   recorded as `lane-rationale:` in the story frontmatter.
@@ -109,7 +114,14 @@ Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 | `impl-plan.md` | step 3 | TDD cycles |
 | `impl-plan-evaluation.md` | step 4 | gate verdict |
 | `impl-report.md` | step 5 | red/green evidence, files changed |
-| `review.md` | step 6 | findings, commit SHA, PR URL, escalation |
+| `test-plan.md` | step 6a | manual QA test cases (mechanical pass criteria) |
+| `test-report.md` | step 6b | per-case PASS/FAIL + evidence links |
+| `bugs/BUG-NN.md` | step 6b | bug reports (only when QA finds failures) |
+| `review.md` | step 7 | findings, commit SHA, PR URL, escalation |
+
+Manual QA evidence lives in `PROGRESS/shared/<story-key>/evidence/`
+(`TC-NN.log`, `TC-NN.state.json`, `TC-NN.before.png`, …), linked from
+`test-report.md`.
 
 ## Progress tracking (in-repo)
 
@@ -143,7 +155,9 @@ Every sub-agent's **final reply line** must be exactly:
 | 3 impl plan | `VERDICT: DONE — PROGRESS/stories/<key>/impl-plan.md` or `VERDICT: BLOCKED — <reason>` |
 | 4 evaluate plan | `VERDICT: APPROVED — <path>/impl-plan-evaluation.md` or `VERDICT: REVISE — <same>` |
 | 5 implement | `VERDICT: DONE — PROGRESS/stories/<key>/impl-report.md` or `VERDICT: BLOCKED — <reason>` |
-| 6 review | `VERDICT: APPROVED — <path>/review.md` or `VERDICT: NEEDS_HUMAN — <reason>` (+ `PR: <url>` line if created) |
+| 6a test plan | `VERDICT: DONE — PROGRESS/stories/<key>/test-plan.md` or `VERDICT: BLOCKED — <reason>` |
+| 6b manual test | `VERDICT: PASS — PROGRESS/stories/<key>/test-report.md` or `VERDICT: FAIL — <n> bugs (see test-report.md)` or `VERDICT: BLOCKED — <reason>` |
+| 7 review | `VERDICT: APPROVED — <path>/review.md` or `VERDICT: NEEDS_HUMAN — <reason>` (+ `PR: <url>` line if created) |
 | commit helper | `VERDICT: DONE — <sha> on <branch>` or `VERDICT: BLOCKED — <reason>` |
 | create-pr helper | `VERDICT: DONE — <pr-url>` or `VERDICT: NEEDS_HUMAN — <reason>` |
 | status helper | `VERDICT: DONE — <n> stories (<done> done, <blocked> blocked)` |
@@ -158,18 +172,22 @@ not replies.
 
 - Steps 2 and 4 are gates: `APPROVED` proceeds, `REVISE` re-dispatches the producing
   step (max 2 loops per gate), then escalates to the human.
-- Step 6 escalates (`NEEDS_HUMAN`) on unfixable blockers, missing `gh`/auth/remote,
+- Step 6b is a QA verdict: `PASS` proceeds to step 7; `FAIL` re-dispatches step 5
+  (implement) with the `bugs/BUG-NN.md` reports appended to the prompt — same
+  max-2-loops-then-escalate rule as the plan gates. Unfixable bugs →
+  `NEEDS_HUMAN` → escalate.
+- Step 7 escalates (`NEEDS_HUMAN`) on unfixable blockers, missing `gh`/auth/remote,
   or any conflict with AGENTS.md hard boundaries.
 - Escalated stories get `state: blocked` via `storyboard set` (INDEX row updates
   with the blocked step number); the orchestrator restores the pre-escalation
   state when the human answers.
-- Step 6 only opens a PR. In daytime a human reviews and merges; in night shift
+- Step 7 only opens a PR. In daytime a human reviews and merges; in night shift
   the `sdlc-night-shift` foreman merges via the `sdlc-merge` gate (CI green +
-  verdict APPROVED → merge commit, branch deleted).
+  review APPROVED + QA PASS → merge commit, branch deleted).
 - CI (`.github/workflows/ci.yml`) builds the solution and runs all three test
   suites (Sim, Game, Tool), verifies `data/` ↔ `res/data` sync, and boots the
   game headless on every PR — the neutral verifier for AI-authored code.
-  Step 6 records `gh pr checks` status best-effort; awaiting CI is the `in test`
+  Step 7 records `gh pr checks` status best-effort; awaiting CI is the `in test`
   state.
 
 ## Known skeleton gaps (for next iterations)
@@ -179,4 +197,8 @@ not replies.
 - No parallel-story support (worktrees) yet — stories run one at a time.
 - No smoke story / dogfood run has exercised the full pipeline end-to-end yet
   (BACKLOG-001/002 were run manually outside the orchestrator).
-- PR description lacks a standard "manual checks for the reviewer" section.
+- PR description lacks a standard "manual checks for the reviewer" section —
+  step 7 must at minimum link `test-report.md` and its evidence dir.
+- Manual QA cases run on current tooling (headless log greps, pure-core probes);
+  the scripted QA harness (`--qa-script`, `--qa-screenshot`, state dump) is
+  tracked as BACKLOG-005.

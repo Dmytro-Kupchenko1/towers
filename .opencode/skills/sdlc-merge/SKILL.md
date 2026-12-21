@@ -19,8 +19,11 @@ gates below. One PR per invocation.
 
 1. `PROGRESS/stories/<story-key>/review.md` exists and its `## Verdict:` line is
    `APPROVED`.
-2. No `PROGRESS/stories/<story-key>/ESCALATION.md`.
-3. `gh pr view <url> --json state,mergeable` reports `OPEN` and `MERGEABLE`
+2. Manual QA passed: `PROGRESS/stories/<story-key>/test-report.md` exists and its
+   `## Verdict:` line is `PASS` — except for `lane: fast` stories, which skip QA
+   (note the lane in the merge record).
+3. No `PROGRESS/stories/<story-key>/ESCALATION.md`.
+4. `gh pr view <url> --json state,mergeable` reports `OPEN` and `MERGEABLE`
    (branch not behind main).
 
 ## Process
@@ -48,8 +51,8 @@ gates below. One PR per invocation.
 
 ## Rules
 
-- Never merge on red CI, a CI timeout, BLOCKER/MAJOR review findings, or an
-  open escalation.
+- Never merge on red CI, a CI timeout, BLOCKER/MAJOR review findings, a FAIL or
+  missing (non-fast-lane) `test-report.md`, or an open escalation.
 - Never force-merge, never rewrite main history, never touch other PRs.
 - If `gh` is missing/unauthenticated or the push/merge is rejected: keep state
   as-is and return `NEEDS_HUMAN` with the exact error.

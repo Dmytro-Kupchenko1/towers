@@ -15,7 +15,8 @@ public static class ReportCommand
     private static readonly string[] ArtifactOrder =
     {
         "story.md", "story-plan.md", "story-evaluation.md",
-        "impl-plan.md", "impl-plan-evaluation.md", "impl-report.md", "review.md",
+        "impl-plan.md", "impl-plan-evaluation.md", "impl-report.md",
+        "test-plan.md", "test-report.md", "review.md",
     };
 
     public static string Report(string repoRoot)
@@ -123,8 +124,10 @@ public static class ReportCommand
             "impl-plan-evaluation.md" => approved
                 ? "step 5 (`sdlc-implement`)"
                 : "step 3 revision (`sdlc-plan-implementation` — evaluation said REVISE)",
-            "impl-report.md" => "step 6 (`sdlc-review`)",
-            "review.md" => "step 6 (`sdlc-review` — review artifact present, state not done)",
+            "impl-report.md" => "step 6a (`sdlc-test-plan`)",
+            "test-plan.md" => "step 6b (`sdlc-manual-test`)",
+            "test-report.md" => "step 7 (`sdlc-review`)",
+            "review.md" => "step 7 (`sdlc-review` — review artifact present, state not done)",
             _ => "step 1 (`sdlc-plan-story`)",
         };
         return $"{r.Key}: state '{r.State}', last artifact {lastArtifact}" +

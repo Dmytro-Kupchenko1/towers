@@ -4,7 +4,7 @@ description: SDLC gate agent (steps 2 and 4). Read-only evaluation of story plan
 mode: subagent
 permissions:
   # Broad allow first, then tighten: gate agents are read-only apart from their
-  # own evaluation artifact, and get no shell (verification is step 6's job).
+  # own evaluation artifact, and get no shell (verification is step 7's job).
   - action: "*"
     resource: "*"
     effect: allow

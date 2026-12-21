@@ -34,7 +34,9 @@ PROGRESS/
         ├── impl-plan.md              # step 3 (TDD)
         ├── impl-plan-evaluation.md   # step 4 gate
         ├── impl-report.md            # step 5
-        ├── review.md                 # step 6
+        ├── test-plan.md              # step 6a (manual QA plan; fast lane: absent)
+        ├── test-report.md            # step 6b (manual QA verdict; fast lane: absent)
+        ├── review.md                 # step 7
         └── ESCALATION.md             # only when escalated
 ```
 

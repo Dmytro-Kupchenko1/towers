@@ -13,7 +13,7 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
   Also scan `PROGRESS/knowledge/` for prior learnings (gotchas, patterns) relevant
   to the files you are about to touch.
 - Write: code/tests/data changes on branch `sdlc/<story-key>`, plus `impl-report.md`
-  in the story directory. Do not commit (step 6 does that).
+  in the story directory. Do not commit (step 7 does that).
 
 ## Process
 
@@ -67,8 +67,8 @@ Three mechanical pass criteria:
 
 **SyncData → `dotnet build` → restart/reload the Godot editor (or Build →
 Reload Current Project) → run.** A stale in-memory assembly is the #1 cause of
-false GUI verdicts. Echo the same checklist in `sdlc-review` (step 6) and the
-standing item in `AGENTS.md`.
+false GUI verdicts. Echo the same checklist in `sdlc-review` (step 7), `sdlc-manual-test`
+(step 6b), and the standing item in `AGENTS.md`.
 
 ## Rules
 

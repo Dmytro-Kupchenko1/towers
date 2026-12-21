@@ -1,17 +1,18 @@
 ---
-name: SDLC 6 - Review, Commit, PR, Escalate
-description: Final SDLC step. Review the diff against the approved plan and repo conventions, commit, push, open a PR, and escalate to a human when needed.
+name: SDLC 7 - Review, Commit, PR, Escalate
+description: Final SDLC step. Review the diff against the approved plan, manual QA report, and repo conventions; commit, push, open a PR, and escalate to a human when needed.
 ---
 
-# Step 6: Code Review → Commit → PR → Escalate
+# Step 7: Code Review → Commit → PR → Escalate
 
 You are an isolated SDLC sub-agent and the final gate.
 
 ## Inputs / outputs
 
-- Read: `impl-plan.md`, `impl-report.md`, `story-plan.md` in `PROGRESS/stories/<story-key>/`,
-  and the full diff of branch `sdlc/<story-key>` vs the default branch. Also scan
-  `PROGRESS/knowledge/` for prior review learnings on these files.
+- Read: `impl-plan.md`, `impl-report.md`, `test-plan.md`, `test-report.md`,
+  `story-plan.md` in `PROGRESS/stories/<story-key>/`, and the full diff of branch
+  `sdlc/<story-key>` vs the default branch. Also scan `PROGRESS/knowledge/` for
+  prior review learnings on these files.
 - Write: `review.md` in the story directory; git commit(s) + PR on `sdlc/<story-key>`.
 
 ## Process
@@ -21,6 +22,13 @@ You are an isolated SDLC sub-agent and the final gate.
    and `dotnet test tests/Bloomfall.Tool.Tests`. Then review the diff for:
    - correctness vs acceptance criteria and the approved plan,
    - TDD evidence (tests exist and assert behavior, not implementation details),
+   - **manual QA evidence (step 6b):** `test-report.md` verdict must be `PASS`;
+     spot-check that every PASS case has a linked evidence file under
+     `PROGRESS/shared/<story-key>/evidence/`, and that any `bugs/BUG-NN.md`
+     reports are resolved or explicitly deferred in `review.md`. A missing or
+     FAIL `test-report.md` on a full-lane story → fix or re-dispatch QA first;
+     if unfixable → verdict `NEEDS_HUMAN`. (Fast-lane stories skip QA; note
+     it in `review.md`.)
    - AGENTS.md conventions: Sim has zero Godot deps, numbers in `data/`, seeded Rng
      streams, fixed-tick assumptions, `RunState` serializable,
    - dead code, scope creep, missing data-schema sync (`tools/SyncData` if `data/` changed).
@@ -34,7 +42,8 @@ You are an isolated SDLC sub-agent and the final gate.
      (conventional message, `<story-key>` in the subject).
    - Load `sdlc-create-pr` to push `sdlc/<story-key>` and open the PR with the
      standard SDLC description (story summary, acceptance criteria checklist,
-     verification results, plan deviations, artifact links).
+     verification results, manual QA results — link `test-report.md` and its
+     evidence dir — plan deviations, artifact links).
    If either helper reports a problem (missing `gh`, auth failure, push rejected,
    no remote configured), keep the local commits and end with verdict `NEEDS_HUMAN`.
    Do not escalate to the human yourself — return the blocker to the orchestrator,
@@ -50,6 +59,7 @@ You are an isolated SDLC sub-agent and the final gate.
 ## Verdict: APPROVED | NEEDS_HUMAN
 ## Findings               (severity, file:line, note)
 ## Verification           (build/test results; CI status if checked)
+## Manual QA              (test-report.md verdict + evidence links; BUG-NN dispositions)
 ## Commit                 (SHA + message)
 ## PR                     (URL or "not created — reason")
 ## Escalation             (question for the human, if NEEDS_HUMAN)
@@ -108,9 +118,9 @@ and `produced-at`:
 ```markdown
 ---
 story-key: <key>
-step: 6
-subject: PROGRESS/stories/<story-key>/impl-plan.md + PROGRESS/stories/<story-key>/impl-report.md
-subject-revision: <git rev-parse --short HEAD> + <sha256 of impl-plan.md, first 8 hex> + <sha256 of impl-report.md, first 8 hex>
+step: 7
+subject: PROGRESS/stories/<story-key>/impl-plan.md + PROGRESS/stories/<story-key>/impl-report.md + PROGRESS/stories/<story-key>/test-report.md
+subject-revision: <git rev-parse --short HEAD> + <sha256 of impl-plan.md, first 8 hex> + <sha256 of impl-report.md, first 8 hex> + <sha256 of test-report.md, first 8 hex>
 produced-at: <YYYY-MM-DD HH:MM>
 ---
 ```
@@ -126,8 +136,10 @@ dispatch time (`git rev-parse --short HEAD`, `shasum -a 256 <file> | cut -c1-8`)
 and passes them in the dispatch prompt; read-only evaluators copy them
 verbatim; producing sub-agents may re-verify but copy the dispatch-time values.
 
-**This step's row (AC 5 table):** step 6 `review.md` ← `impl-plan.md + impl-report.md`
-(`produced-at`).
+**This step's row (AC 5 table):** step 7 `review.md` ←
+`impl-plan.md + impl-report.md + test-report.md` (`produced-at`). Fast-lane
+stories have no `test-report.md` — subject becomes
+`impl-plan.md + impl-report.md` and `review.md` notes the lane.
 
 The header is the artifact's first lines; the orchestrator verifies it at
 every dispatch (mismatch or missing header → stale → re-dispatch).
