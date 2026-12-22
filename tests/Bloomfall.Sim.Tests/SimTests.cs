@@ -13,6 +13,8 @@ public class SimTests
     public void Advance_StepsExactlyAt60Hz()
     {
         var sim = new SimType(seed: 7);
+        // M3-001: the clock only runs during Combat — arm the phase first.
+        sim.BeginWave();
         sim.Advance(1f);
         Assert.Equal(60, sim.Tick);
     }

@@ -62,12 +62,12 @@ public partial class Boot : Node2D
         // would collapse the camera zoom to 0 (grey screen).
         AddChild(_camera);
 
-        // M1-004 Cycle 9 (D2, Risk 3 deviation — M1-001 knowledge #2 precedent):
-        // Boot-side kickoff. No WaveDirector until M3-002, so Boot sets the
-        // phase/wave directly and the sim's existing Combat-phase machinery
-        // (spawn releases, sap trickle, planting gate) runs as-is.
-        _run.Sim.State.Phase = RunPhase.Combat;
-        _run.Sim.State.Wave = 1;
+        // M3-001 Cycle 3 (AC 1): the sim owns the kickoff — BeginWave flips
+        // Scouting → Combat (the Run ctor already armed wave 1: Wave = 1,
+        // WaveActiveSinceTick = 0). No WaveDirector until M3-002; wave completion
+        // parks Tending and waits for the player's Ready (no auto-resume input
+        // in Boot yet — M3-002).
+        _run.Sim.BeginWave();
 
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
     }

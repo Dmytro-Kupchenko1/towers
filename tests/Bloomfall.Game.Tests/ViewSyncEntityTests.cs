@@ -32,10 +32,11 @@ public class ViewSyncEntityTests
     [Fact]
     public void SpriteKey_FromEnemyTypeId_OnAcquire()
     {
-        // Golden Run starts in Scouting, but Sim.Step spawns regardless of
-        // phase (only Defeat stops stepping) — tick 1 yields the first
-        // cinderling without any phase write.
+        // M3-001: a fresh run starts in Scouting and the sim is frozen outside
+        // Combat — BeginWave (the Boot kickoff) arms wave 1 so tick 1 yields
+        // the first cinderling.
         Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave();
         ViewSync sync = new();
 
         AdvanceTicks(run, 1);

@@ -32,6 +32,19 @@ public class EconomyTests
             run.Sim.Advance(TickClock.Dt);
     }
 
+    /// <summary>M3-001 auto-Ready harness sugar: a completed wave parks Tending
+    /// (sim frozen); the harness presses Ready the same tick so the next wave
+    /// arms immediately and Combat trickle keeps accruing without a gap.</summary>
+    private static void AdvanceTicksAutoReady(Bloomfall.Sim.Run run, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+        {
+            run.Sim.Advance(TickClock.Dt);
+            if (run.Sim.State.Phase == RunPhase.Tending)
+                run.Sim.Ready();
+        }
+    }
+
     /// <summary>Temp data root seeded with maps + enemies + waves (+ optional fertility.json rewrite).</summary>
     private static string MakeTempDataRoot(string? fertilityOverrideJson = null)
     {
@@ -447,11 +460,15 @@ public class EconomyTests
     public void Trickle_EmitsExactlyOneSapEvery480Ticks()
     {
         // Decision 4 float pin: 0.125 × (1/60) accumulated 480 times ≈
-        // 1.00000005 ≥ 1.0 → exactly 1 Sap on tick 480. M2-003 Cycle 6:
-        // wave 1 also completes at tick 309 → +30 reward before the trickle.
+        // 1.00000005 ≥ 1.0 → exactly 1 Sap on the 480th Combat tick.
+        // M2-003 Cycle 6: wave 1 also completes at tick 309 → +30 reward.
+        // M3-001: BeginWave arms Combat; auto-Ready re-arms at the wave-1 park
+        // (tick 309). The park tick itself is Tending for trickle purposes
+        // (step-5b park precedes the step-7 trickle gate, M1-003 order pin),
+        // so Combat ticks are 1–308 + 310–481 = 480 at wall tick 481.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        run.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(run, 480);
+        run.Sim.BeginWave();
+        AdvanceTicksAutoReady(run, 481);
         Assert.Equal(151, run.Sim.State.Sap.Amount); // 120 + 30 wave-1 reward + 1 trickle
     }
 
@@ -461,10 +478,12 @@ public class EconomyTests
         // AC-4 lower bound: 60 s × 0.125 Sap/s = 7.5 → 7 Sap (floor).
         // AC-7: SapLevel is untouched by trickle. M2-003 Cycle 6: waves 1–4
         // run leak-only to terminal tick 2068 — rewards +30+35+40+45 = +150,
-        // leaks drain 12+20+36+25 = 93 → SapLevel 7 (no defeat).
+        // leaks drain 12+20+36+25 = 93 → SapLevel 7 (no defeat). M3-001:
+        // auto-Ready keeps Combat continuous (wave 5 arms at 2068 but its gate
+        // SapLevel 7 < 54 stays unmet), so all 3600 ticks accrue trickle.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        run.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(run, 3600);
+        run.Sim.BeginWave();
+        AdvanceTicksAutoReady(run, 3600);
         Assert.Equal(277, run.Sim.State.Sap.Amount); // 120 + 150 wave rewards + 7 trickle
         Assert.Equal(7, run.Sim.State.SapLevel);     // 100 − 93 leak damage (waves 1–4)
     }
@@ -474,47 +493,75 @@ public class EconomyTests
     {
         // AC-4 upper bound: 90 s × 0.125 Sap/s = 11.25 → 11 Sap (floor).
         // M2-003 Cycle 6: + the waves 1–4 reward total (+150, terminal 2068).
+        // M3-001: auto-Ready keeps Combat continuous through the inert
+        // sap-only wave 5, so all 5400 ticks accrue trickle.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        run.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(run, 5400);
+        run.Sim.BeginWave();
+        AdvanceTicksAutoReady(run, 5400);
         Assert.Equal(281, run.Sim.State.Sap.Amount); // 120 + 150 + 11
     }
 
     [Fact]
     public void Trickle_ScoutingAndTending_ZeroAccrual()
     {
-        // AC-3: strict Combat gate — zero accrual in Scouting (default) and
-        // Tending (decision 2: never "not Tending"). M2-003 Cycle 6: the
-        // waves 1–4 director still runs in every phase (only Defeat halts
-        // stepping), so the +150 reward total lands even without trickle.
+        // M3-001 AC-3: Scouting and Tending freeze the sim entirely — Advance
+        // early-returns without consuming the clock (zero tick, zero wave
+        // rewards, zero trickle). Only Combat runs the director and accrues.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         Assert.Equal(RunPhase.Scouting, run.Sim.State.Phase);
-        AdvanceTicks(run, 3600);
-        Assert.Equal(270, run.Sim.State.Sap.Amount); // 120 + 150 wave rewards, 0 trickle
 
-        run.Sim.State.Phase = RunPhase.Tending;
-        AdvanceTicks(run, 600);
-        Assert.Equal(270, run.Sim.State.Sap.Amount); // waves terminal (2068), no accrual
+        // Scouting (default): 3600 Advance calls, all frozen — clock never moves.
+        AdvanceTicks(run, 3600);
+        Assert.Equal(0, run.Sim.Tick);
+        Assert.Equal(120, run.Sim.State.Sap.Amount); // no trickle, no wave rewards
+
+        // Combat: waves 1–4 run leak-only to terminal 2068 (+150 rewards);
+        // wave 5 arms but its gate (SapLevel 7 < 54) stays unmet. Trickle
+        // accrues over 3600 Combat ticks → +7 Sap.
+        run.Sim.BeginWave();
+        AdvanceTicksAutoReady(run, 3600);
+        Assert.Equal(120 + 150 + 7, run.Sim.State.Sap.Amount); // 277
+        Assert.Equal(7, run.Sim.State.SapLevel);
+
+        // Tending freeze: a fresh run driven to the wave-1 park (tick 309)
+        // WITHOUT pressing Ready parks Tending; further Advance is frozen.
+        var frozen = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        frozen.Sim.BeginWave();
+        AdvanceTicks(frozen, 309); // wave 1 completes → +30, parks Tending
+        Assert.Equal(RunPhase.Tending, frozen.Sim.State.Phase);
+        int sapAtPark = frozen.Sim.State.Sap.Amount; // 120 + 30 = 150
+        long tickAtPark = frozen.Sim.Tick;           // 309
+        AdvanceTicks(frozen, 600); // Tending: frozen
+        Assert.Equal(tickAtPark, frozen.Sim.Tick);                 // clock frozen
+        Assert.Equal(sapAtPark, frozen.Sim.State.Sap.Amount);      // no accrual
     }
 
     [Fact]
     public void Trickle_AccumulatorPreservedAcrossFreeze()
     {
-        // ARCHITECTURE §3.1: during Tending the caller stops advancing (or the
-        // gate yields zero accrual); the accumulator carries over on resume.
+        // ARCHITECTURE §3.1 + M3-001: during Tending the sim is frozen
+        // (Advance early-returns, clock not consumed); the trickle accumulator
+        // carries over on resume (Ready → Combat) — never reset by the freeze.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        run.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(run, 479);
-        // 479 × 0.00208… < 1.0 (no trickle yet) + wave-1 reward (+30 at tick
-        // 309; M2-003 Cycle 6 director).
-        Assert.Equal(150, run.Sim.State.Sap.Amount);
+        run.Sim.BeginWave();
 
-        run.Sim.State.Phase = RunPhase.Tending;
+        // Run to the wave-1 park at tick 309 without Ready: +30 reward; the
+        // trickle accumulator sits at 309 × 0.00208… = 0.644 (< 1, no Sap yet).
+        AdvanceTicks(run, 309);
+        Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
+        Assert.Equal(150, run.Sim.State.Sap.Amount); // 120 + 30 wave-1 reward
+
+        // Tending freeze: 120 ticks, clock and Sap frozen, accumulator untouched.
         AdvanceTicks(run, 120);
-        Assert.Equal(150, run.Sim.State.Sap.Amount); // frozen: no accrual
+        Assert.Equal(309, run.Sim.Tick);             // frozen
+        Assert.Equal(150, run.Sim.State.Sap.Amount); // no accrual
 
-        run.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(run, 1);
+        // Ready resumes Combat; the accumulator carries over. The park tick
+        // (309) was Tending for trickle (step-5b park precedes the step-7
+        // gate), so 308 ticks accrued (0.6417); 172 more Combat ticks
+        // (310–481) bring the total to 480 × 0.00208… ≈ 1.00000005 ≥ 1.0.
+        run.Sim.Ready(); // wave 2 arms, Combat resumes at tick 309
+        AdvanceTicks(run, 172); // ticks 310–481 → the 480th Combat tick emits
         Assert.Equal(151, run.Sim.State.Sap.Amount); // accumulator carried over, not reset
     }
 
@@ -540,10 +587,10 @@ public class EconomyTests
         // (ARCHITECTURE §3.14).
         var a = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         var b = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        a.Sim.State.Phase = RunPhase.Combat;
-        b.Sim.State.Phase = RunPhase.Combat;
-        AdvanceTicks(a, 3600);
-        AdvanceTicks(b, 3600);
+        a.Sim.BeginWave(); // M3-001: arm Combat (wave 1 pre-armed by ctor)
+        b.Sim.BeginWave();
+        AdvanceTicksAutoReady(a, 3600);
+        AdvanceTicksAutoReady(b, 3600);
 
         Assert.Equal(a.Sim.State.Sap.Amount, b.Sim.State.Sap.Amount);
         Assert.Equal(a.Sim.State.Compost.Amount, b.Sim.State.Compost.Amount);

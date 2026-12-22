@@ -125,7 +125,7 @@ public sealed class Run
                             for (int i = 0; i < count; i++)
                                 entries.Add(new SpawnEntry(enemyId, startDue + i * interval));
                         }
-                        queues.Add(new SpawnQueue(vent.Tile, entries));
+                        queues.Add(new SpawnQueue(vent.Tile, entries, ventId));
                     }
                 }
                 else
@@ -146,7 +146,7 @@ public sealed class Run
                         for (int i = 0; i < count; i++)
                             entries.Add(new SpawnEntry(enemyId, i * interval));
                     }
-                    queues.Add(new SpawnQueue(vent.Tile, entries));
+                    queues.Add(new SpawnQueue(vent.Tile, entries, ventId));
                 }
 
                 definitions.Add(new WaveDefinition(waveNumber, pressure, sapReward, queues));

@@ -37,6 +37,7 @@ public class ViewSyncTests
     public void ViewCount_MatchesEnemyCount_AtPinnedTicks()
     {
         Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
 
         AdvanceTicks(run, 1); // tick 1: first spawn
@@ -72,6 +73,7 @@ public class ViewSyncTests
         // pinned formula computed from live sim state (Alpha is exactly 0
         // after integer-tick advances — evaluator note).
         Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
         AdvanceTicks(run, 30);
         sync.Sync(run);
@@ -100,6 +102,7 @@ public class ViewSyncTests
         // call at the pinned spawn/leak ticks (1, 30, 150, 160, 309) — the
         // sync itself must never touch RunState.
         Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
 
         void SyncAndAssertUnchanged()
@@ -123,6 +126,7 @@ public class ViewSyncTests
         // Per-frame allocation discipline (ARCHITECTURE §7): syncing twice at
         // the same state creates nothing new.
         Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
         AdvanceTicks(run, 30);
         sync.Sync(run);
