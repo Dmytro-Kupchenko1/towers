@@ -60,3 +60,13 @@ Reusable learnings:
    (100,(12,5)), (160,(12,6)), (215,(12,7)), (276,(12,7)), leaks (249,2),
    (309,2), SapLevel 96, wallet 40 (trickle never crosses 1.0 in 5.67 s).
    Always pin empirical values, not predictions.
+
+9. **GUI QA clicks: System Events `click at` never reaches Godot windows**
+   (found in retroactive step-6b QA, 2026-12-21). AppleScript/System Events
+   posts to the wrong event sink for Godot's window; inject raw CoreGraphics
+   mouse events via JXA instead (`osascript -l JavaScript`:
+   `$.CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown/Up, point, 0)` +
+   `$.CGEventPost(kCGHIDEventTap, evt)`). Also calibrate tile→screen coords
+   from a live screenshot before clicking — the plan's root-ring tiles
+   (11,8)/(13,8)/(10,8) needed a remap against the actual viewport offset.
+   GUI verdicts stayed best-effort with headless equivalents backing each.
