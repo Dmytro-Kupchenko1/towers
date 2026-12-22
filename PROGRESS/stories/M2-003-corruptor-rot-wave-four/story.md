@@ -1,7 +1,9 @@
 ---
 story-key: M2-003-corruptor-rot-wave-four
-state: in progress
+state: done
 depends-on: [M2-001-corpse-decay-fertility, M0-002-flow-field-enemy-march]
+branch: sdlc/M2-003-corruptor-rot-wave-four
+pr: 12
 ---
 
 # User Story: Corruptor + rot bloom — waves 2–4 playable
