@@ -1,0 +1,14 @@
+TC-14 results (main @ 70b13ba, retroactive QA):
+- dotnet build BLOOMFALL.sln -t:Rebuild: exit 0, 0 errors, 2 warnings = the
+  two pre-existing CS8600 at src/Bloomfall.Sim/Core/Sim.cs(225,64)/(332,59)
+  (accepted baseline, unchanged by M1-004).
+- dotnet test tests/Bloomfall.Sim.Tests: exit 0 — 134 passed / 0 failed / 0 skipped.
+- dotnet test tests/Bloomfall.Game.Tests: exit 0 — 37 passed / 0 failed / 0 skipped.
+- Stale-assembly checklist: SyncData run at QA start (data/ -> res/data synced);
+  dotnet build src/Bloomfall.Game clean (Debug).
+- Headless smoke (Godot 4.8.stable.mono, killed at 10 s): boot line
+  "Bloomfall boot — run seeded, phase=Combat"; 9 × "Bloomfall sim tick — tick=" lines;
+  0 × SCRIPT ERROR / Invalid set index / null instance / Cannot instantiate C# script.
+- Best-effort CI: gh run list --branch main --limit 5 → 5/5 success incl.
+  "Merge pull request #9" (6bc8cfa) and the board-state commit.
+VERDICT: PASS

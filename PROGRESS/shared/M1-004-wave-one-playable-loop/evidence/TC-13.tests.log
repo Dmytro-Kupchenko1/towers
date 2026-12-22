@@ -1,0 +1,23 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Game -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/bin/Debug/Bloomfall.Game.dll
+  Bloomfall.Game.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.03]   Discovering: Bloomfall.Game.Tests
+[xUnit.net 00:00:00.05]   Discovered:  Bloomfall.Game.Tests
+[xUnit.net 00:00:00.05]   Starting:    Bloomfall.Game.Tests
+[xUnit.net 00:00:00.08]   Finished:    Bloomfall.Game.Tests
+  Passed Bloomfall.Game.Tests.WaveRewardGateTests.False_MidWave_EnemyAlive [1 ms]
+  Passed Bloomfall.Game.Tests.WaveRewardGateTests.True_AfterLastRelease_AndLaneEmpty [< 1 ms]
+  Passed Bloomfall.Game.Tests.WaveRewardGateTests.False_BeforeFirstSpawn [< 1 ms]
+  Passed Bloomfall.Game.Tests.WaveRewardGateTests.False_LaneEmptyButSpawnsPending [< 1 ms]
+  Passed Bloomfall.Game.Tests.WaveRewardGateTests.ParseWave1Schedule_FromShippedHeartwoodJson [5 ms]
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 0,3778 Seconds
