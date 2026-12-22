@@ -63,6 +63,10 @@ public class CombatTests
             Path.Combine(root, "frames.json"));
         File.Copy(Path.Combine(GoldenDataDir, "organs.json"),
             Path.Combine(root, "organs.json"));
+        // M2-002 (impl-plan Cycle 1): the tool belt loads last in Run — every
+        // temp data root must carry tools.json too (M1-002 knowledge #1).
+        File.Copy(Path.Combine(GoldenDataDir, "tools.json"),
+            Path.Combine(root, "tools.json"));
         return root;
     }
 
@@ -204,7 +208,9 @@ public class CombatTests
 
         Projectile proj = sim.State.Projectiles[0];
         Assert.Equal(1, proj.TargetEnemyId);
-        Assert.Equal(12, proj.Dmg);
+        // M2-002 C10: golden Fertility 0.2 → [0.2, 0.4) band ×1.25 → Dmg
+        // 12 × 1.25 = 15 (R-7 live fire-time scaling).
+        Assert.Equal(15, proj.Dmg);
         Assert.Equal(new Vec2i(12, 7), proj.OriginTile);
     }
 
@@ -218,9 +224,9 @@ public class CombatTests
         Organism org = PlantThornBulb(sim, new Vec2i(12, 7));
         sim.State.Enemies.Add(MakeEnemy(1, new Vec2i(12, 2))); // Chebyshev 5 from [12,7]
 
-        AdvanceTicks(sim, 130); // well past the 60-tick period
+        AdvanceTicks(sim, 130); // well past the 48-tick period (0.8 s at ×1.25)
         Assert.Empty(sim.State.Projectiles);
-        Assert.Equal(1.0, org.Cooldown);
+        Assert.Equal(1.0, org.Cooldown); // planted at baseline full period
     }
 
     [Fact]
@@ -272,7 +278,8 @@ public class CombatTests
         // AC 3: fired projectile travels at 10 tiles/s (1/6 tile/tick); arrival
         // when Travelled ≥ current Chebyshev distance to the target tile
         // (re-evaluated each tick). Stationary 20 HP enemy at Chebyshev 4:
-        // exactly 12 HP removed, projectile leaves RunState.Projectiles.
+        // exactly 15 HP removed (12 × 1.25 fertility band, M2-002 C10),
+        // projectile leaves RunState.Projectiles.
         var run = MakeIsolatedCombatRun();
         SimType sim = run.Sim;
         PlantThornBulb(sim, new Vec2i(12, 7));
@@ -282,7 +289,7 @@ public class CombatTests
         AdvanceTicks(sim, 40); // launch tick 1 + 24 travel ticks + margin
 
         Assert.Empty(sim.State.Projectiles); // resolved on arrival
-        Assert.Equal(8, enemy.Hp); // 20 − 12 exactly (Cycle 4 pins this via DamagePipeline)
+        Assert.Equal(5, enemy.Hp); // 20 − 15 exactly (Cycle 4 pins the pipeline via DamagePipeline)
     }
 
     [Fact]
@@ -294,8 +301,9 @@ public class CombatTests
         var run = MakeIsolatedCombatRun();
         SimType sim = run.Sim;
         PlantThornBulb(sim, new Vec2i(12, 7));
-        // 24 HP enemy at Chebyshev 3: survives the first hit (24 − 12 = 12) in
-        // every cycle reading, so the second shot always happens.
+        // 24 HP enemy at Chebyshev 3: survives the first hit (24 − 15 = 9 at
+        // the ×1.25 fertility band) in every cycle reading, so the second
+        // shot always happens.
         sim.State.Enemies.Add(MakeEnemy(1, new Vec2i(12, 4), hp: 24));
 
         int episodes = 0; // launch episodes: fire → resolve → recharge → fire again
@@ -386,7 +394,7 @@ public class CombatTests
         Enemy enemy = MakeEnemy(1, new Vec2i(12, 4), hp: 20); // Chebyshev 3 — dies on second hit
         sim.State.Enemies.Add(enemy);
 
-        AdvanceTicks(sim, 130); // launch ~1 + ~61, hits ~19 + ~79 → dead by 130
+        AdvanceTicks(sim, 130); // launch ~1 + ~50, hits ~19 + ~68 → dead by 130
 
         Assert.Empty(sim.State.Enemies); // dead enemy removed (deaths resolve in combat)
         Assert.Equal(sapAfterPlant, run.Sim.State.Sap.Amount); // combat moved no Sap
@@ -399,10 +407,11 @@ public class CombatTests
         // AC 4 + AC 5 (golden map, GDD "~2s" thorn scale): wave-1 cinderling
         // (20 HP, 3.0 tiles/s, ground) spawns from vent [12,0] (due tick 0 →
         // released tick 1); Bulb+Thorn planted on Root Node [12,7] (rng 4,
-        // dmg 12, projectile speed 10 tiles/s). 20 ticks/tile march: enters
-        // Chebyshev-4 range at tile [12,3] (~tick 60) → first shot ~tick 61,
-        // first hit ~tick 81 (20 → 8), second shot ~tick 121 (recharged),
-        // second hit ~tick 127 → dead. Death − first shot ≤ 150 ticks.
+        // dmg 12 × 1.25 fertility band = 15, projectile speed 10 tiles/s).
+        // 20 ticks/tile march: enters Chebyshev-4 range at tile [12,3]
+        // (~tick 60) → first shot ~tick 61, first hit ~tick 81 (20 → 5),
+        // second shot ~tick 110 (recharged, 49-tick interval at ×1.25),
+        // second hit ~tick 130 → dead. Death − first shot ≤ 150 ticks.
         var run = MakeCombatRun(); // wave-1 spawns live; trickle stays on (0.125 Sap/s)
         SimType sim = run.Sim;
         PlantThornBulb(sim, new Vec2i(12, 7));
@@ -410,7 +419,7 @@ public class CombatTests
 
         long fireTick = -1;
         long deathTick = -1;
-        bool firstHitLanded = false; // enemy 1 observed at 8 HP (second-hit kill pin)
+        bool firstHitLanded = false; // enemy 1 observed at 5 HP (second-hit kill pin)
         bool hpNeverNegative = true;
 
         for (int i = 0; i < 250 && deathTick < 0; i++)
@@ -427,7 +436,7 @@ public class CombatTests
 
             if (e1 is not null)
             {
-                if (e1.Hp == 8)
+                if (e1.Hp == 5)
                     firstHitLanded = true;
             }
             else
@@ -438,7 +447,7 @@ public class CombatTests
 
         Assert.True(fireTick > 0, "thorn must fire at the marching cinderling");
         Assert.True(deathTick > 0, "enemy 1 must die within the 250-tick window");
-        Assert.True(firstHitLanded, "first hit must leave the cinderling at 8 HP (second-hit kill)");
+        Assert.True(firstHitLanded, "first hit must leave the cinderling at 5 HP (second-hit kill)");
         Assert.True(hpNeverNegative, "HP never negative");
         Assert.True(deathTick - fireTick <= 150,
             $"death tick {deathTick} − first shot {fireTick} must be ≤ 150 ticks (GDD ~2s scale)");
@@ -488,7 +497,7 @@ public class CombatTests
         Projectile p = Assert.Single(restored.Projectiles);
         Assert.Equal(1, p.Id);
         Assert.Equal(1, p.TargetEnemyId);
-        Assert.Equal(12, p.Dmg);
+        Assert.Equal(15, p.Dmg); // 12 × 1.25 fertility band (M2-002 C10)
         Assert.Equal(10.0, p.Speed, precision: 6);
         Assert.Equal(new Vec2i(12, 7), p.OriginTile);
         Assert.True(p.Travelled > 0, "in-flight travel state survives");

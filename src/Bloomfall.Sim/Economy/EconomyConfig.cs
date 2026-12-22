@@ -29,7 +29,8 @@ public sealed record EconomyConfig(
     double StartingFertility,
     CorpsePileConfig CorpsePile,
     MawConfig Maw,
-    IReadOnlyList<FertilityBand> FertilityBands)
+    IReadOnlyList<FertilityBand> FertilityBands,
+    FeedingConfig Feeding)
 {
     /// <summary>
     /// Load and validate data/fertility.json. Missing file → raw
@@ -69,8 +70,28 @@ public sealed record EconomyConfig(
             MawConfig maw = LoadMaw(root, path);
             IReadOnlyList<FertilityBand> bands = LoadFertilityBands(root, path);
 
-            return new EconomyConfig(rate, startingSap, startingFertility, corpsePile, maw, bands);
+            // M2-002 C8: `feeding` validates LAST so every existing fail-fast
+            // pin (starting_sap_missing, corpse-pile/maw rules, empty bands)
+            // fires first (impl-plan Risk: EconomyConfig load order).
+            FeedingConfig feeding = LoadFeeding(root, path);
+
+            return new EconomyConfig(rate, startingSap, startingFertility, corpsePile, maw, bands, feeding);
         }
+    }
+
+    /// <summary>feeding object (GDD §8 / M2-002 AC-8): required, every key
+    /// fail-fast. Validated LAST (see Load). compost_per_growth_stage feeds
+    /// one GrowthStage; overfeed_trigger_compost_per_tending_phase is the
+    /// STRICT-GREATER latch threshold (C11, R-6).</summary>
+    private static FeedingConfig LoadFeeding(JsonElement root, string path)
+    {
+        if (!root.TryGetProperty("feeding", out JsonElement obj) || obj.ValueKind != JsonValueKind.Object)
+            throw new MapLoadException(path, "feeding", "feeding_missing",
+                $"{path}: [feeding_missing] feeding — object is required (GDD §8, M2-002)");
+
+        return new FeedingConfig(
+            ReadDouble(obj, path, "compost_per_growth_stage", "feeding_key_missing", "feeding_key_invalid"),
+            ReadDouble(obj, path, "overfeed_trigger_compost_per_tending_phase", "feeding_key_missing", "feeding_key_invalid"));
     }
 
     /// <summary>corpse_pile object (GDD §7.1 / M2-001): required, every key
@@ -211,6 +232,18 @@ public sealed record MawConfig(int EatRadiusTiles, double EatDecayRateMultiplier
 {
     /// <summary>Default for the no-config empty Sim: radius 0, no payout.</summary>
     public static readonly MawConfig Empty = new(0, 0, 0);
+}
+
+/// <summary>
+/// Feeding config (data/fertility.json `feeding`, GDD §8 / M2-002 AC-8):
+/// CompostPerGrowthStage is the Compost cost of one GrowthStage;
+/// OverfeedTriggerCompostPerTendingPhase is the STRICT-GREATER latch
+/// threshold for Compost fed in one Tending phase (C11, R-6).
+/// </summary>
+public sealed record FeedingConfig(double CompostPerGrowthStage, double OverfeedTriggerCompostPerTendingPhase)
+{
+    /// <summary>Default for the no-config empty Sim: no cost, no latch.</summary>
+    public static readonly FeedingConfig Empty = new(0, 0);
 }
 
 /// <summary>

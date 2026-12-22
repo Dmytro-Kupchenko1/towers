@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
+using Bloomfall.Sim.Tools;
 using Bloomfall.Sim.Waves;
 using SimCore = Bloomfall.Sim.Core.Sim;
 
@@ -119,6 +120,13 @@ public sealed class Run
         // waves → fertility).
         sim.CorpsePile = economy.CorpsePile;
         sim.Maw = economy.Maw;
+        // M2-002 C10 (R-7): fertility bands drive the live fire-time growth
+        // multiplier (DMG + RATE) — config-side only, never on RunState.
+        sim.FertilityBands = economy.FertilityBands;
+        // M2-002 C8: feeding config (compost_per_growth_stage + over-feed
+        // latch threshold) — validated last inside EconomyConfig.Load so the
+        // existing fail-fast pins fire first.
+        sim.Feeding = economy.Feeding;
         // Compost stays 0 — wallet default (Appendix B; no data key).
 
         // Catalogs (M1-002): frames.json + organs.json load after fertility —
@@ -127,6 +135,17 @@ public sealed class Run
         // intact. Raw FileNotFoundException on missing files (per-file contract).
         sim.Frames = FrameCatalog.Load(Path.Combine(dataDir, "frames.json"));
         sim.Organs = OrganCatalog.Load(Path.Combine(dataDir, "organs.json"));
+
+        // M2-002: tool belt (GDD §8/§9, data/tools.json) loads LAST — order
+        // pinned map → enemies → waves → fertility → frames → organs → tools,
+        // so the RunDataRootTests/EconomyTests partial-root pins (which never
+        // reach tools.json) stay intact. Belt cooldowns start at 0 (all tools
+        // ready — AC-1); the attunement block + mvp_hero are read by
+        // Attunement (C3).
+        string toolsPath = Path.Combine(dataDir, "tools.json");
+        sim.Tools = ToolCatalog.Load(toolsPath);
+        foreach (ToolDef tool in sim.Tools.Tools)
+            sim.State.ToolCooldowns[tool.Id] = 0;
 
         Sim = sim;
     }

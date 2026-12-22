@@ -53,6 +53,10 @@ public class PlantingTests
             Path.Combine(root, "frames.json"));
         File.Copy(Path.Combine(GoldenDataDir, "organs.json"),
             Path.Combine(root, "organs.json"));
+        // M2-002 (impl-plan Cycle 1): the tool belt loads last in Run — every
+        // temp data root must carry tools.json too (M1-002 knowledge #1).
+        File.Copy(Path.Combine(GoldenDataDir, "tools.json"),
+            Path.Combine(root, "tools.json"));
         return root;
     }
 

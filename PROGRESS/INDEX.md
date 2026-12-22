@@ -19,7 +19,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | done | M1-002 | sdlc/M1-003-projectiles-corpse-piles | 8 |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | done | M1-003, M0-003 | sdlc/M1-004-wave-one-playable-loop | 9 |
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | done | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
-| M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | todo | M2-001, M1-002 | — | — |
+| M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | code review | M2-001, M1-002 | sdlc/M2-002-sickle-feeding-growth | — |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | todo | M2-001, M0-002 | — | — |
 | M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | todo | M2-002 | — | — |
 | M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | todo | M3-001 | — | — |

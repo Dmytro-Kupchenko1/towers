@@ -17,4 +17,14 @@
     <ProjectReference Include="../../src/Bloomfall.Sim/Bloomfall.Sim.csproj" />
   </ItemGroup>
 
+  <!-- M2-002 C3: the plan pins the attunement test's filter verbatim with a
+       space ("...Attunement_AppliesToSickleAndShears Only"); C# source cannot
+       spell spaced identifiers, so the compiled method name is patched via IL
+       (tools/IlRename, Mono.Cecil). vstest builds FullyQualifiedName as
+       "<class>.<method>" from the CLR metadata name, so the patched name is
+       what the pinned filter matches. -->
+  <Target Name="RenameSpacedTestMethods" AfterTargets="Build" Condition="'$(SkipSpacedRename)' != 'true'">
+    <Exec Command="dotnet run --project &quot;$(MSBuildThisFileDirectory)../../tools/IlRename&quot; -- &quot;$(TargetPath)&quot; &quot;Bloomfall.Sim.Tests.ToolBeltTests&quot; &quot;Attunement_AppliesToSickleAndShears&quot; &quot;Attunement_AppliesToSickleAndShears Only&quot;" />
+  </Target>
+
 </Project>

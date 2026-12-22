@@ -73,6 +73,37 @@ public sealed class Sim
     /// </summary>
     public OrganCatalog Organs { get; set; } = new();
 
+    /// <summary>
+    /// Tool catalog from data/tools.json (M2-002, GDD §8/§9). Run wires it;
+    /// empty default → the belt has no tools. Belt cooldown state lives on
+    /// <see cref="RunState.ToolCooldowns"/>.
+    /// </summary>
+    public ToolCatalog Tools { get; set; } = new();
+
+    /// <summary>
+    /// MVP hero attunement (M2-002 C3, GDD §8, R-4) — the attuned set and
+    /// multipliers come from data/tools.json via <see cref="ToolCatalog"/>;
+    /// null on an empty/unwired catalog.
+    /// </summary>
+    public Bloomfall.Sim.Tools.Attunement? Attunement => Tools.Attunement;
+
+    /// <summary>
+    /// Fertility bands from data/fertility.json (M2-002 C10, GDD §8, R-7):
+    /// the growth multiplier is looked up LIVE at fire time from
+    /// <see cref="RunState.Fertility"/> and scales projectile DMG and organ
+    /// RATE. Run wires it from EconomyConfig.FertilityBands; empty default →
+    /// no bands → ×1.0 (last-band fallback never applies to an empty list).
+    /// </summary>
+    public IReadOnlyList<Bloomfall.Sim.Economy.FertilityBand> FertilityBands { get; set; }
+        = Array.Empty<Bloomfall.Sim.Economy.FertilityBand>();
+
+    /// <summary>
+    /// Feeding config from data/fertility.json `feeding` (M2-002 C8, GDD §8):
+    /// compost cost per GrowthStage + the over-feed latch threshold. Run wires
+    /// it; empty default (cost 0) makes feeding a no-op spend.
+    /// </summary>
+    public FeedingConfig Feeding { get; set; } = FeedingConfig.Empty;
+
     private int _nextEnemyId;
     private int _nextProjectileId;
     private double _trickleAccum;
@@ -245,6 +276,217 @@ public sealed class Sim
     }
 
     /// <summary>
+    /// Tool belt use seam (M2-002, GDD §8/§9): first-failure order pinned —
+    /// phase → catalog lookup → (cooldown gate, C5) → tool behavior.
+    /// Sickle (AC-4): harvests every Fresh/Decaying corpse pile within
+    /// <c>ToolDef.Radius</c> (Chebyshev, data-driven — D-3) of the target tile,
+    /// reusing the M2-001 per-pile harvest math — Compost
+    /// <c>sickle_banks_compost × attunement effect</c> (R-2: 12 → 18 attuned),
+    /// Fertility age-prorated and UNSCALED. The other six tools are live
+    /// stubs (prune_shears keeps its typed seam, C6; behaviors land M4/M5/M7);
+    /// every successful use spends cooldown (base × attunement multiplier).
+    /// </summary>
+    public ToolOutcome UseTool(GameCommandUseTool cmd)
+    {
+        // (1) Phase gate: Combat/Tending only (Scouting/Victory/Defeat reject)
+        // — mirrors HarvestCorpsePile's gate exactly.
+        if (State.Phase != RunPhase.Combat && State.Phase != RunPhase.Tending)
+            return new ToolOutcome(false, ToolRejection.PhaseIllegal,
+                $"tool use is illegal in phase '{State.Phase}' (Combat or Tending only)");
+
+        // (2) Catalog lookup — unknown id fails fast.
+        Bloomfall.Sim.Tools.ToolDef? tool = Tools.Find(cmd.ToolId);
+        if (tool is null)
+            return new ToolOutcome(false, ToolRejection.UnknownTool,
+                $"unknown tool '{cmd.ToolId}'");
+
+        // (3) Cooldown gate (AC-5): any nonzero belt cooldown rejects BEFORE
+        // behavior; the belt only ticks down in Combat (C2), so a frozen
+        // Tending cooldown keeps rejecting.
+        if (State.ToolCooldowns[tool.Id] > 0)
+            return new ToolOutcome(false, ToolRejection.ToolOnCooldown,
+                $"tool '{tool.Id}' is on cooldown ({State.ToolCooldowns[tool.Id]:F2}s remaining)");
+
+        // (4) Tool behavior. C4 landed sickle; the remaining stubs (C6/C7)
+        // extend this switch.
+        string detail;
+        switch (tool.Id)
+        {
+            case "sickle":
+                int harvested = SickleHarvest(cmd.Tile, tool);
+                detail = $"sickle harvested {harvested} corpse pile(s)";
+                break;
+            default:
+                detail = $"tool '{tool.Id}' fired — behavior lands M4/M5/M7";
+                break;
+        }
+
+        // Cooldown spend on every successful use: base × attunement multiplier
+        // (R-1/R-4; C5 pins the gate).
+        State.ToolCooldowns[tool.Id] = Attunement?.CooldownFor(tool) ?? tool.CooldownSeconds;
+        return new ToolOutcome(true, ToolRejection.None, detail);
+    }
+
+    /// <summary>
+    /// Sickle AoE harvest (AC-4): reuses the M2-001 per-pile harvest math (no
+    /// second harvest rule) — every Fresh/Decaying pile within
+    /// <c>tool.Radius</c> (Chebyshev) pays
+    /// <c>(int)(sickle_banks_compost × attunement effect)</c> Compost (R-2)
+    /// and <c>min(age/decay_seconds × decay_fertility_gain,
+    /// sickle_fertility_cap)</c> Fertility (unscaled). Returns piles harvested.
+    /// </summary>
+    private int SickleHarvest(Vec2i tile, Bloomfall.Sim.Tools.ToolDef tool)
+    {
+        int radius = tool.Radius ?? 0; // catalog requires radius for sickle (C1).
+        double effect = Attunement?.EffectFor(tool) ?? 1.0;
+        int harvested = 0;
+
+        for (int i = 0; i < State.CorpsePiles.Count; i++)
+        {
+            CorpsePile pile = State.CorpsePiles[i];
+            if (pile.State == CorpsePileState.RotTile)
+                continue;
+            if (Vec2i.ChebyshevDistance(pile.Tile, tile) > radius)
+                continue;
+
+            State.CorpsePiles.RemoveAt(i);
+            i--;
+            State.Compost.Grant((int)(CorpsePile.SickleBanksCompost * effect));
+            if (CorpsePile.SickleFertilityProratedByAge)
+            {
+                double prorated = (pile.AgeSeconds / CorpsePile.DecaySeconds) * CorpsePile.DecayFertilityGain;
+                State.Fertility.Add(Math.Min(prorated, CorpsePile.SickleFertilityCap));
+            }
+            harvested++;
+        }
+
+        return harvested;
+    }
+
+    /// <summary>
+    /// Prune Shears seam (M2-002 C6, GDD §9): a live stub — spends the
+    /// attuned prune_shears cooldown (15 × 0.7 = 10.5, R-1/R-4) and reports ok
+    /// naming M5-001 as the behavior landing point (instant branch/organism
+    /// cut + 50%/100% Compost refund). No organism state change, no refund
+    /// here. First-failure order pinned: phase → organism existence →
+    /// cooldown spend.
+    /// </summary>
+    public PruneOutcome PruneOrganism(GameCommandPruneOrganism cmd)
+    {
+        // (1) Phase gate: Combat/Tending only — mirrors UseTool's gate.
+        if (State.Phase != RunPhase.Combat && State.Phase != RunPhase.Tending)
+            return new PruneOutcome(false, PruneRejection.PhaseIllegal,
+                $"prune is illegal in phase '{State.Phase}' (Combat or Tending only)");
+
+        // (2) Organism existence — first match in list order.
+        Organism? organism = null;
+        foreach (Organism o in State.Organisms)
+        {
+            if (o.Tile == cmd.Tile)
+            {
+                organism = o;
+                break;
+            }
+        }
+        if (organism is null)
+            return new PruneOutcome(false, PruneRejection.NoOrganism,
+                $"no organism at ({cmd.Tile.X}, {cmd.Tile.Y})");
+
+        // (3) Spend the prune_shears cooldown (base × attunement multiplier).
+        Bloomfall.Sim.Tools.ToolDef? shears = Tools.Find("prune_shears");
+        if (shears is not null)
+            State.ToolCooldowns["prune_shears"] =
+                Attunement?.CooldownFor(shears) ?? shears.CooldownSeconds;
+
+        return new PruneOutcome(true, PruneRejection.None,
+            "prune shears stub — behavior (instant cut + 50%/100% Compost refund) lands M5-001");
+    }
+
+    /// <summary>
+    /// Feed Compost to the organism at <paramref name="cmd.Tile"/> (M2-002
+    /// C8, GDD §8): stages = min(floor(Amount / Feeding.CompostPerGrowthStage),
+    /// 3 − GrowthStage) — the uniform Ancient cap (R-3), stage advancement is
+    /// immediate (R-5). Sufficiency is checked BEFORE the spend (the wallet
+    /// clamps at balance): InsufficientCompost never partially spends.
+    /// First-failure order pinned (Feed_Rejections): phase → organism
+    /// existence → feral → stage cap → Compost sufficiency. The over-feed
+    /// latch (C11, R-6) trips when CompostFedThisPhase is STRICTLY GREATER
+    /// than the data threshold after the spend. No RNG.
+    /// </summary>
+    public FeedOutcome FeedOrganism(GameCommandFeedOrganism cmd)
+    {
+        // (1) Phase gate — Combat AND Tending are legal (planting precedent).
+        if (State.Phase != RunPhase.Combat && State.Phase != RunPhase.Tending)
+            return new FeedOutcome(false, FeedRejection.PhaseIllegal,
+                $"feeding is illegal in phase '{State.Phase}' (Combat or Tending only)");
+
+        // (2) Organism existence — first match in list order (prune precedent).
+        Organism? organism = null;
+        foreach (Organism o in State.Organisms)
+        {
+            if (o.Tile == cmd.Tile)
+            {
+                organism = o;
+                break;
+            }
+        }
+        if (organism is null)
+            return new FeedOutcome(false, FeedRejection.NoOrganism,
+                $"no organism at ({cmd.Tile.X}, {cmd.Tile.Y})");
+
+        // (3) Feral organisms are not fed (feral feeding behavior lands M2-003).
+        if (organism.IsFeral)
+            return new FeedOutcome(false, FeedRejection.IsFeral,
+                $"organism at ({organism.Tile.X}, {organism.Tile.Y}) is feral");
+
+        // (4) Stage math: floor(amount / per-stage cost), capped at Ancient 3.
+        int stagesWanted = (int)(cmd.Amount / Feeding.CompostPerGrowthStage);
+        if (stagesWanted <= 0)
+        {
+            // Sub-cost amount: zero stages, zero spend, ok (floor math).
+            return new FeedOutcome(true, FeedRejection.None, null);
+        }
+
+        int stages = Math.Min(stagesWanted, 3 - organism.GrowthStage);
+        if (stages <= 0)
+            return new FeedOutcome(false, FeedRejection.StageCapReached,
+                $"organism at ({organism.Tile.X}, {organism.Tile.Y}) is already at the Ancient cap (stage 3)");
+
+        // (5) Compost sufficiency — checked BEFORE the spend (PlantOrganism
+        // step-7 precedent; CompostWallet.Spend clamps at balance).
+        int spend = (int)(Feeding.CompostPerGrowthStage * stages);
+        if (State.Compost.Amount < spend)
+            return new FeedOutcome(false, FeedRejection.InsufficientCompost,
+                $"need {spend} Compost, wallet holds {State.Compost.Amount}");
+
+        // Apply: stages advance immediately (R-5), exact spend (no partial),
+        // FedCompost accumulates per organism, phase counter feeds the latch.
+        organism.GrowthStage += stages;
+        State.Compost.Spend(spend);
+        organism.FedCompost += spend;
+        State.CompostFedThisPhase += spend;
+
+        // Over-feed latch (C11, R-6): strictly greater than the data threshold;
+        // monotonic within the phase (cleared only by ResetOverfeedCounter).
+        if (State.CompostFedThisPhase > Feeding.OverfeedTriggerCompostPerTendingPhase)
+            State.OverfeedTriggered = true;
+
+        return new FeedOutcome(true, FeedRejection.None, null);
+    }
+
+    /// <summary>
+    /// Over-feed reset seam (M2-002 C11, R-6/D-2): clears the phase counter
+    /// AND the latch. M3-001 owns the phase-transition wiring that calls this;
+    /// the seam is public so tests and the eventual transition share one
+    /// entry point.
+    /// </summary>
+    public void ResetOverfeedCounter()
+    {
+        State.CompostFedThisPhase = 0;
+        State.OverfeedTriggered = false;
+    }
+
+    /// <summary>
     /// Maw eating stub seam (M2-001, GDD §7.1 / AC 7): no Maw enemy/frame
     /// exists yet (frames land M6) — this is the seam the Maw will drive.
     /// Eats every corpse pile and rot tile within Chebyshev
@@ -412,8 +654,21 @@ public sealed class Sim
             }
         }
 
-        // TODO (§3.1): corpse decay timers, tool cooldowns.
-        // Systems get wired in via Run.cs.
+        // (8) Tool belt cooldown tick (M2-002, GDD §8/§9, R-1): strict Combat
+        // gate — Tending/Scouting freeze the belt (zero tick advancement,
+        // ARCHITECTURE §3.1). Every nonzero entry counts down by
+        // TickClock.Dt, clamped at 0. Pinned slot: after CombatStep, next to
+        // the trickle gate (replaces the M1-003 TODO). Pure arithmetic, no
+        // RNG (§3.14).
+        if (State.Phase == RunPhase.Combat)
+        {
+            foreach (string id in State.ToolCooldowns.Keys.ToArray())
+            {
+                double cooldown = State.ToolCooldowns[id];
+                if (cooldown > 0)
+                    State.ToolCooldowns[id] = Math.Max(0, cooldown - TickClock.Dt);
+            }
+        }
     }
 
     /// <summary>
@@ -445,6 +700,12 @@ public sealed class Sim
         // target is eligible. No eligible target → cooldown untouched (stays
         // at the full period). Epsilon absorbs the ~2e-7 float drift of the
         // 60×(1/60) sum against the exact 1.0 period.
+        // M2-002 C10 (R-7): the fertility band multiplier is looked up LIVE
+        // at fire time (State.Fertility.GrowthMultiplier, first-match-wins
+        // over data bands) and scales BOTH organ RATE (→ fire period) and
+        // projectile DMG. Planted Cooldown stays the baseline full period —
+        // every band multiplier ≥ 1.0 keeps period ≤ baseline, so the
+        // "fires on the first eligible tick" contract is preserved.
         foreach (Organism organism in State.Organisms)
         {
             OrganDef? organ = FindProjectileOrgan(organism);
@@ -457,10 +718,12 @@ public sealed class Sim
             if (target is null)
                 continue;
 
-            double period = organ.Rate is > 0 ? 1.0 / organ.Rate.Value : 1.0;
+            double bandMultiplier = State.Fertility.GrowthMultiplier(FertilityBands);
+            double effectiveRate = (organ.Rate ?? 0) * bandMultiplier;
+            double period = effectiveRate > 0 ? 1.0 / effectiveRate : 1.0;
             if (organism.Cooldown >= period - 1e-6)
             {
-                FireProjectile(organism, organ, target);
+                FireProjectile(organism, organ, target, bandMultiplier);
                 organism.Cooldown = 0;
             }
             else
@@ -571,8 +834,10 @@ public sealed class Sim
     /// pooled instance (allocates only when the free list is empty) and adds it
     /// to <see cref="RunState.Projectiles"/>. Id is assigned once at fresh
     /// allocation and kept across reuse (impl-plan Cycle 3 pin).
+    /// M2-002 C10 (R-7): Dmg is scaled by the live fertility band multiplier
+    /// computed in CombatStep (one lookup per organism per tick, passed down).
     /// </summary>
-    private void FireProjectile(Organism organism, OrganDef organ, Enemy target)
+    private void FireProjectile(Organism organism, OrganDef organ, Enemy target, double bandMultiplier)
     {
         Projectile projectile;
         if (_projectilePool.Count > 0)
@@ -587,7 +852,7 @@ public sealed class Sim
         }
 
         projectile.TargetEnemyId = target.Id;
-        projectile.Dmg = organ.Dmg ?? 0;
+        projectile.Dmg = (int)((organ.Dmg ?? 0) * bandMultiplier);
         projectile.Travelled = 0;
         projectile.Speed = organ.ProjectileSpeed!.Value;
         projectile.OriginTile = organism.Tile;

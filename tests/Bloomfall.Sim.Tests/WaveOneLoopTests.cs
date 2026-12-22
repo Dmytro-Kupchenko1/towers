@@ -11,8 +11,9 @@ namespace Bloomfall.Sim.Tests;
 /// on the golden map (AC 1/2/9). Zero sim/data changes — this suite pins what
 /// M0-002/M1-001/M1-002/M1-003 already deliver when played as wave 1:
 /// 6 × cinderling from vent_north [12,0] every 30 ticks, two Bulb+Thorn on
-/// the root ring ([11,8] + [13,8]), 4 kills / 2 leaks, the 3-member corpse
-/// pile merge, Sap Level drain, wallet, and determinism.
+/// the root ring ([11,8] + [13,8]), 5 kills / 1 leak (M2-002 C10: the
+/// ×1.25 fertility band DPS kills E4/E6 before they can leak), the corpse
+/// pile merge chain, Sap Level drain, wallet, and determinism.
 /// </summary>
 public class WaveOneLoopTests
 {
@@ -70,7 +71,7 @@ public class WaveOneLoopTests
         int prevPileMembers = 0;
         int prevSapLevel = sim.State.SapLevel;
 
-        const int totalTicks = 340; // wave 1 completes by tick 309
+        const int totalTicks = 340; // wave 1 completes by tick 289 (last removal)
         for (int t = 1; t <= totalTicks; t++)
         {
             var beforeIds = new HashSet<int>(sim.State.Enemies.Select(e => e.Id));
@@ -95,10 +96,13 @@ public class WaveOneLoopTests
 
             if (pileDelta > 0)
             {
-                // The death of this tick formed/triggered the pile entry with
-                // age 0 (formed this tick); its tile is the death tile.
-                CorpsePile formed = sim.State.CorpsePiles.First(p => p.AgeSeconds == 0);
-                kills.Add(new Kill(tick, formed.Tile));
+                // Fresh formations start at age 0 (M1-003 merge contract: a
+                // death joining an already-formed pile keeps the formation
+                // clock instead — those deaths are pinned via the final pile
+                // members/age + the per-tick gone accounting below).
+                List<CorpsePile> formed = sim.State.CorpsePiles.Where(p => p.AgeSeconds == 0).ToList();
+                foreach (CorpsePile f in formed)
+                    kills.Add(new Kill(tick, f.Tile));
             }
             if (sapDelta > 0)
                 leaks.Add((tick, sapDelta));
@@ -112,38 +116,43 @@ public class WaveOneLoopTests
 
         // ---- Wave completion gate inputs (AC 2; Boot's reward gate uses these) ----
         Assert.True(everSpawned);
-        Assert.Empty(sim.State.Enemies);                 // wave complete (last removal tick 309)
+        Assert.Empty(sim.State.Enemies);                 // wave complete (last removal tick 289)
         Assert.True(sim.Tick > lastSpawnTick);           // gate: tick > last due tick
 
         // ---- Kill pins: E1 (spawn 1) dies at [12,5] tick 100; E2 (30) at
-        // [12,6] tick 160; E3 (60) at [12,7] tick 215; E5 (120) at [12,7]
-        // tick 276 (the merge trigger). E4 (90) and E6 (150) leak untouched. ----
+        // [12,6] tick 149; E3 (60) at [12,6] tick 197 (young 3-member merge,
+        // timer starts at 0). E4 (90) dies at [12,7] tick 240 and E6 (150)
+        // at [12,7] tick 289 — both join the formed pile (Members ≥ 3 clock
+        // survives joins, no fresh age-0 formation), pinned via the final
+        // 5-member pile + per-tick gone accounting. E5 (120) leaks untouched
+        // at tick 279 (the ×1.25 band DPS out-kills its march: 20 HP dies in
+        // 2 hits at 15 dmg). ----
         Assert.Equal(
             new[]
             {
                 new Kill(100, new Vec2i(12, 5)),
-                new Kill(160, new Vec2i(12, 6)),
-                new Kill(215, new Vec2i(12, 7)),
-                new Kill(276, new Vec2i(12, 7)),
+                new Kill(149, new Vec2i(12, 6)),
+                new Kill(197, new Vec2i(12, 6)),
             },
             kills);
 
-        // ---- Leak pins: E4 at tick 249, E6 at tick 309 (−2 Sap each) ----
-        Assert.Equal(new[] { (249L, 2), (309L, 2) }, leaks);
+        // ---- Leak pins: E5 at tick 279 (−2 Sap; the only leak — E4/E6 die
+        // at [12,7] just before reaching the heartwood) ----
+        Assert.Equal(new[] { (279L, 2) }, leaks);
 
-        // ---- Corpse pile merge contract (M1-003): the [12,5] solo pile is
-        // Chebyshev 2 from the [12,7] trigger → survives solo; [12,6] + [12,7]
-        // + trigger merge at [12,7] → members 3, age from formation (tick 276). ----
-        Assert.Equal(2, sim.State.CorpsePiles.Count);
-        CorpsePile solo = sim.State.CorpsePiles.First(p => p.Tile == new Vec2i(12, 5));
-        CorpsePile merged = sim.State.CorpsePiles.First(p => p.Tile == new Vec2i(12, 7));
-        Assert.Equal(1, solo.Members);
-        Assert.Equal(4.0, solo.AgeSeconds, 3);           // formed tick 100 → 240 ticks
-        Assert.Equal(3, merged.Members);
-        Assert.Equal(64.0 / 60.0, merged.AgeSeconds, 3); // formed tick 276 → 64 ticks
+        // ---- Corpse pile chain (M1-003): E1 solo [12,5] (tick 100) + E2 solo
+        // [12,6] (tick 149) stay solo (2 members < 3 merge threshold); E3's
+        // death at [12,6] (tick 197) triggers the first merge → [12,6] 3
+        // members, timer 0; E4 (tick 240, trigger [12,7]) and E6 (tick 289,
+        // trigger [12,7]) join — the ≥3-member formation clock survives the
+        // joins (age from tick 197), pile ends at [12,7]. ----
+        CorpsePile merged = Assert.Single(sim.State.CorpsePiles);
+        Assert.Equal(new Vec2i(12, 7), merged.Tile);
+        Assert.Equal(5, merged.Members);                 // E1 + E2 + E3 + E4 + E6
+        Assert.Equal(143.0 / 60.0, merged.AgeSeconds, 3); // formed tick 197 → 143 ticks
 
         // ---- Economy pins ----
-        Assert.Equal(96, sim.State.SapLevel);            // 100 − 2 leaks × 2 (no defeat)
+        Assert.Equal(98, sim.State.SapLevel);            // 100 − 1 leak × 2 (no defeat)
         Assert.Equal(40, sim.State.Sap.Amount);          // 120 starting − 2 × 40 Bulb; trickle
                                                          // (0.125/s × 5.67 s) never crosses 1.0
         Assert.Equal(2, sim.State.Organisms.Count);
@@ -164,4 +173,5 @@ public class WaveOneLoopTests
         Assert.NotEmpty(a.Sim.State.CorpsePiles); // comparison is meaningful
         Assert.Equal(JsonSerializer.Serialize(a.Sim.State), JsonSerializer.Serialize(b.Sim.State));
     }
+
 }
