@@ -1,0 +1,8 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Sim.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 10 ms - Bloomfall.Sim.Tests.dll (net8.0)

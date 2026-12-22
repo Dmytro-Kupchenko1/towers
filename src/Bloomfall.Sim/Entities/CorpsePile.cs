@@ -21,6 +21,28 @@ public sealed class CorpsePile
     public int Members { get; set; }
 
     /// <summary>Seconds since formation; starts at 0 and never resets on join
-    /// (merge takes the min of merged ages).</summary>
+    /// (joining formed piles takes the MAX of the formed ages — the formation
+    /// clock survives joins; young merges start the timer at 0).</summary>
     public double AgeSeconds { get; set; }
+
+    /// <summary>
+    /// Lifecycle state (M2-001, ARCHITECTURE §3.4 three-state machine):
+    /// Fresh → Decaying at the 45 s decay grant (one-shot latch) → RotTile at
+    /// the 90 s rot conversion (the pile entity is then removed and a RotTile
+    /// entity takes its place). Serialized on RunState (mercy checkpoint/
+    /// replay, ARCHITECTURE §1).
+    /// </summary>
+    public CorpsePileState State { get; set; } = CorpsePileState.Fresh;
+}
+
+/// <summary>
+/// Corpse pile lifecycle states (M2-001, ARCHITECTURE §3.4): Fresh (pre-decay)
+/// → Decaying (45 s decay grant paid, one-shot) → RotTile (90 s rot conversion;
+/// the pile is replaced by a <see cref="RotTile"/> entity).
+/// </summary>
+public enum CorpsePileState
+{
+    Fresh,
+    Decaying,
+    RotTile,
 }

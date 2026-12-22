@@ -1,6 +1,6 @@
 ---
 name: sdlc-reviewer
-description: SDLC final gate (step 6). Reviews the diff, re-runs verification, commits on sdlc/<story-key>, opens the PR, escalates via NEEDS_HUMAN.
+description: SDLC final gate (step 7). Reviews the diff, re-runs verification, commits on sdlc/<story-key>, opens the PR, escalates via NEEDS_HUMAN.
 mode: subagent
 permissions:
   - action: "*"

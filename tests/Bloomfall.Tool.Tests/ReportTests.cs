@@ -87,6 +87,25 @@ public class ReportTests : IDisposable
     }
 
     [Fact]
+    public void Report_PositionAndResume_ForManualQaStage()
+    {
+        // impl-report.md done → next is step 6a (test plan).
+        WriteStory("M7-013-m", "in progress", "[]", "story.md", "story-plan.md", "story-evaluation.md",
+            "impl-plan.md", "impl-plan-evaluation.md", "impl-report.md");
+        Assert.Contains("dispatch step 6a", ReportCommand.Report(_root));
+
+        // test-plan.md done → next is step 6b (manual test execution).
+        WriteStory("M7-014-n", "in progress", "[]", "story.md", "story-plan.md", "story-evaluation.md",
+            "impl-plan.md", "impl-plan-evaluation.md", "impl-report.md", "test-plan.md");
+        Assert.Contains("dispatch step 6b", ReportCommand.Report(_root));
+
+        // test-report.md done → next is step 7 (review/commit/PR).
+        WriteStory("M7-015-o", "in progress", "[]", "story.md", "story-plan.md", "story-evaluation.md",
+            "impl-plan.md", "impl-plan-evaluation.md", "impl-report.md", "test-plan.md", "test-report.md");
+        Assert.Contains("dispatch step 7", ReportCommand.Report(_root));
+    }
+
+    [Fact]
     public void Report_DetectsIndexDrift()
     {
         WriteStory("M7-007-g", "in progress", "[]", "story.md");

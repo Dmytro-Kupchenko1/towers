@@ -39,4 +39,22 @@ public sealed class Organism
     /// Serialized on RunState (mercy checkpoint/replay, ARCHITECTURE §1).
     /// </summary>
     public double Cooldown { get; set; }
+
+    /// <summary>
+    /// Consecutive seconds standing on a rot tile (M2-001, GDD C.1 line 482):
+    /// counts up by TickClock.Dt per tick while on rot, resets to 0 when
+    /// off-tile (step-off rule). At ≥ CorpseDecaySystem.ToxicSoilSeconds (10,
+    /// pinned code constant — no data key; a key belongs to M5-001) the
+    /// toxic-soil trigger fires. Serialized on RunState (mercy
+    /// checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public double RotStandingSeconds { get; set; }
+
+    /// <summary>
+    /// Latches true once RotStandingSeconds reaches ToxicSoilSeconds (M2-001,
+    /// GDD C.1). Exposure only — no mutation, no HP damage here (organisms
+    /// have no HP; mutation is M5-001). Mirrors the §3.7
+    /// CravingKind/MutationCountdown exposure pattern.
+    /// </summary>
+    public bool ToxicSoilTriggered { get; set; }
 }

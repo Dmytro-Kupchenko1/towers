@@ -59,4 +59,13 @@ public sealed class RunState
     /// inert apart from per-tick aging until M2-001 decay/harvest.
     /// </summary>
     public List<CorpsePile> CorpsePiles { get; set; } = new();
+
+    /// <summary>
+    /// Rot tiles (M2-001, GDD §7.1): the 90 s rot conversion replaces a corpse
+    /// pile with one RotTile at its tile (idempotent on an occupied tile — no
+    /// duplicates). Rot tiles age per tick and poison standing organisms after
+    /// 10 consecutive seconds (C.1). Fully serializable (mercy
+    /// checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public List<RotTile> RotTiles { get; set; } = new();
 }

@@ -1,4 +1,5 @@
 using Bloomfall.Sim.Combat;
+using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Pathing;
@@ -34,6 +35,24 @@ public sealed class Sim
     /// 0 → no trickle (empty default Sim). Run wires it; tests set it inline.
     /// </summary>
     public double SapTricklePerSecond { get; set; }
+
+    /// <summary>
+    /// Corpse pile config (M2-001, GDD §7.1): decay at 45 s pays
+    /// decay_banks_compost Compost + decay_fertility_gain Fertility one-shot;
+    /// rot conversion at 90 s. Run wires it from data/fertility.json; empty
+    /// default (DecaySeconds 0) → the decay step no-ops (mirrors
+    /// SapTricklePerSecond = 0).
+    /// </summary>
+    public CorpsePileConfig CorpsePile { get; set; } = CorpsePileConfig.Empty;
+
+    /// <summary>
+    /// Maw eating config (M2-001, GDD §7.1 / AC 7): the Maw eats corpse piles
+    /// and rot tiles within Chebyshev eat_radius_tiles, paying
+    /// decay_banks_compost × eat_decay_rate_multiplier Compost and
+    /// eat_fertility_gain Fertility per target. Run wires it from
+    /// data/fertility.json; empty default (radius 0) eats nothing.
+    /// </summary>
+    public MawConfig Maw { get; set; } = MawConfig.Empty;
 
     /// <summary>
     /// Wave number → Sap reward, from data/waves/heartwood.json `sap_reward`
@@ -173,6 +192,103 @@ public sealed class Sim
         return new PlantOutcome(true, PlantRejection.None, null);
     }
 
+    /// <summary>
+    /// Sickle harvest seam (M2-001, GDD §7.1 / AC 4; M1-004's InputMapper will
+    /// emit <see cref="GameCommandHarvestCorpsePile"/>). Applies immediately to
+    /// <see cref="State"/> (ARCHITECTURE §3.1). First-failure order pinned,
+    /// mirroring <see cref="PlantOrganism"/> (evaluator note 2): phase →
+    /// target. A Fresh/Decaying pile at the tile pays sickle_banks_compost
+    /// Compost + age-prorated Fertility (sickle_fertility_prorated_by_age,
+    /// capped at sickle_fertility_cap — C4); a rot tile pays
+    /// sickle_banks_compost Compost and +0 Fertility (§7.1 line 149). No RNG.
+    /// </summary>
+    public HarvestOutcome HarvestCorpsePile(Vec2i tile)
+    {
+        // (1) Phase gate: Combat/Tending only (Scouting/Victory/Defeat reject)
+        // — mirrors PlantOrganism's gate exactly.
+        if (State.Phase != RunPhase.Combat && State.Phase != RunPhase.Tending)
+            return new HarvestOutcome(false, HarvestRejection.PhaseIllegal,
+                $"harvest is illegal in phase '{State.Phase}' (Combat or Tending only)");
+
+        // (2a) Corpse pile at the tile (Fresh or Decaying) — first match in
+        // list order wins; proration C4.
+        for (int i = 0; i < State.CorpsePiles.Count; i++)
+        {
+            CorpsePile pile = State.CorpsePiles[i];
+            if (pile.Tile != tile)
+                continue;
+
+            State.CorpsePiles.RemoveAt(i);
+            State.Compost.Grant(CorpsePile.SickleBanksCompost);
+            if (CorpsePile.SickleFertilityProratedByAge)
+            {
+                double prorated = (pile.AgeSeconds / CorpsePile.DecaySeconds) * CorpsePile.DecayFertilityGain;
+                State.Fertility.Add(Math.Min(prorated, CorpsePile.SickleFertilityCap));
+            }
+            return new HarvestOutcome(true, HarvestRejection.None, null);
+        }
+
+        // (2b) Rot tile at the tile — 12 Compost, no Fertility (risk #2 pin:
+        // rot has no pile age, so no proration).
+        for (int i = 0; i < State.RotTiles.Count; i++)
+        {
+            if (State.RotTiles[i].Tile != tile)
+                continue;
+
+            State.RotTiles.RemoveAt(i);
+            State.Compost.Grant(CorpsePile.SickleBanksCompost);
+            return new HarvestOutcome(true, HarvestRejection.None, null);
+        }
+
+        return new HarvestOutcome(false, HarvestRejection.NothingToHarvest,
+            $"nothing to harvest at ({tile.X}, {tile.Y}) — no corpse pile or rot tile");
+    }
+
+    /// <summary>
+    /// Maw eating stub seam (M2-001, GDD §7.1 / AC 7): no Maw enemy/frame
+    /// exists yet (frames land M6) — this is the seam the Maw will drive.
+    /// Eats every corpse pile and rot tile within Chebyshev
+    /// <c>Maw.EatRadiusTiles</c> of <paramref name="position"/> (list-scan,
+    /// pinned metric), granting
+    /// <c>(int)(CorpsePile.DecayBanksCompost × Maw.EatDecayRateMultiplier)</c>
+    /// Compost and <c>Maw.EatFertilityGain</c> Fertility per eaten target.
+    /// Terrain only — organisms are never eaten. Deterministic list order,
+    /// no RNG. Returns the number of targets eaten.
+    /// </summary>
+    public int MawEat(Vec2i position)
+    {
+        int payout = (int)(CorpsePile.DecayBanksCompost * Maw.EatDecayRateMultiplier);
+        int eaten = 0;
+
+        for (int i = 0; i < State.CorpsePiles.Count; i++)
+        {
+            CorpsePile pile = State.CorpsePiles[i];
+            if (Vec2i.ChebyshevDistance(pile.Tile, position) > Maw.EatRadiusTiles)
+                continue;
+
+            State.CorpsePiles.RemoveAt(i);
+            i--;
+            State.Compost.Grant(payout);
+            State.Fertility.Add(Maw.EatFertilityGain);
+            eaten++;
+        }
+
+        for (int i = 0; i < State.RotTiles.Count; i++)
+        {
+            RotTile rot = State.RotTiles[i];
+            if (Vec2i.ChebyshevDistance(rot.Tile, position) > Maw.EatRadiusTiles)
+                continue;
+
+            State.RotTiles.RemoveAt(i);
+            i--;
+            State.Compost.Grant(payout);
+            State.Fertility.Add(Maw.EatFertilityGain);
+            eaten++;
+        }
+
+        return eaten;
+    }
+
     public Sim(int seed, MapGrid? grid = null)
     {
         _rng = new Rng(seed);
@@ -255,6 +371,14 @@ public sealed class Sim
         // projectile travel/hit → deaths → pile update. Runs every tick like
         // movement/leak (no phase gate); deaths resolve before leak below.
         CombatStep();
+
+        // (4b) Corpse decay (M2-001, GDD §7.1): piles aged by CombatStep (c)
+        // check the 45 s decay-threshold crossing → one-shot Compost/Fertility
+        // grant (Fresh → Decaying latch). Pinned slot: after CombatStep (piles
+        // aged + new deaths recorded), before leak resolution. No phase gate —
+        // the Defeat-only early return above covers it (Combat-only freeze is
+        // M3-001, impl-plan Risk #8). Pure arithmetic, no RNG (§3.14).
+        CorpseDecaySystem.Step(State, CorpsePile);
 
         // (5) Leak resolution: enemies on the Heartwood tile deal LeakDamage
         // (clamped at 0) and are consumed.

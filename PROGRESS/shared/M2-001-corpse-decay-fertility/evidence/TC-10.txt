@@ -1,0 +1,6 @@
+== jq probe (data/fertility.json exact values) ==
+true
+JQ_EXIT=0
+
+== git diff --name-only -- data/ ==
+GIT_DIFF_END(exit=0)

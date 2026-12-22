@@ -1,0 +1,13 @@
+$ grep -c "^verified-on:" PROGRESS/knowledge/2026-12-m1-004-wave-one-playable-loop.md; grep -c "^verified-on:" $K; echo $ grep -ci billboard "$K"
+1
+$ region-table / cell-convention notes:
+18:2. **Sprite cell convention: 96×96, bottom-center anchored at the tile center.**
+19:   `DrawTexture(tex, new Vector2(-48, -96), Colors.White)` in `_Draw`; the cut
+20:   script normalizes every sprite into a 96×96 transparent cell with a 4 px
+24:   no ImageMagick on this machine). Committed region table in the script maps
+29:   trim (tol 28) → 96×96 normalize → PNG. Deterministic: two runs give
+61:   (309,2), SapLevel 96, wallet 40 (trickle never crosses 1.0 in 5.67 s).
+--- billboard grep (re-run) ---
+grep -ci billboard PROGRESS/knowledge/2026-12-m1-004-wave-one-playable-loop.md => 1
+grep -ci verified PROGRESS/knowledge/2026-12-m1-004-wave-one-playable-loop.md => 1
+9:1. **D1 billboard sprites are resolved as static `res://` paths, not scene

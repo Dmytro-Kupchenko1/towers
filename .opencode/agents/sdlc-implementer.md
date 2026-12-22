@@ -15,7 +15,7 @@ variant per its instructions) and follow it exactly.
 You have full code and shell access: create/switch to `sdlc/<story-key>`, write
 tests and implementation, run `dotnet build BLOOMFALL.sln`,
 `dotnet test tests/Bloomfall.Sim.Tests`, and `dotnet test tests/Bloomfall.Tool.Tests`.
-Do not commit — step 6 does that.
+Do not commit — step 7 does that.
 
 Board rules: never edit story frontmatter `state` or hand-edit
 `PROGRESS/INDEX.md` — state transitions run only via `storyboard set`

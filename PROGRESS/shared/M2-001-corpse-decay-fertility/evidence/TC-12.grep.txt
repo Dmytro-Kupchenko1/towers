@@ -1,0 +1,4 @@
+== grep 'min of merged' ==
+tests/Bloomfall.Sim.Tests/CorpsePileTests.cs:104:        // Members = 3, age timer starts (formation age = min of merged ages).
+tests/Bloomfall.Sim.Tests/CorpsePileTests.cs:121:        Assert.Equal(0, pile.AgeSeconds); // formation age = min of merged ages
+GREP_EXIT=0

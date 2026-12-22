@@ -1,0 +1,5 @@
+a77cc3be98f8d58ea81f1da2041f5b58604b62d5b9099b642be35629b9d53667  src/Bloomfall.Game/res/sprites/frames/bulb_s0.png
+56dc3f72d8f80dd4fac1023857bbe5d7ce5a3ef0c822063b18ef1dd0646bab6f  src/Bloomfall.Game/res/sprites/frames/maw_s0.png
+7a085c86c7af0c493ff783d664dd3f9f34f820b461ef5f06f79f83ec8f7c23e3  src/Bloomfall.Game/res/sprites/frames/stalk_s0.png
+cec8e0a64a34b945fee84505716a8c49f9727dfef42365e91ae4a59a815bb028  src/Bloomfall.Game/res/sprites/enemies/cinderling.png
+d17824aec82827063c5fc6371ab0959b9d1883669f465df283e0136ac07c9a06  src/Bloomfall.Game/res/sprites/enemies/husk.png

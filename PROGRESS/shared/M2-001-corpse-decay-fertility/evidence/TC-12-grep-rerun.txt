@@ -1,0 +1,2 @@
+$ grep -rn "min of merged" src/Bloomfall.Sim/Entities/CorpsePile.cs tests/Bloomfall.Sim.Tests/CorpsePileTests.cs tests/Bloomfall.Sim.Tests/CorpseDecayTests.cs
+exit=1

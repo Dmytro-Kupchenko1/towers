@@ -11,7 +11,8 @@ namespace Bloomfall.Sim.Tests;
 /// (Members = 1, AgeSeconds = 0) at the death tile; adjacent entries
 /// (Chebyshev ≤ 1 — the single pinned metric) merge into ONE pile at the
 /// triggering death's tile when the members-inclusive count reaches ≥ 3,
-/// members summed and age = min of merged ages (never reset by joins).
+/// members summed and age = max of the formed piles' ages (0 for young
+/// merges; never reset by joins — the formation clock survives).
 /// Same-tick deaths resolve in Id order. Piles are inert in M1-003 — decay →
 /// Compost/Fertility harvest lands M2-001. All tests drive the pure sim
 /// (net8.0, no Godot); kills are set via Hp = 0 and caught by the combat-step
@@ -100,7 +101,8 @@ public class CorpsePileTests
         // AC 6 (pinned merge rule): two solo entries within Chebyshev 1 stay
         // separate (members-inclusive count 2 < 3); the third death adjacent to
         // both triggers ONE merged pile at the triggering death's tile,
-        // Members = 3, age timer starts (formation age = min of merged ages).
+        // Members = 3, age timer starts (formation age = max of the formed
+        // piles' ages; 0 for young merges).
         var run = MakeIsolatedCombatRun();
         SimType sim = run.Sim;
         Enemy a = MakeEnemy(1, new Vec2i(12, 5), hp: 20);
@@ -117,7 +119,7 @@ public class CorpsePileTests
         CorpsePile pile = Assert.Single(sim.State.CorpsePiles);
         Assert.Equal(new Vec2i(13, 5), pile.Tile); // triggering death's tile
         Assert.Equal(3, pile.Members);
-        Assert.Equal(0, pile.AgeSeconds); // formation age = min of merged ages
+        Assert.Equal(0, pile.AgeSeconds); // formation age = max of formed ages; 0 here (all piles young)
     }
 
     [Fact]
@@ -202,6 +204,55 @@ public class CorpsePileTests
         Assert.Equal(4, pile.Members); // Members++
         Assert.True(Math.Abs(pile.AgeSeconds - (ageBefore + TickClock.Dt)) < 1e-6,
             "age unchanged by the join (only per-tick aging applies)");
+    }
+
+    [Fact]
+    public void FormedJoin_MultipleFormedPiles_TakesMaxAge()
+    {
+        // AC 8 (M2-001 doc-fix pin, evaluator note 4): joining MULTIPLE formed
+        // piles takes the MAX of the formed ages (the docs previously said
+        // "min" — the code rule was already correct). Two formed piles (3
+        // members each) + one new death = 7 members; age = max(8, 5) plus the
+        // death tick's own aging (step (c) ages piles before step (d) records
+        // the merge — precision tolerance, not exact equality).
+        var run = MakeIsolatedCombatRun();
+        SimType sim = run.Sim;
+
+        // Cluster 1: three deaths form pile F1 (Members 3) at [13,5].
+        Enemy p1 = MakeEnemy(1, new Vec2i(14, 5), hp: 20);
+        Enemy p2 = MakeEnemy(2, new Vec2i(14, 6), hp: 20);
+        Enemy p3 = MakeEnemy(3, new Vec2i(13, 5), hp: 20);
+        sim.State.Enemies.AddRange(new[] { p1, p2, p3 });
+        KillAndSweep(sim, p1);
+        KillAndSweep(sim, p2);
+        KillAndSweep(sim, p3); // formed pile Members 3 at [13,5]
+
+        // Cluster 2: three deaths form pile F2 (Members 3) at [11,4] —
+        // Chebyshev 2 from [13,5], so cluster 1's pile isn't swept in.
+        Enemy r1 = MakeEnemy(4, new Vec2i(10, 3), hp: 20);
+        Enemy r2 = MakeEnemy(5, new Vec2i(10, 4), hp: 20);
+        Enemy r3 = MakeEnemy(6, new Vec2i(11, 4), hp: 20);
+        sim.State.Enemies.AddRange(new[] { r1, r2, r3 });
+        KillAndSweep(sim, r1);
+        KillAndSweep(sim, r2);
+        KillAndSweep(sim, r3); // formed pile Members 3 at [11,4]
+
+        CorpsePile f1 = sim.State.CorpsePiles.Single(p => p.Tile == new Vec2i(13, 5));
+        CorpsePile f2 = sim.State.CorpsePiles.Single(p => p.Tile == new Vec2i(11, 4));
+        Assert.Equal(3, f1.Members);
+        Assert.Equal(3, f2.Members);
+        f1.AgeSeconds = 8.0; // pin the formed ages
+        f2.AgeSeconds = 5.0;
+
+        Enemy s = MakeEnemy(7, new Vec2i(12, 5), hp: 20); // Chebyshev 1 from both formed piles
+        sim.State.Enemies.Add(s);
+        KillAndSweep(sim, s); // merge: Members 7, age = max(8, 5) + Dt
+
+        CorpsePile pile = Assert.Single(sim.State.CorpsePiles);
+        Assert.Equal(new Vec2i(12, 5), pile.Tile); // merged at the trigger tile
+        Assert.Equal(7, pile.Members);
+        Assert.True(Math.Abs(pile.AgeSeconds - (8.0 + TickClock.Dt)) < 1e-4,
+            "max of formed ages wins (8 + this tick's aging), not min");
     }
 
     [Fact]

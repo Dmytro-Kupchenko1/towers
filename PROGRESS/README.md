@@ -25,6 +25,7 @@ PROGRESS/
 ├── INDEX.md           # story board: key | title | state | depends-on | branch | PR
 ├── knowledge/         # append-only shared knowledge (decisions, gotchas, patterns)
 ├── shared/            # shared data artifacts (exports, metrics, generated tables)
+├── night-reports/     # night-shift morning reports (one per cycle)
 └── stories/
     └── <story-key>/   # ALL story-related files live here
         ├── story.md                  # frontmatter tracker + raw story
@@ -33,7 +34,9 @@ PROGRESS/
         ├── impl-plan.md              # step 3 (TDD)
         ├── impl-plan-evaluation.md   # step 4 gate
         ├── impl-report.md            # step 5
-        ├── review.md                 # step 6
+        ├── test-plan.md              # step 6a (manual QA plan; fast lane: absent)
+        ├── test-report.md            # step 6b (manual QA verdict; fast lane: absent)
+        ├── review.md                 # step 7
         └── ESCALATION.md             # only when escalated
 ```
 
@@ -47,7 +50,9 @@ state when the human answers and the pipeline resumes.
 
 - Written only by the orchestrator, in `story.md` frontmatter.
 - `INDEX.md` mirrors the state; keep both in sync at every state change.
-- `done` is set only after the human confirms the PR merge.
+- `done` is set only after the PR merge is confirmed — by the human (daytime) or
+  by the night-shift merge gate (`gh pr view` shows merged; see
+  `.opencode/agents/sdlc-night-shift.md`).
 
 ## Knowledge & shared data
 
