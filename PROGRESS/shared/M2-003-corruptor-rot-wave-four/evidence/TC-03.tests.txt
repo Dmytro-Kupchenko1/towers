@@ -1,0 +1,3 @@
+  Passed Bloomfall.Sim.Tests.CorruptorPoisonTests.CorruptorPoison_NoCompostNoFertility [30 ms]
+  Passed Bloomfall.Sim.Tests.CorruptorPoisonTests.CorruptorPoison_LaysRotOnTileTransition [3 ms]
+  Passed Bloomfall.Sim.Tests.CorruptorPoisonTests.CorruptorPoison_IdempotentOnRotTile [< 1 ms]

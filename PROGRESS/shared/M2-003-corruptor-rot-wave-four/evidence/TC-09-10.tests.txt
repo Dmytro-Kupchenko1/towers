@@ -1,0 +1,5 @@
+  Passed Bloomfall.Sim.Tests.WaveScriptTests.WaveScript_Wave4Terminal [32 ms]
+  Passed Bloomfall.Sim.Tests.WaveScriptTests.WaveScript_RewardsOnceEach [9 ms]
+  Passed Bloomfall.Sim.Tests.WaveScriptTests.Wave4PressureE2E [12 ms]
+  Passed Bloomfall.Sim.Tests.WaveScriptTests.WaveScript_WaveProgression [3 ms]
+  Passed Bloomfall.Sim.Tests.WaveScriptTests.WaveScript_Waves1To4_ExactSpawns [5 ms]

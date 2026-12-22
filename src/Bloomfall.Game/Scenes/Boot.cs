@@ -25,12 +25,10 @@ public partial class Boot : Node2D
     // AC 6 / CI godot-boot: log one line per 60-tick crossing so the headless
     // boot job can prove the sim actually ticks. Reads Sim.Tick (long) only.
     private long _lastLoggedTick;
-    // M1-004 Cycle 9 (D3): Boot-side one-shot wave reward. SpawnQueue has no
-    // pending query, so the last due tick is derived from data/waves/
-    // heartwood.json and everSpawned is tracked by observing State.Enemies.
-    private long _wave1LastDueTick = 150; // wave-1 pin fallback: (6−1)×30
-    private bool _wave1EverSpawned;
-    private bool _wave1RewardGranted;
+    // M2-003 Cycle 9 (Risk 4 pin): the M1-004 WaveRewardGate is retired —
+    // the sim's WaveScript completion owns reward → wave-advance (Sim.cs step
+    // 5b). Boot only watches State.Wave changes for the log/hint beat.
+    private int _lastSeenWave = 1;
 
     public override void _Ready()
     {
@@ -71,23 +69,6 @@ public partial class Boot : Node2D
         _run.Sim.State.Phase = RunPhase.Combat;
         _run.Sim.State.Wave = 1;
 
-        // D3 reward-gate inputs: derive the wave-1 last due tick from the
-        // shipped wave table (res://res/data after SyncData, repo data otherwise).
-        string wavesPath = Path.Combine(resData, "waves", "heartwood.json");
-        if (!File.Exists(wavesPath))
-        {
-            DirectoryInfo? dir = new(AppContext.BaseDirectory);
-            while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "BLOOMFALL.sln")))
-                dir = dir.Parent;
-            if (dir is not null)
-                wavesPath = Path.Combine(dir.FullName, "data", "waves", "heartwood.json");
-        }
-        if (File.Exists(wavesPath))
-        {
-            WaveRewardGate.Wave1Schedule schedule = WaveRewardGate.ParseWave1Schedule(wavesPath);
-            _wave1LastDueTick = schedule.LastDueTick;
-        }
-
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
     }
 
@@ -107,17 +88,15 @@ public partial class Boot : Node2D
 
         _run.Sim.Advance((float)delta);
 
-        // M1-004 Cycle 9 (D3): one-shot wave-1 reward. everSpawned is tracked
-        // by the lane becoming non-empty (SpawnQueue exposes no pending query).
-        if (_run.Sim.State.Enemies.Count > 0)
-            _wave1EverSpawned = true;
-        if (!_wave1RewardGranted
-            && WaveRewardGate.IsComplete(_run.Sim.State.Enemies.Count, _run.Sim.Tick,
-                _wave1LastDueTick, _wave1EverSpawned))
+        // M2-003 Cycle 9 (Risk 4 pin): wave completion + reward grant are owned
+        // by the sim (WaveScript completion, Sim.cs step 5b). Boot watches
+        // State.Wave changes for the advance beat — no view-side granting.
+        if (_run.Sim.State.Wave != _lastSeenWave)
         {
-            _wave1RewardGranted = true;
-            _run.Sim.GrantWaveReward(1); // +30 Sap into the wallet (one-shot)
-            _hud.ShowHint("Wave 1 cleared — +30 Sap");
+            int clearedWave = _lastSeenWave;
+            _lastSeenWave = _run.Sim.State.Wave;
+            GD.Print($"Bloomfall wave advance — wave {clearedWave} cleared, wave {_lastSeenWave} active");
+            _hud.ShowHint($"Wave {clearedWave} cleared — Sap banked");
         }
 
         // AC 6: one log line per 60-tick crossing (CI godot-boot greps for it).

@@ -1,0 +1,5 @@
+  Passed Bloomfall.Sim.Tests.RotBloomTests.RotBloom_BypassesDecayTimers [29 ms]
+  Passed Bloomfall.Sim.Tests.RotBloomTests.RotBloom_AtOrBelowThreshold_PileSurvives [3 ms]
+  Passed Bloomfall.Sim.Tests.RotBloomTests.RotBloom_LatchFiresOnce [2 ms]
+  Passed Bloomfall.Sim.Tests.RotBloomTests.RotBloom_DriveFertilityViaDecayGrants [3 ms]
+  Passed Bloomfall.Sim.Tests.RotBloomTests.RotBloom_AboveThreshold_ConvertsPile [< 1 ms]

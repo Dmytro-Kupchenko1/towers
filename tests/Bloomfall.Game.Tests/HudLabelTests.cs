@@ -7,7 +7,8 @@ namespace Bloomfall.Game.Tests;
 
 /// <summary>
 /// Cycle 7 (impl-plan): HUD label formatting — values read from sim state at
-/// runtime (AC 4). Wave is honest 0 until M3-002 (no WaveDirector in M0).
+/// runtime (AC 4). Wave is honest: 1 from run start (M2-003 WaveScript
+/// activation; advances on sim-owned completion).
 /// </summary>
 public class HudLabelTests
 {
@@ -41,6 +42,8 @@ public class HudLabelTests
     public void Labels_AfterFirstLeak()
     {
         // M0-002 pins: after 160 ticks the first Cinderling leaked → Sap 98.
+        // M2-003 Cycle 6: the director activates wave 1 at tick 0 — the HUD
+        // shows Wave: 1 from the first frame.
         Run run = new(1234, GoldenDataDir);
         AdvanceTicks(run, 160);
         Assert.Equal(98, run.Sim.State.SapLevel); // sanity: the pin source
@@ -49,7 +52,7 @@ public class HudLabelTests
         (string sap, string wave, string tick) =
             HudLabels.Format(run.Sim.State.SapLevel, run.Sim.State.Wave, (int)run.Sim.Tick);
         Assert.Equal("Sap Level: 98", sap);
-        Assert.Equal("Wave: 0", wave);
+        Assert.Equal("Wave: 1", wave);
         Assert.Equal("Tick: 160", tick);
     }
 

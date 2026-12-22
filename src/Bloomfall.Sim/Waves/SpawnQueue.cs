@@ -24,6 +24,10 @@ public sealed class SpawnQueue
         _pending.Sort((a, b) => a.DueTick.CompareTo(b.DueTick));
     }
 
+    /// <summary>True when every entry has been released (M2-003 Cycle 6:
+    /// wave-completion input — all queues of the active wave exhausted).</summary>
+    public bool IsExhausted => _pending.Count == 0;
+
     /// <summary>Pops and returns entries with `DueTick &lt;= tick`, each once.</summary>
     public List<SpawnEntry> ReleaseDue(long tick)
     {

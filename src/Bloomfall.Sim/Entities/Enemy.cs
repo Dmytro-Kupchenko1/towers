@@ -40,6 +40,8 @@ public sealed class Enemy
 /// HP / leak damage / speed; combat and behaviors land with later milestones.
 /// M1-003 adds the trailing optional `Movement` (data `movement` key, default
 /// "ground") — additive so existing inline constructions stay source-compatible.
+/// M2-003 adds the trailing optional `SoilPoison` (data `soil_poison` key,
+/// default false): corruptor walk-poison lays rot on traversed tiles.
 /// </summary>
 public sealed record EnemyStats(int Hp, int LeakDamage, float SpeedTilesPerSec,
-    string Movement = "ground");
+    string Movement = "ground", bool SoilPoison = false);

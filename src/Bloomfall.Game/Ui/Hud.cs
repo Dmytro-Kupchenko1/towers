@@ -6,7 +6,8 @@ namespace Bloomfall.Game.Ui;
 /// <summary>
 /// Pure label formatting (Cycle 7, headless-testable core): the three minimal
 /// HUD strings. Wave is honest <see cref="Bloomfall.Sim.Core.RunState.Wave"/>
-/// — 0 until M3-002 adds the WaveDirector (impl-plan Risk 7).
+/// — 1 from run start (M2-003: the sim's WaveScript activates wave 1 and
+/// advances it on completion; no WaveDirector until M3-002).
 /// </summary>
 public static class HudLabels
 {

@@ -14,6 +14,10 @@ namespace Bloomfall.Sim.Tests;
 /// the root ring ([11,8] + [13,8]), 5 kills / 1 leak (M2-002 C10: the
 /// ×1.25 fertility band DPS kills E4/E6 before they can leak), the corpse
 /// pile merge chain, Sap Level drain, wallet, and determinism.
+/// M2-003 Cycle 6 update: the WaveScript director completes wave 1 at tick
+/// 289 (E6 dies before the last due-date leak), grants +30 once, and
+/// activates wave 2 — two more cinderlings spawn at 290/319 and are still
+/// marching at the 340-tick window end.
 /// </summary>
 public class WaveOneLoopTests
 {
@@ -111,12 +115,19 @@ public class WaveOneLoopTests
             prevSapLevel = sim.State.SapLevel;
         }
 
-        // ---- Spawn pins: 6 × cinderling, dues i×30 (GDD Appendix B / M0-002) ----
-        Assert.Equal(new long[] { 1, 30, 60, 90, 120, 150 }, spawnTicks);
+        // ---- Spawn pins: 6 × cinderling, dues i×30 (GDD Appendix B / M0-002)
+        // + wave 2 activation at tick 289 (wave-1 completion: E6 dies before
+        // leaking, queues exhausted) → dues 0/30 release at 290/319. ----
+        Assert.Equal(new long[] { 1, 30, 60, 90, 120, 150, 290, 319 }, spawnTicks);
 
-        // ---- Wave completion gate inputs (AC 2; Boot's reward gate uses these) ----
+        // ---- Wave-script state (M2-003 Cycle 6): wave 1 rewarded once, wave 2
+        // active since tick 289; its two cinderlings (290/319) are still
+        // marching at tick 340 (north lane leak at spawn+159 = 449/478). ----
         Assert.True(everSpawned);
-        Assert.Empty(sim.State.Enemies);                 // wave complete (last removal tick 289)
+        Assert.Equal(2, sim.State.Enemies.Count);        // wave-2 cinderlings marching
+        Assert.Equal(2, sim.State.Wave);
+        Assert.Equal(1, sim.State.LastRewardedWave);
+        Assert.Equal(289L, sim.State.WaveActiveSinceTick);
         Assert.True(sim.Tick > lastSpawnTick);           // gate: tick > last due tick
 
         // ---- Kill pins: E1 (spawn 1) dies at [12,5] tick 100; E2 (30) at
@@ -153,8 +164,9 @@ public class WaveOneLoopTests
 
         // ---- Economy pins ----
         Assert.Equal(98, sim.State.SapLevel);            // 100 − 1 leak × 2 (no defeat)
-        Assert.Equal(40, sim.State.Sap.Amount);          // 120 starting − 2 × 40 Bulb; trickle
-                                                         // (0.125/s × 5.67 s) never crosses 1.0
+        Assert.Equal(70, sim.State.Sap.Amount);          // 120 starting − 2 × 40 Bulb + 30
+                                                         // wave-1 reward; trickle (0.125/s ×
+                                                         // 5.67 s ≈ 0.708) never crosses 1.0
         Assert.Equal(2, sim.State.Organisms.Count);
         Assert.Empty(sim.State.Projectiles);             // all resolved by tick 340
     }

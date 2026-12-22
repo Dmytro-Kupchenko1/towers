@@ -160,7 +160,7 @@ public class CombatTests
     private static Bloomfall.Sim.Run MakeIsolatedCombatRun()
     {
         var run = MakeCombatRun();
-        run.Sim.Spawns = null;
+        run.Sim.Script = null;
         run.Sim.SapTricklePerSecond = 0;
         return run;
     }

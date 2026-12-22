@@ -1,6 +1,6 @@
 ---
 story-key: M2-003-corruptor-rot-wave-four
-state: todo
+state: in progress
 depends-on: [M2-001-corpse-decay-fertility, M0-002-flow-field-enemy-march]
 ---
 

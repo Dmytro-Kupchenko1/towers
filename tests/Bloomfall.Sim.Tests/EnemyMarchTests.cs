@@ -104,9 +104,16 @@ public class EnemyMarchTests
     private static SimType NewMarchSim()
     {
         SimType sim = new(seed: 7, GoldenGrid());
-        sim.Spawns = new SpawnQueue(
-            new Vec2i(12, 0),
-            Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30)));
+        sim.State.Wave = 1; // M2-003 Cycle 6: the script's active wave
+        sim.Script = new WaveScript(new[]
+        {
+            new WaveDefinition(1, pressure: false, sapReward: 0, queues: new[]
+            {
+                new SpawnQueue(
+                    new Vec2i(12, 0),
+                    Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30))),
+            }),
+        });
         sim.EnemyStats = new Dictionary<string, EnemyStats>
         {
             ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 3.0f),
@@ -234,9 +241,16 @@ public class EnemyMarchTests
         Assert.False(sim.Field.IsReachable(new Vec2i(12, 0)));
 
         // Wave 1, vent_north, 6 × cinderling, interval 30 (cycle-5 pins).
-        sim.Spawns = new SpawnQueue(
-            new Vec2i(12, 0),
-            Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30)));
+        sim.State.Wave = 1; // M2-003 Cycle 6: the script's active wave
+        sim.Script = new WaveScript(new[]
+        {
+            new WaveDefinition(1, pressure: false, sapReward: 0, queues: new[]
+            {
+                new SpawnQueue(
+                    new Vec2i(12, 0),
+                    Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30))),
+            }),
+        });
         sim.EnemyStats = new Dictionary<string, EnemyStats>
         {
             ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 3.0f),
