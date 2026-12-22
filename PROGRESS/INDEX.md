@@ -21,7 +21,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | done | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | done | M2-001, M1-002 | sdlc/M2-002-sickle-feeding-growth | 11 |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | done | M2-001, M0-002 | sdlc/M2-003-corruptor-rot-wave-four | 12 |
-| M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | todo | M2-002 | — | — |
+| M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | in progress | M2-002 | sdlc/M3-001-phase-state-machine | — |
 | M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | todo | M3-001 | — | — |
 | M3-003-runstate-snapshot-restore | RunState snapshot/restore — bit-identical mercy checkpoints | todo | M3-002 | — | — |
 | M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | todo | M3-002 | — | — |

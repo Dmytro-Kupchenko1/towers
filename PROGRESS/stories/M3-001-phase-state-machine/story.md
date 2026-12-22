@@ -1,7 +1,9 @@
 ---
 story-key: M3-001-phase-state-machine
-state: todo
+state: in progress
+lane: full
 depends-on: [M2-002-sickle-feeding-growth]
+branch: sdlc/M3-001-phase-state-machine
 ---
 
 # User Story: Phase state machine — Scouting → Combat → Tending

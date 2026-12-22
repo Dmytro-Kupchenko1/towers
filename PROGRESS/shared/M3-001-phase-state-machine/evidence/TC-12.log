@@ -1,0 +1,12 @@
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.93
+--- Sim.Tests ---
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   209, Skipped:     0, Total:   209, Duration: 122 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Game.Tests ---
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 81 ms - Bloomfall.Game.Tests.dll (net10.0)
