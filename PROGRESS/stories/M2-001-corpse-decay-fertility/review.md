@@ -109,9 +109,10 @@ CI: checked after PR creation (best effort, see PR section below).
 
 ## Commit
 
-- SHA: (filled in by sdlc-commit — see commit section below / PR)
-- Message: `feat(sim): M2-001 corpse decay → Compost + Fertility lifecycle` (one
-  conventional commit; story-key in subject per sdlc-commit helper).
+- SHA: `30692c1` (full: `30692c11e716d21962c732dc229ab800815f64b5`)
+- Message: `feat(sim): M2-001 corpse decay → Compost + Fertility lifecycle (M2-001-corpse-decay-fertility)`
+  (one conventional commit; story-key in subject per sdlc-commit helper; 50 files,
+  +2851/−11).
 - Scope: `src/Bloomfall.Sim/**` (9 modified + `Economy/CorpseDecaySystem.cs`,
   `Entities/RotTile.cs` new), `tests/Bloomfall.Sim.Tests/**` (2 modified +
   `CorpseDecayTests.cs` new), `PROGRESS/stories/M2-001-corpse-decay-fertility/**`
