@@ -1,7 +1,8 @@
 ---
 story-key: M2-001-corpse-decay-fertility
-state: todo
+state: code review
 depends-on: [M1-003-projectiles-corpse-piles]
+branch: sdlc/M2-001-corpse-decay-fertility
 ---
 
 # User Story: Corpse decay → Compost + Fertility

@@ -1,0 +1,8 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  StoryBoard -> /Users/admin/Development/software/AI/towers/towers/tools/StoryBoard/bin/Debug/net8.0/StoryBoard.dll
+  Bloomfall.Tool.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Tool.Tests/bin/Debug/net8.0/Bloomfall.Tool.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Tool.Tests/bin/Debug/net8.0/Bloomfall.Tool.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 51 ms - Bloomfall.Tool.Tests.dll (net8.0)

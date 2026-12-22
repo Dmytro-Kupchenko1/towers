@@ -114,6 +114,11 @@ public sealed class Run
         sim.SapTricklePerSecond = economy.SapTricklePerSecond;
         sim.State.Sap.Amount = economy.StartingSap;
         sim.State.Fertility.Value = economy.StartingFertility;
+        // M2-001: corpse pile decay config (45 s decay / 90 s rot / sickle
+        // harvest) + Maw eating stub — load order unchanged (map → enemies →
+        // waves → fertility).
+        sim.CorpsePile = economy.CorpsePile;
+        sim.Maw = economy.Maw;
         // Compost stays 0 — wallet default (Appendix B; no data key).
 
         // Catalogs (M1-002): frames.json + organs.json load after fertility —

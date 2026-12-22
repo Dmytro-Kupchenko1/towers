@@ -193,6 +193,140 @@ public class EconomyTests
         }
     }
 
+    // ---------- M2-001 Cycle 1: corpse_pile / maw / fertility_bands config (AC 6) ----------
+
+    [Fact]
+    public void EconomyConfig_LoadsGoldenData_CorpsePileMawBands()
+    {
+        // AC 6 (evaluator note 7): every corpse_pile key loads — including
+        // survives_season_turn_becomes_rot, which must not be dropped even
+        // though no season turns exist yet (WaveDirector lands M3-002).
+        EconomyConfig config = EconomyConfig.Load(Path.Combine(GoldenDataDir, "fertility.json"));
+
+        CorpsePileConfig cp = config.CorpsePile;
+        Assert.Equal(45, cp.DecaySeconds);
+        Assert.Equal(90, cp.RotThresholdSeconds);
+        Assert.Equal(8, cp.DecayBanksCompost);
+        Assert.Equal(0.04, cp.DecayFertilityGain);
+        Assert.Equal(12, cp.SickleBanksCompost);
+        Assert.True(cp.SickleFertilityProratedByAge);
+        Assert.Equal(0.04, cp.SickleFertilityCap);
+        Assert.True(cp.SurvivesSeasonTurnBecomesRot);
+
+        MawConfig maw = config.Maw;
+        Assert.Equal(1, maw.EatRadiusTiles);
+        Assert.Equal(1.5, maw.EatDecayRateMultiplier);
+        Assert.Equal(0.0, maw.EatFertilityGain);
+
+        Assert.Equal(5, config.FertilityBands.Count);
+        (double Min, double Max, double Mult)[] expected =
+        [
+            (0.0, 0.2, 1.0), (0.2, 0.4, 1.25), (0.4, 0.6, 1.5),
+            (0.6, 0.8, 2.0), (0.8, 1.0, 2.0),
+        ];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            Assert.Equal(expected[i].Min, config.FertilityBands[i].Min);
+            Assert.Equal(expected[i].Max, config.FertilityBands[i].Max);
+            Assert.Equal(expected[i].Mult, config.FertilityBands[i].GrowthMultiplier);
+        }
+
+        // M1-001 pins stay asserted (rate 0.125, 120, 0.2).
+        Assert.Equal(0.125, config.SapTricklePerSecond);
+        Assert.Equal(120, config.StartingSap);
+        Assert.Equal(0.2, config.StartingFertility);
+    }
+
+    [Fact]
+    public void EconomyConfig_MissingCorpsePileKey_FailFast()
+    {
+        // AC 6 / Risk #10: a missing corpse_pile sub-key fails with the M0-001
+        // loader contract "{path}: [{rule_id}] {field} — {detail}".
+        string root = MakeTempDataRoot();
+        try
+        {
+            string path = Path.Combine(root, "no-decay-seconds.json");
+            File.WriteAllText(path, """{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            MapLoadException e = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(path));
+            Assert.Equal("corpse_pile_key_missing", e.RuleId);
+            Assert.Contains("[corpse_pile_key_missing]", e.Message);
+            Assert.Contains("decay_seconds", e.Message);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void EconomyConfig_MissingMawOrBands_FailFast()
+    {
+        // AC 6 / Risk #10: missing maw object → maw_missing; missing
+        // fertility_bands array → fertility_bands_missing; a band entry
+        // missing growth_multiplier → fertility_bands_invalid.
+        string root = MakeTempDataRoot();
+        try
+        {
+            const string CorpsePileFull = """{"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}""";
+            const string MawFull = """{"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}""";
+
+            // Without the maw object.
+            string noMaw = Path.Combine(root, "no-maw.json");
+            File.WriteAllText(noMaw, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {{CorpsePileFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            MapLoadException e1 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(noMaw));
+            Assert.Equal("maw_missing", e1.RuleId);
+
+            // Without the fertility_bands array.
+            string noBands = Path.Combine(root, "no-bands.json");
+            File.WriteAllText(noBands, $$"""{"corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            MapLoadException e2 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(noBands));
+            Assert.Equal("fertility_bands_missing", e2.RuleId);
+
+            // Band entry missing growth_multiplier.
+            string badBand = Path.Combine(root, "bad-band.json");
+            File.WriteAllText(badBand, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2}], "corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            MapLoadException e3 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(badBand));
+            Assert.Equal("fertility_bands_invalid", e3.RuleId);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    // ---------- M2-001 Cycle 2: fertility band lookup (AC 5) ----------
+
+    [Fact]
+    public void FertilityMeter_GrowthMultiplier_BandBoundaries()
+    {
+        // AC 5: first-match-wins [min, max), last band inclusive of 1.0.
+        // Exact boundary pins from the golden fertility_bands table.
+        EconomyConfig config = EconomyConfig.Load(Path.Combine(GoldenDataDir, "fertility.json"));
+        IReadOnlyList<FertilityBand> bands = config.FertilityBands;
+
+        (double Value, double Expected)[] pins =
+        [
+            (0.19, 1.0),   // just under the 0.2 boundary → band 1
+            (0.2, 1.25),   // at the boundary → band 2 (first-match [min, max))
+            (0.39, 1.25),
+            (0.4, 1.5),
+            (0.59, 1.5),
+            (0.6, 2.0),
+            (0.61, 2.0),
+            (0.8, 2.0),    // enters the last band at its min
+            (1.0, 2.0),    // last band inclusive of 1.0
+        ];
+        foreach ((double value, double expected) in pins)
+        {
+            var meter = new FertilityMeter { Value = value };
+            Assert.Equal(expected, meter.GrowthMultiplier(bands));
+        }
+
+        // Clamped mid-band sanity.
+        var mid = new FertilityMeter { Value = 0.5 };
+        Assert.Equal(1.5, mid.GrowthMultiplier(bands));
+    }
+
     // ---------- Cycle 3: Run wiring — Appendix B starting state + wave rewards ----------
 
     [Fact]
@@ -279,8 +413,10 @@ public class EconomyTests
     public void Run_TrickleRate_ReadsFromData()
     {
         // AC-2: the rate traces to data — a mutated temp data root changes the
-        // wired value (no hardcoded 0.125 in sim rule code).
-        string root = MakeTempDataRoot("""{"fertility_bands": [], "starting_sap": 120, "starting_fertility": 0.2, "sap_trickle_seconds": 0.25}""");
+        // wired value (no hardcoded 0.125 in sim rule code). M2-001 Cycle 1:
+        // the fixture carries the now-required corpse_pile/maw/bands keys;
+        // the asserted 0.25 rate pin is unchanged.
+        string root = MakeTempDataRoot("""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "starting_sap": 120, "starting_fertility": 0.2, "sap_trickle_seconds": 0.25}""");
         try
         {
             var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: root);
