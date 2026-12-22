@@ -55,6 +55,10 @@ public class EconomyTests
             Path.Combine(root, "frames.json"));
         File.Copy(Path.Combine(GoldenDataDir, "organs.json"),
             Path.Combine(root, "organs.json"));
+        // M2-002 (impl-plan Cycle 1): the tool belt loads last in Run — every
+        // temp data root must carry tools.json too (M1-002 knowledge #1).
+        File.Copy(Path.Combine(GoldenDataDir, "tools.json"),
+            Path.Combine(root, "tools.json"));
         return root;
     }
 
@@ -136,6 +140,10 @@ public class EconomyTests
         Assert.Equal(0.125, config.SapTricklePerSecond);
         Assert.Equal(120, config.StartingSap);
         Assert.Equal(0.2, config.StartingFertility);
+
+        // M2-002 C8: the feeding block is required and exposed (GDD §8).
+        Assert.Equal(10, config.Feeding.CompostPerGrowthStage);
+        Assert.Equal(40, config.Feeding.OverfeedTriggerCompostPerTendingPhase);
     }
 
     [Fact]
@@ -415,8 +423,9 @@ public class EconomyTests
         // AC-2: the rate traces to data — a mutated temp data root changes the
         // wired value (no hardcoded 0.125 in sim rule code). M2-001 Cycle 1:
         // the fixture carries the now-required corpse_pile/maw/bands keys;
-        // the asserted 0.25 rate pin is unchanged.
-        string root = MakeTempDataRoot("""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "starting_sap": 120, "starting_fertility": 0.2, "sap_trickle_seconds": 0.25}""");
+        // M2-002 C8: the fixture also carries the now-required feeding block.
+        // The asserted 0.25 rate pin is unchanged.
+        string root = MakeTempDataRoot("""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "feeding": {"compost_per_growth_stage": 10, "overfeed_trigger_compost_per_tending_phase": 40}, "starting_sap": 120, "starting_fertility": 0.2, "sap_trickle_seconds": 0.25}""");
         try
         {
             var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: root);

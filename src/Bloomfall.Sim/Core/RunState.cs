@@ -68,4 +68,33 @@ public sealed class RunState
     /// checkpoint/replay, ARCHITECTURE §1).
     /// </summary>
     public List<RotTile> RotTiles { get; set; } = new();
+
+    /// <summary>
+    /// Per-tool belt cooldowns in seconds (M2-002, GDD §8/§9, R-1). Keyed by
+    /// tool id; Run fills the seven canonical data/tools.json entries at 0
+    /// (all tools ready). Counts DOWN by TickClock.Dt only in Combat —
+    /// Tending freezes the sim entirely (zero tick advancement,
+    /// ARCHITECTURE §3.1). Fully serializable (mercy checkpoint/replay,
+    /// ARCHITECTURE §1; Dictionary&lt;string, double&gt; is System.Text.Json
+    /// native).
+    /// </summary>
+    public Dictionary<string, double> ToolCooldowns { get; set; } = new();
+
+    /// <summary>
+    /// Compost fed during the current Tending phase (M2-002, GDD §8 / AC-11).
+    /// Accumulates by the spend amount per feed; compared STRICTLY GREATER
+    /// against data/fertility.json feeding.overfeed_trigger_compost_per_tending_phase
+    /// to trip <see cref="OverfeedTriggered"/>. Reset by Sim.ResetOverfeedCounter
+    /// on the phase seam (R-6/D-2; M3-001 wires the transition). Fully
+    /// serializable (mercy checkpoint/replay).
+    /// </summary>
+    public int CompostFedThisPhase { get; set; }
+
+    /// <summary>
+    /// Over-feed latch (M2-002 AC-11): true once CompostFedThisPhase exceeds
+    /// the data trigger threshold within the current phase. Monotonic within
+    /// the phase; cleared by Sim.ResetOverfeedCounter (D-2). Consumption →
+    /// Feral mutation lands M5-001. Fully serializable.
+    /// </summary>
+    public bool OverfeedTriggered { get; set; }
 }
