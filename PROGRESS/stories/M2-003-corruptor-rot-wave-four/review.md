@@ -71,7 +71,8 @@ not merged (night-shift mode — merge gate is a separate step).
 
 ## PR
 
-- PR: (filled in below after creation)
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/12 (base `main`, head `sdlc/M2-003-corruptor-rot-wave-four`; not merged — night-shift mode, merge gate is a separate step).
+- CI at review time: `build-test`, `data-sync`, `godot-boot` all **pending** (run 51115386628). Local equivalents all green; merge gate must wait for CI green.
 
 ## Escalation
 
