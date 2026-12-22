@@ -1,9 +1,10 @@
 ---
 story-key: M3-001-phase-state-machine
-state: in progress
+state: in test
 lane: full
 depends-on: [M2-002-sickle-feeding-growth]
 branch: sdlc/M3-001-phase-state-machine
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/13
 ---
 
 # User Story: Phase state machine — Scouting → Combat → Tending
