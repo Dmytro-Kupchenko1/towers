@@ -9,7 +9,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | BACKLOG-001-sdlc-p0-hardening | SDLC P0 hardening — verdict contract, status/resume, CI, architecture guards | done | — | sdlc/BACKLOG-001-sdlc-p0-hardening | landed via main, branch empty (closed 2026-12-20) |
 | BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 — least-privilege step agents, fast lane, knowledge read-back | done | — | — | landed via main, branch never created (closed 2026-12-20) |
 | BACKLOG-003-sdlc-ci-storyboard-hardening | SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool | done | — | sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening | https://github.com/Dmytro-Kupchenko1/towers/pull/4 |
-| BACKLOG-004-sdlc-smoke-gates-provenance | SDLC hardening phase 2 — view-layer smoke gates + gate provenance headers | in test | BACKLOG-003 | sdlc/BACKLOG-004-sdlc-smoke-gates-provenance | https://github.com/Dmytro-Kupchenko1/towers/pull/5 |
+| BACKLOG-004-sdlc-smoke-gates-provenance | SDLC hardening phase 2 — view-layer smoke gates + gate provenance headers | done | BACKLOG-003 | sdlc/BACKLOG-004-sdlc-smoke-gates-provenance | https://github.com/Dmytro-Kupchenko1/towers/pull/5 |
 | BACKLOG-005-godot-qa-harness | Scripted Godot QA harness (`--qa-script`, `--qa-screenshot`, state dump) | todo | — | — | — |
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
@@ -18,7 +18,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | done | M1-001 | sdlc/M1-002-plant-organisms-root-nodes | 7 |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | done | M1-002 | sdlc/M1-003-projectiles-corpse-piles | 8 |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | done | M1-003, M0-003 | sdlc/M1-004-wave-one-playable-loop | 9 |
-| M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | in test | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
+| M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | done | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | todo | M2-001, M1-002 | — | — |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | todo | M2-001, M0-002 | — | — |
 | M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | todo | M2-002 | — | — |

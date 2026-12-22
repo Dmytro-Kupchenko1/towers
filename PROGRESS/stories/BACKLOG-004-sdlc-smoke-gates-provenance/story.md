@@ -1,6 +1,6 @@
 ---
 story-key: BACKLOG-004-sdlc-smoke-gates-provenance
-state: in test
+state: done
 lane: full
 depends-on: [BACKLOG-003-sdlc-ci-storyboard-hardening]
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (sdlc-implement, sdlc-review, sdlc-evaluate-story, sdlc-evaluate-plan, sdlc-orchestrator docs + AGENTS.md + new xunit test). Q2–Q5 yes (no sim/systems/GDD/data-schema changes; coverage = one new test + mechanical probes)."

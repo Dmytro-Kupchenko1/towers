@@ -1,6 +1,6 @@
 ---
 story-key: M2-001-corpse-decay-fertility
-state: in test
+state: done
 depends-on: [M1-003-projectiles-corpse-piles]
 branch: sdlc/M2-001-corpse-decay-fertility
 pr: 10
