@@ -1,6 +1,6 @@
 ---
 story-key: M3-001-phase-state-machine
-state: in test
+state: done
 lane: full
 depends-on: [M2-002-sickle-feeding-growth]
 branch: sdlc/M3-001-phase-state-machine
