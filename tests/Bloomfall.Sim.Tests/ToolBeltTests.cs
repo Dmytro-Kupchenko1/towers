@@ -45,7 +45,7 @@ public class ToolBeltTests
     {
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.State.Phase = RunPhase.Combat;
-        run.Sim.Spawns = null;
+        run.Sim.Script = null;
         run.Sim.SapTricklePerSecond = 0;
         return run.Sim;
     }

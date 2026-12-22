@@ -19,4 +19,12 @@ public sealed class RotTile
 
     /// <summary>Seconds since conversion; ages += TickClock.Dt per tick.</summary>
     public double AgeSeconds { get; set; }
+
+    /// <summary>
+    /// Origin of the rot (M2-003, AC 3): "corpse" (default — corpse-pile rot
+    /// conversion and fertility-driven bloom; sickle-clearable for 12 Compost)
+    /// or "corruptor" (walk-poison trail; pure hazard — sickle clears it for
+    /// nothing, §10). Serializable like the rest of RotTile.
+    /// </summary>
+    public string Source { get; set; } = "corpse";
 }

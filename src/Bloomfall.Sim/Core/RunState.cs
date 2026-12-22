@@ -16,6 +16,23 @@ public sealed class RunState
     public int Wave { get; set; }
 
     /// <summary>
+    /// Tick at which the current wave activated (M2-003 Cycle 6, wave-script
+    /// position): the spawn block releases queue dues relative to this tick
+    /// (<c>Tick - WaveActiveSinceTick</c>). Default 0 — wave 1 activates at
+    /// tick 0, so due 0 releases on tick 1 (M0-002 convention preserved).
+    /// Serializable (mercy checkpoint / replay, ARCHITECTURE §3).
+    /// </summary>
+    public long WaveActiveSinceTick { get; set; }
+
+    /// <summary>
+    /// One-shot wave-reward gate (M2-003 Cycle 6): the last wave whose sap
+    /// reward was granted sim-side. Completion check requires
+    /// <c>Wave &gt; LastRewardedWave</c>, so the wave-4 terminal state never
+    /// re-grants. Default 0; Serializable.
+    /// </summary>
+    public int LastRewardedWave { get; set; }
+
+    /// <summary>
     /// Sap wallet (§7, M1-001). Fed by the combat sap trickle (from data/
     /// fertility.json rate) and wave rewards; distinct from the Heartwood
     /// Sap Level below — wallet ops never touch SapLevel.
@@ -68,6 +85,15 @@ public sealed class RunState
     /// checkpoint/replay, ARCHITECTURE §1).
     /// </summary>
     public List<RotTile> RotTiles { get; set; } = new();
+
+    /// <summary>
+    /// One-shot latch for the rot bloom (M2-003 Cycle 4, GDD §7 line 142 /
+    /// ARCHITECTURE §3.6): set the first time Fertility crosses above
+    /// `rot_bloom_threshold` and every corpse pile converts to corpse-source
+    /// rot. Subsequent ticks do not re-fire (impl-plan Cycle 4). Fully
+    /// serializable (mercy checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public bool FirstRotBloomFired { get; set; }
 
     /// <summary>
     /// Per-tool belt cooldowns in seconds (M2-002, GDD §8/§9, R-1). Keyed by

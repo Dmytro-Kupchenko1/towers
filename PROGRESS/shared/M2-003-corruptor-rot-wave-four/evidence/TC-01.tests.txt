@@ -1,0 +1,2 @@
+  Passed Bloomfall.Sim.Tests.EnemyStatsDataTests.Run_WaveEnemyIdsHaveStats [25 ms]
+  Passed Bloomfall.Sim.Tests.EnemyStatsDataTests.Run_LoadsHuskCorruptorStats [4 ms]

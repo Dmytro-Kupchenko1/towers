@@ -28,5 +28,6 @@
   },
   "sap_trickle_seconds": 0.125,
   "starting_sap": 120,
-  "starting_fertility": 0.2
+  "starting_fertility": 0.2,
+  "rot_bloom_threshold": 0.6
 }

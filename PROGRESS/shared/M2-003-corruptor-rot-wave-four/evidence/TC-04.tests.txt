@@ -1,0 +1,3 @@
+  Passed Bloomfall.Sim.Tests.HarvestSourceTests.Harvest_CorpseRotPays12 [28 ms]
+  Passed Bloomfall.Sim.Tests.HarvestSourceTests.Harvest_CorruptorRotCleared [< 1 ms]
+  Passed Bloomfall.Sim.Tests.HarvestSourceTests.Harvest_CorruptorRotPays0 [< 1 ms]

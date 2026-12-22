@@ -61,11 +61,16 @@ public sealed class Run
                     && movementElement.ValueKind == JsonValueKind.String
                         ? movementElement.GetString()!
                         : "ground";
+                // M2-003: corruptor walk-poison flag (data `soil_poison`,
+                // default false — additive trailing optional).
+                bool soilPoison = entry.TryGetProperty("soil_poison", out JsonElement poisonElement)
+                    && poisonElement.ValueKind == JsonValueKind.True;
                 stats[id] = new EnemyStats(
                     entry.GetProperty("hp").GetInt32(),
                     entry.GetProperty("leak_damage").GetInt32(),
                     entry.GetProperty("speed_tiles_per_sec").GetSingle(),
-                    movement);
+                    movement,
+                    soilPoison);
             }
         }
         if (!stats.ContainsKey("cinderling"))
@@ -73,33 +78,90 @@ public sealed class Run
                 $"{enemiesPath}: [enemy_stats_missing] cinderling — requires hp, leak_damage, speed_tiles_per_sec");
         sim.EnemyStats = stats;
 
-        // Wave 1 → SpawnQueue: due ticks are 0-indexed (i × spawn_interval_ticks).
+        // Wave script (M2-003 Cycle 6, AC 6): every wave carrying a
+        // composition becomes a WaveDefinition. Legacy single-`vent` shape
+        // (wave 1, M0-002) → one queue, dues i × spawn_interval_ticks;
+        // `vent_groups` shape (waves 2–4) → per-group queue with dues
+        // start_due + i × spawn_interval_ticks. Vent id → tile via
+        // vent_id_unknown fail-fast. Sap-only waves (5–11) stay reward-table
+        // entries — not in the script (wave 4 terminality, AC 6).
         string wavesPath = Path.Combine(dataDir, "waves", "heartwood.json");
         using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(wavesPath)))
         {
-            JsonElement wave1 = doc.RootElement.GetProperty("waves").EnumerateArray()
-                .First(w => w.GetProperty("wave").GetInt32() == 1);
-            string ventId = wave1.GetProperty("vent").GetString()!;
-            int interval = wave1.GetProperty("spawn_interval_ticks").GetInt32();
-            Vent vent = grid.Vents.FirstOrDefault(v => v.Id == ventId)
-                ?? throw new MapLoadException(wavesPath, "vent", "vent_id_unknown",
-                    $"{wavesPath}: [vent_id_unknown] vent — unknown vent id '{ventId}'");
+            JsonElement waves = doc.RootElement.GetProperty("waves");
 
-            var entries = new List<SpawnEntry>();
-            // Pinned convention: dues are 0-indexed i × spawn_interval_ticks
-            // (wave 1: 0/30/60/90/120/150 → released on ticks 1/30/…/150).
-            foreach (JsonElement comp in wave1.GetProperty("composition").EnumerateArray())
+            var definitions = new List<WaveDefinition>();
+            foreach (JsonElement wave in waves.EnumerateArray())
             {
-                string enemyId = comp.GetProperty("enemy").GetString()!;
-                int count = comp.GetProperty("count").GetInt32();
-                for (int i = 0; i < count; i++)
-                    entries.Add(new SpawnEntry(enemyId, i * interval));
+                bool hasVentGroups = wave.TryGetProperty("vent_groups", out JsonElement groups);
+                bool hasComposition = wave.TryGetProperty("composition", out _);
+                if (!hasVentGroups && !hasComposition)
+                    continue; // sap-only placeholder wave (5–11): reward table only
+
+                int waveNumber = wave.GetProperty("wave").GetInt32();
+                bool pressure = wave.TryGetProperty("pressure", out JsonElement pressureElement)
+                    && pressureElement.ValueKind == JsonValueKind.True;
+                int sapReward = wave.TryGetProperty("sap_reward", out JsonElement rewardElement)
+                    ? rewardElement.GetInt32()
+                    : 0;
+
+                var queues = new List<SpawnQueue>();
+                if (hasVentGroups)
+                {
+                    foreach (JsonElement group in groups.EnumerateArray())
+                    {
+                        string ventId = group.GetProperty("vent").GetString()!;
+                        Vent vent = grid.Vents.FirstOrDefault(v => v.Id == ventId)
+                            ?? throw new MapLoadException(wavesPath, "vent", "vent_id_unknown",
+                                $"{wavesPath}: [vent_id_unknown] vent — unknown vent id '{ventId}'");
+                        int startDue = group.GetProperty("start_due").GetInt32();
+                        int interval = group.GetProperty("spawn_interval_ticks").GetInt32();
+
+                        var entries = new List<SpawnEntry>();
+                        foreach (JsonElement comp in group.GetProperty("composition").EnumerateArray())
+                        {
+                            string enemyId = comp.GetProperty("enemy").GetString()!;
+                            int count = comp.GetProperty("count").GetInt32();
+                            for (int i = 0; i < count; i++)
+                                entries.Add(new SpawnEntry(enemyId, startDue + i * interval));
+                        }
+                        queues.Add(new SpawnQueue(vent.Tile, entries));
+                    }
+                }
+                else
+                {
+                    // Legacy single-vent shape (wave 1): dues 0-indexed
+                    // i × spawn_interval_ticks (0/30/…/150 → ticks 1/30/…/150).
+                    string ventId = wave.GetProperty("vent").GetString()!;
+                    Vent vent = grid.Vents.FirstOrDefault(v => v.Id == ventId)
+                        ?? throw new MapLoadException(wavesPath, "vent", "vent_id_unknown",
+                            $"{wavesPath}: [vent_id_unknown] vent — unknown vent id '{ventId}'");
+                    int interval = wave.GetProperty("spawn_interval_ticks").GetInt32();
+
+                    var entries = new List<SpawnEntry>();
+                    foreach (JsonElement comp in wave.GetProperty("composition").EnumerateArray())
+                    {
+                        string enemyId = comp.GetProperty("enemy").GetString()!;
+                        int count = comp.GetProperty("count").GetInt32();
+                        for (int i = 0; i < count; i++)
+                            entries.Add(new SpawnEntry(enemyId, i * interval));
+                    }
+                    queues.Add(new SpawnQueue(vent.Tile, entries));
+                }
+
+                definitions.Add(new WaveDefinition(waveNumber, pressure, sapReward, queues));
             }
-            sim.Spawns = new SpawnQueue(vent.Tile, entries);
+            sim.Script = new WaveScript(definitions);
+
+            // M2-003 Cycle 6: the director activates wave 1 at construction —
+            // WaveActiveSinceTick defaults to 0, so due-0 releases on tick 1
+            // (M0-002 convention preserved) and the HUD shows Wave: 1 from
+            // the first frame. Wave completion/advance then lives in Sim.Step.
+            sim.State.Wave = 1;
 
             // M1-001 AC-5: wave → sap_reward table (wave 1 = +30 … wave 11 = +90).
             var rewards = new Dictionary<int, int>();
-            foreach (JsonElement wave in doc.RootElement.GetProperty("waves").EnumerateArray())
+            foreach (JsonElement wave in waves.EnumerateArray())
             {
                 if (wave.TryGetProperty("sap_reward", out JsonElement reward))
                     rewards[wave.GetProperty("wave").GetInt32()] = reward.GetInt32();
@@ -120,6 +182,9 @@ public sealed class Run
         // waves → fertility).
         sim.CorpsePile = economy.CorpsePile;
         sim.Maw = economy.Maw;
+        // M2-003 Cycle 4 (AC 4): rot bloom threshold — strictly-above trigger
+        // for the corpse-pile → corpse-source rot conversion.
+        sim.RotBloomThreshold = economy.RotBloomThreshold;
         // M2-002 C10 (R-7): fertility bands drive the live fire-time growth
         // multiplier (DMG + RATE) — config-side only, never on RunState.
         sim.FertilityBands = economy.FertilityBands;

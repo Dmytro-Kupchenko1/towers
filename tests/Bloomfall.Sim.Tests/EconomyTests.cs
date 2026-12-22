@@ -141,6 +141,9 @@ public class EconomyTests
         Assert.Equal(120, config.StartingSap);
         Assert.Equal(0.2, config.StartingFertility);
 
+        // M2-003 Cycle 4 (AC 4): rot bloom threshold — required key, 0.6.
+        Assert.Equal(0.6, config.RotBloomThreshold);
+
         // M2-002 C8: the feeding block is required and exposed (GDD §8).
         Assert.Equal(10, config.Feeding.CompostPerGrowthStage);
         Assert.Equal(40, config.Feeding.OverfeedTriggerCompostPerTendingPhase);
@@ -254,7 +257,7 @@ public class EconomyTests
         try
         {
             string path = Path.Combine(root, "no-decay-seconds.json");
-            File.WriteAllText(path, """{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            File.WriteAllText(path, """{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2, "rot_bloom_threshold": 0.6}""");
             MapLoadException e = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(path));
             Assert.Equal("corpse_pile_key_missing", e.RuleId);
             Assert.Contains("[corpse_pile_key_missing]", e.Message);
@@ -280,19 +283,19 @@ public class EconomyTests
 
             // Without the maw object.
             string noMaw = Path.Combine(root, "no-maw.json");
-            File.WriteAllText(noMaw, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {{CorpsePileFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            File.WriteAllText(noMaw, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {{CorpsePileFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2, "rot_bloom_threshold": 0.6}""");
             MapLoadException e1 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(noMaw));
             Assert.Equal("maw_missing", e1.RuleId);
 
             // Without the fertility_bands array.
             string noBands = Path.Combine(root, "no-bands.json");
-            File.WriteAllText(noBands, $$"""{"corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            File.WriteAllText(noBands, $$"""{"corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2, "rot_bloom_threshold": 0.6}""");
             MapLoadException e2 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(noBands));
             Assert.Equal("fertility_bands_missing", e2.RuleId);
 
             // Band entry missing growth_multiplier.
             string badBand = Path.Combine(root, "bad-band.json");
-            File.WriteAllText(badBand, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2}], "corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2}""");
+            File.WriteAllText(badBand, $$"""{"fertility_bands": [{"min": 0.0, "max": 0.2}], "corpse_pile": {{CorpsePileFull}}, "maw": {{MawFull}}, "sap_trickle_seconds": 0.125, "starting_sap": 120, "starting_fertility": 0.2, "rot_bloom_threshold": 0.6}""");
             MapLoadException e3 = Assert.Throws<MapLoadException>(() => EconomyConfig.Load(badBand));
             Assert.Equal("fertility_bands_invalid", e3.RuleId);
         }
@@ -424,8 +427,9 @@ public class EconomyTests
         // wired value (no hardcoded 0.125 in sim rule code). M2-001 Cycle 1:
         // the fixture carries the now-required corpse_pile/maw/bands keys;
         // M2-002 C8: the fixture also carries the now-required feeding block.
-        // The asserted 0.25 rate pin is unchanged.
-        string root = MakeTempDataRoot("""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "feeding": {"compost_per_growth_stage": 10, "overfeed_trigger_compost_per_tending_phase": 40}, "starting_sap": 120, "starting_fertility": 0.2, "sap_trickle_seconds": 0.25}""");
+        // M2-003 Cycle 4: the fixture also carries the now-required
+        // rot_bloom_threshold. The asserted 0.25 rate pin is unchanged.
+        string root = MakeTempDataRoot("""{"fertility_bands": [{"min": 0.0, "max": 0.2, "growth_multiplier": 1.0}], "corpse_pile": {"decay_seconds": 45, "rot_threshold_seconds": 90, "decay_banks_compost": 8, "decay_fertility_gain": 0.04, "sickle_banks_compost": 12, "sickle_fertility_prorated_by_age": true, "sickle_fertility_cap": 0.04, "survives_season_turn_becomes_rot": true}, "maw": {"eat_radius_tiles": 1, "eat_decay_rate_multiplier": 1.5, "eat_fertility_gain": 0.0}, "feeding": {"compost_per_growth_stage": 10, "overfeed_trigger_compost_per_tending_phase": 40}, "starting_sap": 120, "starting_fertility": 0.2, "rot_bloom_threshold": 0.6, "sap_trickle_seconds": 0.25}""");
         try
         {
             var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: root);
@@ -443,49 +447,54 @@ public class EconomyTests
     public void Trickle_EmitsExactlyOneSapEvery480Ticks()
     {
         // Decision 4 float pin: 0.125 × (1/60) accumulated 480 times ≈
-        // 1.00000005 ≥ 1.0 → exactly 1 Sap on tick 480.
+        // 1.00000005 ≥ 1.0 → exactly 1 Sap on tick 480. M2-003 Cycle 6:
+        // wave 1 also completes at tick 309 → +30 reward before the trickle.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.State.Phase = RunPhase.Combat;
         AdvanceTicks(run, 480);
-        Assert.Equal(121, run.Sim.State.Sap.Amount); // 120 + 1
+        Assert.Equal(151, run.Sim.State.Sap.Amount); // 120 + 30 wave-1 reward + 1 trickle
     }
 
     [Fact]
     public void Trickle_3600Ticks_Yields7Sap()
     {
         // AC-4 lower bound: 60 s × 0.125 Sap/s = 7.5 → 7 Sap (floor).
-        // AC-7: SapLevel is untouched by trickle — 88 is the M0-002 leak-only
-        // pin (6 cinderlings × 2 leak damage, all leaked by tick 309).
+        // AC-7: SapLevel is untouched by trickle. M2-003 Cycle 6: waves 1–4
+        // run leak-only to terminal tick 2068 — rewards +30+35+40+45 = +150,
+        // leaks drain 12+20+36+25 = 93 → SapLevel 7 (no defeat).
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.State.Phase = RunPhase.Combat;
         AdvanceTicks(run, 3600);
-        Assert.Equal(127, run.Sim.State.Sap.Amount); // 120 + 7
-        Assert.Equal(88, run.Sim.State.SapLevel);
+        Assert.Equal(277, run.Sim.State.Sap.Amount); // 120 + 150 wave rewards + 7 trickle
+        Assert.Equal(7, run.Sim.State.SapLevel);     // 100 − 93 leak damage (waves 1–4)
     }
 
     [Fact]
     public void Trickle_5400Ticks_Yields11Sap()
     {
         // AC-4 upper bound: 90 s × 0.125 Sap/s = 11.25 → 11 Sap (floor).
+        // M2-003 Cycle 6: + the waves 1–4 reward total (+150, terminal 2068).
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.State.Phase = RunPhase.Combat;
         AdvanceTicks(run, 5400);
-        Assert.Equal(131, run.Sim.State.Sap.Amount); // 120 + 11
+        Assert.Equal(281, run.Sim.State.Sap.Amount); // 120 + 150 + 11
     }
 
     [Fact]
     public void Trickle_ScoutingAndTending_ZeroAccrual()
     {
         // AC-3: strict Combat gate — zero accrual in Scouting (default) and
-        // Tending (decision 2: never "not Tending").
+        // Tending (decision 2: never "not Tending"). M2-003 Cycle 6: the
+        // waves 1–4 director still runs in every phase (only Defeat halts
+        // stepping), so the +150 reward total lands even without trickle.
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         Assert.Equal(RunPhase.Scouting, run.Sim.State.Phase);
         AdvanceTicks(run, 3600);
-        Assert.Equal(120, run.Sim.State.Sap.Amount);
+        Assert.Equal(270, run.Sim.State.Sap.Amount); // 120 + 150 wave rewards, 0 trickle
 
         run.Sim.State.Phase = RunPhase.Tending;
         AdvanceTicks(run, 600);
-        Assert.Equal(120, run.Sim.State.Sap.Amount);
+        Assert.Equal(270, run.Sim.State.Sap.Amount); // waves terminal (2068), no accrual
     }
 
     [Fact]
@@ -496,15 +505,17 @@ public class EconomyTests
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.State.Phase = RunPhase.Combat;
         AdvanceTicks(run, 479);
-        Assert.Equal(120, run.Sim.State.Sap.Amount); // 479 × 0.00208… < 1.0
+        // 479 × 0.00208… < 1.0 (no trickle yet) + wave-1 reward (+30 at tick
+        // 309; M2-003 Cycle 6 director).
+        Assert.Equal(150, run.Sim.State.Sap.Amount);
 
         run.Sim.State.Phase = RunPhase.Tending;
         AdvanceTicks(run, 120);
-        Assert.Equal(120, run.Sim.State.Sap.Amount); // frozen: no accrual
+        Assert.Equal(150, run.Sim.State.Sap.Amount); // frozen: no accrual
 
         run.Sim.State.Phase = RunPhase.Combat;
         AdvanceTicks(run, 1);
-        Assert.Equal(121, run.Sim.State.Sap.Amount); // accumulator carried over, not reset
+        Assert.Equal(151, run.Sim.State.Sap.Amount); // accumulator carried over, not reset
     }
 
     [Fact]
@@ -542,7 +553,7 @@ public class EconomyTests
         Assert.Equal(a.Sim.State.Phase, b.Sim.State.Phase);
 
         // Sanity: the pinned economy values actually hold (not just equality).
-        Assert.Equal(127, a.Sim.State.Sap.Amount); // 120 + 7 (AC-4 lower bound)
-        Assert.Equal(88, a.Sim.State.SapLevel);    // M0-002 leak-only pin (AC-7)
+        Assert.Equal(277, a.Sim.State.Sap.Amount); // 120 + 150 wave rewards + 7 trickle
+        Assert.Equal(7, a.Sim.State.SapLevel);     // 100 − 93 leak damage (waves 1–4)
     }
 }

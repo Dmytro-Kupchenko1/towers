@@ -27,6 +27,7 @@ public sealed record EconomyConfig(
     double SapTricklePerSecond,
     int StartingSap,
     double StartingFertility,
+    double RotBloomThreshold,
     CorpsePileConfig CorpsePile,
     MawConfig Maw,
     IReadOnlyList<FertilityBand> FertilityBands,
@@ -66,6 +67,11 @@ public sealed record EconomyConfig(
             int startingSap = ReadInt(root, path, "starting_sap", "starting_sap_missing", "starting_sap_invalid");
             double startingFertility = ReadDouble(root, path, "starting_fertility", "starting_fertility_missing", "starting_fertility_invalid");
 
+            // M2-003 Cycle 4 (GDD §7 line 142): rot bloom threshold — validated
+            // after the starting-state keys so the M1-001 fail-fast pins
+            // (starting_sap_missing / starting_fertility_missing) fire first.
+            double rotBloomThreshold = ReadDouble(root, path, "rot_bloom_threshold", "rot_bloom_threshold_missing", "rot_bloom_threshold_invalid");
+
             CorpsePileConfig corpsePile = LoadCorpsePile(root, path);
             MawConfig maw = LoadMaw(root, path);
             IReadOnlyList<FertilityBand> bands = LoadFertilityBands(root, path);
@@ -75,7 +81,7 @@ public sealed record EconomyConfig(
             // fires first (impl-plan Risk: EconomyConfig load order).
             FeedingConfig feeding = LoadFeeding(root, path);
 
-            return new EconomyConfig(rate, startingSap, startingFertility, corpsePile, maw, bands, feeding);
+            return new EconomyConfig(rate, startingSap, startingFertility, rotBloomThreshold, corpsePile, maw, bands, feeding);
         }
     }
 

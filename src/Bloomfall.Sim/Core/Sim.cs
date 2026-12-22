@@ -22,8 +22,13 @@ public sealed class Sim
     /// <summary>BFS flow field from the Heartwood (ARCHITECTURE §3.3). Empty default map → no Heartwood, field stays sentinel.</summary>
     public FlowField Field { get; }
 
-    /// <summary>Wave 1 spawn schedule (M0-002). Null on the empty default map → no spawns.</summary>
-    public SpawnQueue? Spawns { get; set; }
+    /// <summary>
+    /// Wave script (M2-003 Cycle 6, AC 6): per-wave spawn definitions driven
+    /// with <see cref="RunState.WaveActiveSinceTick"/>-relative dues. Null →
+    /// no spawns (mirrors the old `Spawns = null`); Run wires it from
+    /// data/waves/heartwood.json, tests build one-wave scripts inline.
+    /// </summary>
+    public WaveScript? Script { get; set; }
 
     /// <summary>Per-enemy-type stats (`data/enemies.json`); Run wires it, tests set it inline.</summary>
     public IReadOnlyDictionary<string, EnemyStats> EnemyStats { get; set; } =
@@ -44,6 +49,15 @@ public sealed class Sim
     /// SapTricklePerSecond = 0).
     /// </summary>
     public CorpsePileConfig CorpsePile { get; set; } = CorpsePileConfig.Empty;
+
+    /// <summary>
+    /// Rot bloom threshold (M2-003 Cycle 4, GDD §7 line 142): while Fertility
+    /// is strictly above this value, every corpse pile converts to corpse-source
+    /// rot (one-shot latch, <see cref="RunState.FirstRotBloomFired"/>). Run
+    /// wires it from data/fertility.json `rot_bloom_threshold`; empty default
+    /// Sim never blooms (PositiveInfinity — mirrors the DecaySeconds-0 no-op).
+    /// </summary>
+    public double RotBloomThreshold { get; set; } = double.PositiveInfinity;
 
     /// <summary>
     /// Maw eating config (M2-001, GDD §7.1 / AC 7): the Maw eats corpse piles
@@ -259,15 +273,19 @@ public sealed class Sim
             return new HarvestOutcome(true, HarvestRejection.None, null);
         }
 
-        // (2b) Rot tile at the tile — 12 Compost, no Fertility (risk #2 pin:
-        // rot has no pile age, so no proration).
+        // (2b) Rot tile at the tile — M2-003 (AC 3): source-dependent payout.
+        // "corpse" (default, incl. bloomed rot): 12 Compost, no Fertility
+        // (risk #2 pin: rot has no pile age, so no proration). "corruptor"
+        // (walk-poison trail): pure hazard (§10) — cleared for nothing.
         for (int i = 0; i < State.RotTiles.Count; i++)
         {
             if (State.RotTiles[i].Tile != tile)
                 continue;
 
+            RotTile rot = State.RotTiles[i];
             State.RotTiles.RemoveAt(i);
-            State.Compost.Grant(CorpsePile.SickleBanksCompost);
+            if (rot.Source != "corruptor")
+                State.Compost.Grant(CorpsePile.SickleBanksCompost);
             return new HarvestOutcome(true, HarvestRejection.None, null);
         }
 
@@ -575,24 +593,30 @@ public sealed class Sim
         if (heartwood is null)
             return;
 
-        // (2) Spawn due queue entries at the vent tile, Progress = 0.
-        if (Spawns is not null)
+        // (2) Spawn due queue entries at each queue's vent tile, Progress = 0.
+        // M2-003 Cycle 6: dues are relative to the active wave's activation
+        // tick (WaveActiveSinceTick) — wave 1 activates at tick 0 (default),
+        // so due 0 still releases on tick 1 (M0-002 convention preserved).
+        if (Script is not null && Script.TryGetActive(State.Wave, out WaveDefinition activeWave))
         {
-            foreach (SpawnEntry entry in Spawns.ReleaseDue(Tick))
+            foreach (SpawnQueue queue in activeWave.Queues)
             {
-                if (!EnemyStats.TryGetValue(entry.EnemyId, out EnemyStats stats))
-                    continue; // unknown type: Run wiring fails fast; runtime-safe skip
-                State.Enemies.Add(new Enemy
+                foreach (SpawnEntry entry in queue.ReleaseDue(Tick - State.WaveActiveSinceTick))
                 {
-                    Id = ++_nextEnemyId,
-                    TypeId = entry.EnemyId,
-                    Hp = stats.Hp,
-                    LeakDamage = stats.LeakDamage,
-                    SpeedTilesPerSec = stats.SpeedTilesPerSec,
-                    Movement = stats.Movement,
-                    Tile = Spawns.VentTile,
-                    Progress = 0f,
-                });
+                    if (!EnemyStats.TryGetValue(entry.EnemyId, out EnemyStats stats))
+                        continue; // unknown type: Run wiring fails fast; runtime-safe skip
+                    State.Enemies.Add(new Enemy
+                    {
+                        Id = ++_nextEnemyId,
+                        TypeId = entry.EnemyId,
+                        Hp = stats.Hp,
+                        LeakDamage = stats.LeakDamage,
+                        SpeedTilesPerSec = stats.SpeedTilesPerSec,
+                        Movement = stats.Movement,
+                        Tile = queue.VentTile,
+                        Progress = 0f,
+                    });
+                }
             }
         }
 
@@ -606,6 +630,23 @@ public sealed class Sim
             {
                 enemy.Progress -= 1.0f;
                 enemy.Tile = movement.NextTile(enemy, Field, heartwood.Tile);
+                // M2-003 Cycle 3 (AC 2): corruptor walk-poison — soil_poison
+                // types lay corruptor-source rot on each tile they cross into.
+                // Idempotent (no duplicate on an already-rot tile); no wallet
+                // effect, no timer constant (tile-transition trigger, AC 2).
+                if (EnemyStats.TryGetValue(enemy.TypeId, out EnemyStats stats)
+                    && stats.SoilPoison)
+                {
+                    bool alreadyRot = false;
+                    foreach (RotTile rot in State.RotTiles)
+                        if (rot.Tile == enemy.Tile)
+                        {
+                            alreadyRot = true;
+                            break;
+                        }
+                    if (!alreadyRot)
+                        State.RotTiles.Add(new RotTile { Tile = enemy.Tile, Source = "corruptor" });
+                }
             }
         }
 
@@ -620,7 +661,7 @@ public sealed class Sim
         // aged + new deaths recorded), before leak resolution. No phase gate —
         // the Defeat-only early return above covers it (Combat-only freeze is
         // M3-001, impl-plan Risk #8). Pure arithmetic, no RNG (§3.14).
-        CorpseDecaySystem.Step(State, CorpsePile);
+        CorpseDecaySystem.Step(State, CorpsePile, RotBloomThreshold);
 
         // (5) Leak resolution: enemies on the Heartwood tile deal LeakDamage
         // (clamped at 0) and are consumed.
@@ -631,6 +672,39 @@ public sealed class Sim
             {
                 State.SapLevel = Math.Max(0, State.SapLevel - enemy.LeakDamage);
                 State.Enemies.RemoveAt(i);
+            }
+        }
+
+        // (5b) Wave completion + advance (M2-003 Cycle 6, AC 6): pinned after
+        // leak resolution — the active definition exists AND all its queues are
+        // exhausted AND no enemies remain AND the wave was never rewarded →
+        // grant the data-driven sap reward exactly once. Then advance while the
+        // script has the next wave (wave 4 terminal → stays 4; sap-only waves
+        // 5–11 are not in the script). The next wave activates this tick, so
+        // its first spawn lands the following tick (the spawn block above
+        // already ran). Pure arithmetic + list scans, no RNG (§3.14).
+        if (Script is not null
+            && Script.TryGetActive(State.Wave, out WaveDefinition completingWave)
+            && State.Enemies.Count == 0
+            && State.Wave > State.LastRewardedWave)
+        {
+            bool allQueuesExhausted = true;
+            foreach (SpawnQueue queue in completingWave.Queues)
+                if (!queue.IsExhausted)
+                {
+                    allQueuesExhausted = false;
+                    break;
+                }
+
+            if (allQueuesExhausted)
+            {
+                GrantWaveReward(State.Wave);
+                State.LastRewardedWave = State.Wave;
+                if (Script.HasWave(State.Wave + 1))
+                {
+                    State.Wave++;
+                    State.WaveActiveSinceTick = Tick;
+                }
             }
         }
 

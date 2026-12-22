@@ -1,10 +1,25 @@
 {
-  "$comment": "Heartwood wave table (GDD Appendix B). Rewards: +30 Sap at wave 1 rising to +90 at wave 11 (§7.1). Wave 1 composition/vent/interval pinned by M0-002 (6 × cinderling from vent_north every 30 ticks); TODO: per-wave composition, vents, dream triggers for waves 2-11.",
+  "$comment": "Heartwood wave table (GDD Appendix B). Rewards: +30 Sap at wave 1 rising to +90 at wave 11 (§7.1); waves 2–4 pinned by M2-003 (35/40/45). Wave 1 composition/vent/interval pinned by M0-002 (6 × cinderling from vent_north every 30 ticks, legacy single-`vent` shape). Waves 2–4 (M2-003) use the `vent_groups` shape: per-group `start_due` + dues = start_due + i × spawn_interval_ticks — the invented pattern extends wave-1's 0-indexed 30-tick interval (story-plan Risk 1 pin). Wave 2 split-pair reading: 10 cinderlings = 6 vent_north singles at dues 0–150 + 2 pair-members (vent_north dues 180/210) + 2 vent_east cinderlings at dues 180/210 that release same-tick as their N pair-members. Wave 4 is the pressure wave (`pressure: true`). TODO: dream triggers for waves 2-11.",
   "waves": [
     { "wave": 1,  "sap_reward": 30, "vent": "vent_north", "spawn_interval_ticks": 30, "composition": [{ "enemy": "cinderling", "count": 6 }] },
-    { "wave": 2,  "sap_reward": 36 },
-    { "wave": 3,  "sap_reward": 42 },
-    { "wave": 4,  "sap_reward": 48 },
+    { "wave": 2,  "sap_reward": 35,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] },
+        { "vent": "vent_east", "start_due": 180, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 2 }] } ] },
+    { "wave": 3,  "sap_reward": 40,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 6 }] },
+        { "vent": "vent_north", "start_due": 180, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 4 }] } ] },
+    { "wave": 4,  "sap_reward": 45, "pressure": true,
+      "vent_groups": [
+        { "vent": "vent_east", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] },
+        { "vent": "vent_east", "start_due": 240, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "corruptor", "count": 3 }] } ] },
     { "wave": 5,  "sap_reward": 54 },
     { "wave": 6,  "sap_reward": 60 },
     { "wave": 7,  "sap_reward": 66 },
@@ -13,6 +28,11 @@
     { "wave": 10, "sap_reward": 84 },
     { "wave": 11, "sap_reward": 90 }
   ],
-  "vents_by_wave": {},
-  "$comment_rewards": "Linear interpolation 30→90 is a placeholder; confirm against Appendix B."
+  "vents_by_wave": {
+    "1": ["vent_north"],
+    "2": ["vent_north", "vent_east"],
+    "3": ["vent_north"],
+    "4": ["vent_east"]
+  },
+  "$comment_rewards": "Linear interpolation 30→90 is a placeholder for waves 5–11; waves 1–4 pinned (30/35/40/45, M2-003)."
 }

@@ -27,7 +27,7 @@ public static class CorpseDecaySystem
     /// in <see cref="RunState.CorpsePiles"/> list order — deterministic, no
     /// RNG, no reordering.
     /// </summary>
-    public static void Step(RunState state, CorpsePileConfig cfg)
+    public static void Step(RunState state, CorpsePileConfig cfg, double rotBloomThreshold)
     {
         if (cfg.DecaySeconds <= 0)
             return;
@@ -43,6 +43,22 @@ public static class CorpseDecaySystem
                 state.Fertility.Add(cfg.DecayFertilityGain);
                 pile.State = CorpsePileState.Decaying;
             }
+        }
+
+        // Rot bloom pass (M2-003 Cycle 4, AC 4, GDD §7 line 142 /
+        // ARCHITECTURE §3.6): while Fertility is strictly above
+        // `rot_bloom_threshold` and the one-shot latch is unset, EVERY corpse
+        // pile converts to corpse-source rot — bypassing the 45 s decay and
+        // 90 s rot timers, paying no decay Compost and no Fertility (payouts
+        // live in the safe band). Pinned slot: after the decay-grant pass,
+        // before the rot-conversion pass, so a same-tick decay crossing blooms
+        // immediately (impl-plan Cycle 4). List order, no RNG (§3.14).
+        if (!state.FirstRotBloomFired && state.Fertility.Value > rotBloomThreshold)
+        {
+            foreach (CorpsePile pile in state.CorpsePiles)
+                state.RotTiles.Add(new RotTile { Tile = pile.Tile, Source = "corpse", AgeSeconds = 0 });
+            state.CorpsePiles.Clear();
+            state.FirstRotBloomFired = true; // one-shot latch — never re-fires
         }
 
         // Rot conversion pass (AC 2): piles crossing RotThresholdSeconds are
