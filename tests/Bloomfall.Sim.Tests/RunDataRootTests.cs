@@ -34,8 +34,10 @@ public class RunDataRootTests
     public void ExplicitDataRoot_ConstructsAndMarchesIdentically()
     {
         // M0-002 knowledge note 1 pins: 160 ticks → Sap 98, 5 enemies;
-        // 309 ticks → Sap 88, 0 enemies.
+        // 309 ticks → Sap 88, 0 enemies. M3-001: arm wave 1 via BeginWave
+        // (fresh runs start Scouting, frozen).
         var run = new Run(seed: 1234, dataRoot: GoldenDataDir);
+        run.Sim.BeginWave();
         AdvanceTicks(run, 160);
         Assert.Equal(160, run.Sim.Tick);
         Assert.Equal(98, run.Sim.State.SapLevel);
@@ -51,7 +53,9 @@ public class RunDataRootTests
     public void NullDataRoot_KeepsRepoWalk()
     {
         // Regression guard: the original constructor path is unchanged.
+        // M3-001: arm wave 1 via BeginWave (fresh runs start Scouting, frozen).
         var run = new Run(seed: 1234);
+        run.Sim.BeginWave();
         AdvanceTicks(run, 1);
         Assert.Single(run.Sim.State.Enemies);
         Assert.Equal(new Vec2i(12, 0), run.Sim.State.Enemies[0].Tile);

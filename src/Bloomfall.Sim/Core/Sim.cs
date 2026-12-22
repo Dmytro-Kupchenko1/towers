@@ -146,6 +146,87 @@ public sealed class Sim
     }
 
     /// <summary>
+    /// M3-001 (AC 1, Cycle 3): the Scouting → Combat seam. The Run ctor arms
+    /// wave 1 (Wave = 1, WaveActiveSinceTick = 0 — due-0 releases on tick 1,
+    /// M0-002 convention); BeginWave only flips the phase. Idempotent while
+    /// already in Combat.
+    /// </summary>
+    public void BeginWave()
+    {
+        State.Phase = RunPhase.Combat;
+    }
+
+    /// <summary>
+    /// M3-001 (AC 2, Cycle 2): the Tending → Combat seam — the player-paced
+    /// resume. Arms the next wave now: Wave++ and re-anchors the spawn dues to
+    /// the current (frozen) tick, so the next Combat tick releases due-0 (the
+    /// spawn block runs before the completion check, so the anchor tick itself
+    /// spawns nothing). Works for sap-only waves 5–11 too — they are not in
+    /// the script; the step-5b sap gate governs their completion. Internal
+    /// seam: the phase gate lives on <see cref="ReadyCommand"/>.
+    /// </summary>
+    public void Ready()
+    {
+        State.Wave++;
+        State.WaveActiveSinceTick = Tick;
+        State.Phase = RunPhase.Combat;
+    }
+
+    /// <summary>
+    /// M3-001 (Cycle 4, story-plan command matrix): the Ready command seam.
+    /// Legal in Tending only — Scouting (BeginWave owns the kickoff), Combat
+    /// (already fighting), Victory and Defeat reject PhaseIllegal.
+    /// </summary>
+    public ReadyOutcome ReadyCommand(GameCommandReady cmd)
+    {
+        if (State.Phase != RunPhase.Tending)
+            return new ReadyOutcome(false, ReadyRejection.PhaseIllegal,
+                $"Ready illegal in phase {State.Phase} (Tending only)");
+        Ready();
+        return new ReadyOutcome(true, ReadyRejection.None, null);
+    }
+
+    /// <summary>
+    /// M3-001 (AC 9, Cycle 7): the pure Ready preview — the wave the next
+    /// BeginWave()/Ready() will arm. Scouting previews the armed wave 1;
+    /// Tending previews Wave + 1 (Ready increments). Scripted waves group the
+    /// pending spawn entries by vent (composition counts, pressure flag);
+    /// sap-only waves 5–11 have no vent composition (empty vents, no failure).
+    /// Pure lookup — no mutation, no RNG draw (§3.14).
+    /// </summary>
+    public WavePreview PreviewNextWave()
+    {
+        int next = State.Phase == RunPhase.Tending ? State.Wave + 1 : State.Wave;
+        int reward = WaveSapRewards.TryGetValue(next, out int r) ? r : 0;
+
+        if (Script is not null && Script.TryGetActive(next, out WaveDefinition wave))
+        {
+            var vents = new List<VentPreview>();
+            var compositions = new Dictionary<string, List<(string EnemyId, int Count)>>();
+            foreach (SpawnQueue queue in wave.Queues)
+            {
+                if (!compositions.TryGetValue(queue.VentId, out List<(string EnemyId, int Count)> comp))
+                {
+                    comp = new List<(string EnemyId, int Count)>();
+                    compositions[queue.VentId] = comp;
+                    vents.Add(new VentPreview(queue.VentId, comp));
+                }
+                foreach (SpawnEntry entry in queue.PendingEntries)
+                {
+                    int idx = comp.FindIndex(c => c.EnemyId == entry.EnemyId);
+                    if (idx >= 0)
+                        comp[idx] = (entry.EnemyId, comp[idx].Count + 1);
+                    else
+                        comp.Add((entry.EnemyId, 1));
+                }
+            }
+            return new WavePreview(next, reward, wave.Pressure, vents);
+        }
+
+        return new WavePreview(next, reward, false, Array.Empty<VentPreview>());
+    }
+
+    /// <summary>
     /// Plant an organism on a Root Node (M1-002, GDD §6). Applies immediately
     /// to <see cref="State"/> (ARCHITECTURE §3.1) — no queue, no deferred
     /// tick. Validation order is pinned for a deterministic first-failure
@@ -568,11 +649,14 @@ public sealed class Sim
 
     /// <summary>
     /// Advance real time. Steps the sim in fixed ticks; the view interpolates
-    /// with <see cref="Alpha"/>. During Tending the caller simply does not call
-    /// this (zero tick advancement — ARCHITECTURE §3.1).
+    /// with <see cref="Alpha"/>. M3-001 (AC 2/4): the clock only runs during
+    /// Combat — Scouting/Tending/Victory/Defeat freeze it entirely (the delta
+    /// is NOT consumed, so Tick stays pinned and Ready re-anchors cleanly).
     /// </summary>
     public void Advance(float deltaSeconds)
     {
+        if (State.Phase != RunPhase.Combat)
+            return;
         int steps = _clock.Consume(deltaSeconds);
         for (int i = 0; i < steps; i++)
             Step();
@@ -584,7 +668,10 @@ public sealed class Sim
         // combat → leak → defeat → trickle. Combat = cooldown tick → fire →
         // projectile travel/hit → deaths → pile update; deaths resolve BEFORE
         // leak (a killed enemy never leaks).
-        if (State.Phase == RunPhase.Defeat)
+        // M3-001 (AC 2/4): Combat-only — Scouting/Tending/Victory/Defeat freeze
+        // the whole step (Advance already gates the clock; this pin makes the
+        // seam explicit for direct Step callers and same-tick parks).
+        if (State.Phase != RunPhase.Combat)
             return;
 
         // Empty default map (no Heartwood): everything no-ops, keeping the
@@ -675,36 +762,55 @@ public sealed class Sim
             }
         }
 
-        // (5b) Wave completion + advance (M2-003 Cycle 6, AC 6): pinned after
-        // leak resolution — the active definition exists AND all its queues are
-        // exhausted AND no enemies remain AND the wave was never rewarded →
-        // grant the data-driven sap reward exactly once. Then advance while the
-        // script has the next wave (wave 4 terminal → stays 4; sap-only waves
-        // 5–11 are not in the script). The next wave activates this tick, so
-        // its first spawn lands the following tick (the spawn block above
-        // already ran). Pure arithmetic + list scans, no RNG (§3.14).
-        if (Script is not null
-            && Script.TryGetActive(State.Wave, out WaveDefinition completingWave)
-            && State.Enemies.Count == 0
-            && State.Wave > State.LastRewardedWave)
+        // (5b) Wave completion → park Tending (M3-001 Cycle 2/5, AC 4/5): pinned
+        // after leak resolution — the active definition exists AND all its queues
+        // are exhausted AND no enemies remain AND the wave was never rewarded →
+        // grant the data-driven sap reward exactly once, reset the over-feed
+        // counter on Tending entry (AC 7), and PARK (Phase = Tending). The next
+        // wave arms only on Ready() (Wave++ + re-anchor). Wave 4 is terminal via
+        // the table-driven `HasWave(wave + 1)` shape — the park happens regardless
+        // of the next wave; nothing advances past the table end on its own (waves
+        // 5–11 are sap-only, not in the script). Pure arithmetic + list scans,
+        // no RNG (§3.14).
+        if (State.Wave > State.LastRewardedWave)
         {
-            bool allQueuesExhausted = true;
-            foreach (SpawnQueue queue in completingWave.Queues)
-                if (!queue.IsExhausted)
-                {
-                    allQueuesExhausted = false;
-                    break;
-                }
-
-            if (allQueuesExhausted)
+            if (Script is not null
+                && Script.TryGetActive(State.Wave, out WaveDefinition completingWave)
+                && State.Enemies.Count == 0)
             {
+                bool allQueuesExhausted = true;
+                foreach (SpawnQueue queue in completingWave.Queues)
+                    if (!queue.IsExhausted)
+                    {
+                        allQueuesExhausted = false;
+                        break;
+                    }
+
+                if (allQueuesExhausted)
+                {
+                    GrantWaveReward(State.Wave);
+                    State.LastRewardedWave = State.Wave;
+                    ResetOverfeedCounter(); // AC 7: reset on Tending entry
+                    State.Phase = RunPhase.Tending; // park — Ready arms the next wave
+                }
+            }
+            else if (Script is not null
+                     && !Script.HasWave(State.Wave)
+                     && WaveSapRewards.TryGetValue(State.Wave, out int sapOnlyReward)
+                     && State.SapLevel >= sapOnlyReward)
+            {
+                // Sap-only waves 5–11 (AC 3): no spawn schedule — completion is
+                // the sap gate `SapLevel >= sap_reward`, evaluated every Combat
+                // tick while the wave is armed and unrewarded. On completion the
+                // reward heals SapLevel AND banks into the wallet (granted once),
+                // the over-feed counter resets on Tending entry, and the wave
+                // parks Tending (Ready arms the next sap-only wave). The gate is
+                // inert while parked — the frozen clock never re-evaluates it.
+                State.SapLevel += sapOnlyReward;
                 GrantWaveReward(State.Wave);
                 State.LastRewardedWave = State.Wave;
-                if (Script.HasWave(State.Wave + 1))
-                {
-                    State.Wave++;
-                    State.WaveActiveSinceTick = Tick;
-                }
+                ResetOverfeedCounter();
+                State.Phase = RunPhase.Tending;
             }
         }
 

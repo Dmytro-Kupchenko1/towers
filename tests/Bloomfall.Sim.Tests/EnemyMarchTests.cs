@@ -104,6 +104,7 @@ public class EnemyMarchTests
     private static SimType NewMarchSim()
     {
         SimType sim = new(seed: 7, GoldenGrid());
+        sim.BeginWave(); // M3-001: Scouting is frozen — arm wave 1 into Combat
         sim.State.Wave = 1; // M2-003 Cycle 6: the script's active wave
         sim.Script = new WaveScript(new[]
         {
@@ -149,7 +150,7 @@ public class EnemyMarchTests
 
         AdvanceTicks(sim, 160); // leak tick 160: 4 → 2
         Assert.Equal(2, sim.State.SapLevel);
-        Assert.Equal(RunPhase.Scouting, sim.Phase);
+        Assert.Equal(RunPhase.Combat, sim.Phase); // wave 1 still active (last leak at 309)
 
         AdvanceTicks(sim, 29);  // leak tick 189: 2 → 0 → Defeat
         Assert.Equal(0, sim.State.SapLevel);
@@ -168,8 +169,10 @@ public class EnemyMarchTests
     [Fact]
     public void Wave1_SpawnsSixCinderlingsOnPinnedSchedule()
     {
-        // Run(seed) must wire map + enemies.json + waves/heartwood.json.
+        // Run(seed) must wire map + enemies.json + waves/heartwood.json. Wave 1
+        // is pre-armed by the ctor; BeginWave flips Scouting → Combat (M3-001).
         var run = new Run(seed: 1234);
+        run.Sim.BeginWave();
 
         AdvanceTicks(run.Sim, 1); // tick 1: due-0 entry releases, first spawn
         Assert.Single(run.Sim.State.Enemies);
@@ -234,6 +237,7 @@ public class EnemyMarchTests
                 grid.Blocked[x, y] = true;
 
         SimType sim = new(seed: 7, grid);
+        sim.BeginWave(); // M3-001: Scouting is frozen — arm wave 1 into Combat
         sim.Field.Recompute(); // manual trigger (plan pin)
 
         // Vent tile unreachable: sentinel distance, rerouted via beeline.
@@ -282,6 +286,8 @@ public class EnemyMarchTests
         // per-enemy state (order-insensitive by Id).
         var a = new Run(seed: 12345);
         var b = new Run(seed: 12345);
+        a.Sim.BeginWave(); // M3-001: flip Scouting → Combat so the march runs
+        b.Sim.BeginWave();
 
         for (int i = 0; i < 200; i++)
         {

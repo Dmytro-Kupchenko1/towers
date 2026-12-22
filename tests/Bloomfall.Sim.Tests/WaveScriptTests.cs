@@ -42,6 +42,20 @@ public class WaveScriptTests
         return run;
     }
 
+    /// <summary>M3-001 auto-Ready harness sugar: a completed wave parks Tending;
+    /// the harness presses Ready the same tick (Wave++ + re-anchor at the park
+    /// tick), so the next wave's due-0 releases on park+1 — preserving the
+    /// M2-003 spawn pins (the old director armed the next wave at the completion
+    /// tick, identical anchor). After wave 4 parks (the terminal tick), Ready
+    /// arms sap-only wave 5; its gate (SapLevel ≥ 54) stays unmet in these runs
+    /// (leak-only SapLevel 7; planted 52), so wave 5 stays armed and inert
+    /// through the run cap — no spawns, no completion, no re-grant.</summary>
+    private static void AutoReady(SimType sim)
+    {
+        if (sim.State.Phase == RunPhase.Tending)
+            sim.Ready();
+    }
+
     private readonly record struct Spawn(long Tick, string EnemyId, Vec2i Tile);
 
     /// <summary>Wave-1..4 leak-only timeline (empirical pins): wave 1 spawns
@@ -103,11 +117,12 @@ public class WaveScriptTests
         new(1628, "corruptor", new Vec2i(23, 8)),
     };
 
-    /// <summary>Wave-1..4 completion ticks (last enemy removal): 309 / 738 /
-    /// 1328 / 2068.</summary>
+    /// <summary>Wave-1..4 completion ticks: the next wave arms via Ready at the
+    /// park tick, so the wave transitions are (309→2, 738→3, 1328→4); wave 4's
+    /// park at 2068 arms sap-only wave 5 (2068→5).</summary>
     private static readonly (long Tick, int Wave)[] ExpectedCompletions =
     {
-        (309L, 2), (738L, 3), (1328L, 4),
+        (309L, 2), (738L, 3), (1328L, 4), (2068L, 5),
     };
 
     private const int TerminalTick = 2068;
@@ -122,6 +137,7 @@ public class WaveScriptTests
         for (int t = 1; t <= totalTicks; t++)
         {
             sim.Advance(TickClock.Dt);
+            AutoReady(sim);
             foreach (Enemy e in sim.State.Enemies)
                 if (seenIds.Add(e.Id))
                     spawns.Add(new Spawn(sim.Tick, e.TypeId, e.Tile));
@@ -142,8 +158,11 @@ public class WaveScriptTests
         Assert.Equal(37, spawns.Count); // 6 + 10 + 10 + 11
         Assert.Equal(ExpectedSpawns, spawns);
 
-        // Wave-4 terminal: no wave 5 in the script, no spawns past 1628.
-        Assert.Equal(4, sim.State.Wave);
+        // Wave-4 terminal: no wave 5 in the script, no spawns past 1628. Wave 4
+        // parks at 2068; auto-Ready arms sap-only wave 5, whose gate (SapLevel 7
+        // < 54 after the 93-point leak drain) stays unmet — wave 5 stays armed
+        // and inert (no spawns, no completion) through the run cap.
+        Assert.Equal(5, sim.State.Wave);
         Assert.Equal(4, sim.State.LastRewardedWave);
     }
 
@@ -161,6 +180,7 @@ public class WaveScriptTests
         {
             int before = sim.State.Sap.Amount;
             sim.Advance(TickClock.Dt);
+            AutoReady(sim);
             int delta = sim.State.Sap.Amount - before;
             if (delta > 0)
                 grants.Add((sim.Tick, delta));
@@ -174,7 +194,9 @@ public class WaveScriptTests
     [Fact]
     public void WaveScript_WaveProgression()
     {
-        // AC 6: State.Wave 1→2→3→4 at the completion ticks; terminal stays 4.
+        // AC 6 + M3-001: State.Wave 1→2→3→4 at the completion ticks (Ready arms
+        // the next wave at the park tick); wave 4's park at 2068 arms sap-only
+        // wave 5 (2068→5), whose gate stays unmet — the wave stays 5.
         var run = MakeWaveRun();
         SimType sim = run.Sim;
         Assert.Equal(1, sim.State.Wave);
@@ -184,6 +206,7 @@ public class WaveScriptTests
         for (int t = 1; t <= RunCap; t++)
         {
             sim.Advance(TickClock.Dt);
+            AutoReady(sim);
             if (sim.State.Wave != lastWave)
             {
                 transitions.Add((sim.Tick, sim.State.Wave));
@@ -192,28 +215,31 @@ public class WaveScriptTests
         }
 
         Assert.Equal(ExpectedCompletions, transitions);
-        Assert.Equal(4, sim.State.Wave); // terminal — no wave 5
+        Assert.Equal(5, sim.State.Wave); // sap-only wave 5 armed, gate unmet
     }
 
     [Fact]
     public void WaveScript_Wave4Terminal()
     {
-        // AC 6: after wave-4 completion the wave stays 4, no further spawns,
-        // and the +45 reward is not re-granted.
+        // AC 6 + M3-001: wave 4 is the last SCRIPTED wave — after its completion
+        // (2068) no further spawns occur and the +45 reward is not re-granted.
+        // Auto-Ready arms sap-only wave 5 at the park tick; its gate (SapLevel 7
+        // < 54) stays unmet, so wave 5 stays armed and inert for the full window.
         var run = MakeWaveRun();
         run.Sim.SapTricklePerSecond = 0;
         SimType sim = run.Sim;
 
         RecordSpawns(sim, TerminalTick); // drive exactly through wave-4 completion
-        Assert.Equal(4, sim.State.Wave);
+        Assert.Equal(5, sim.State.Wave); // sap-only wave 5 armed at the park tick
         Assert.Equal(4, sim.State.LastRewardedWave);
         int sapAtTerminal = sim.State.Sap.Amount;
 
-        // +120 ticks past terminal: no spawns, no re-grant (trickle zeroed).
+        // +120 ticks past terminal: no spawns, no re-grant, no sap-only
+        // completion (gate unmet), wave stays 5 (trickle zeroed).
         List<Spawn> extra = RecordSpawns(sim, 120);
         Assert.Empty(extra);
         Assert.Equal(sapAtTerminal, sim.State.Sap.Amount);
-        Assert.Equal(4, sim.State.Wave);
+        Assert.Equal(5, sim.State.Wave);
         Assert.Equal(4, sim.State.LastRewardedWave);
     }
 
@@ -254,6 +280,7 @@ public class WaveScriptTests
             int sapLevelBefore = sim.State.SapLevel;
             int sapBefore = sim.State.Sap.Amount;
             sim.Advance(TickClock.Dt);
+            AutoReady(sim);
 
             var cur = new Dictionary<int, (string TypeId, Vec2i Tile)>();
             foreach (Enemy e in sim.State.Enemies) cur[e.Id] = (e.TypeId, e.Tile);
@@ -305,8 +332,10 @@ public class WaveScriptTests
             },
             wave4Spawns);
 
-        // Planted completions: 289 / 717 / 1307; wave 4 terminal at 2047.
-        Assert.Equal(new[] { (289L, 2), (717L, 3), (1307L, 4) }, transitions);
+        // Planted completions: 289 / 717 / 1307; wave 4 terminal at 2047, where
+        // auto-Ready arms sap-only wave 5 (2047→5) — its gate (SapLevel 52 < 54)
+        // stays unmet, so wave 5 stays armed and inert through the run cap.
+        Assert.Equal(new[] { (289L, 2), (717L, 3), (1307L, 4), (2047L, 5) }, transitions);
 
         // Leaks (exact counts from the scripted run): wave 1 id 5; wave 2 ids
         // 9/12/14/15; wave 3 ids 19/20/22 + husks 24/25/26; wave 4 ids
@@ -322,7 +351,7 @@ public class WaveScriptTests
         // granted exactly once (+45 at the wave-4 terminal tick 2047).
         Assert.Equal(new[] { (289L, 30), (717L, 35), (1307L, 40), (2047L, 45) }, grants);
         Assert.Equal(190, sim.State.Sap.Amount);
-        Assert.Equal(4, sim.State.Wave);            // terminal — no wave 5
+        Assert.Equal(5, sim.State.Wave);            // sap-only wave 5 armed, gate unmet
         Assert.Equal(4, sim.State.LastRewardedWave);
         Assert.Empty(sim.State.Enemies);            // every enemy dead or leaked
     }

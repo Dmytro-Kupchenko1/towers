@@ -18,6 +18,9 @@ namespace Bloomfall.Sim.Tests;
 /// 289 (E6 dies before the last due-date leak), grants +30 once, and
 /// activates wave 2 — two more cinderlings spawn at 290/319 and are still
 /// marching at the 340-tick window end.
+/// M3-001 update: wave-1 completion PARKS Tending at 289; the harness
+/// auto-Readys the same tick, re-arming wave 2 with WaveActiveSinceTick = 289
+/// — the spawn pins (290/319) and all economy/kill/leak pins are unchanged.
 /// </summary>
 public class WaveOneLoopTests
 {
@@ -31,13 +34,14 @@ public class WaveOneLoopTests
 
     private static string GoldenDataDir => Path.Combine(RepoRoot(), "data");
 
-    /// <summary>Wave-1 playthrough run: golden map, Combat phase, wave 1,
-    /// Bulb+Thorn planted at [11,8] and [13,8] on tick 0 (before any tick).</summary>
+    /// <summary>Wave-1 playthrough run: golden map, Combat phase (BeginWave —
+    /// wave 1 is pre-armed by the Run ctor), Bulb+Thorn planted at [11,8] and
+    /// [13,8] on tick 0 (before any tick). Wave 1 activates at tick 0
+    /// (WaveActiveSinceTick default).</summary>
     private static Bloomfall.Sim.Run MakeWaveOneRun()
     {
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
-        run.Sim.State.Phase = RunPhase.Combat;
-        run.Sim.State.Wave = 1;
+        run.Sim.BeginWave();
         PlantOutcome a = run.Sim.PlantOrganism(
             new GameCommandPlantOrganism(new Vec2i(11, 8), "bulb", new[] { "thorn" }));
         PlantOutcome b = run.Sim.PlantOrganism(
@@ -47,10 +51,19 @@ public class WaveOneLoopTests
         return run;
     }
 
+    /// <summary>M3-001 auto-Ready harness sugar: a completed wave parks
+    /// Tending (sim frozen); press Ready the same tick so the next wave arms
+    /// immediately — the park tick re-anchors WaveActiveSinceTick to the park
+    /// tick, preserving the M2-003 due-date convention (due 0 releases at
+    /// anchor+1).</summary>
     private static void AdvanceTicks(SimType sim, int ticks)
     {
         for (int i = 0; i < ticks; i++)
+        {
             sim.Advance(TickClock.Dt);
+            if (sim.State.Phase == RunPhase.Tending)
+                sim.Ready();
+        }
     }
 
     /// <summary>One observed kill: the tick it resolved and the tile it died
@@ -80,6 +93,10 @@ public class WaveOneLoopTests
         {
             var beforeIds = new HashSet<int>(sim.State.Enemies.Select(e => e.Id));
             sim.Advance(TickClock.Dt);
+            // M3-001: wave-1 completion parks Tending at tick 289 — auto-Ready
+            // re-arms wave 2 the same tick (WaveActiveSinceTick stays 289).
+            if (sim.State.Phase == RunPhase.Tending)
+                sim.Ready();
             long tick = sim.Tick;
 
             foreach (Enemy e in sim.State.Enemies)
@@ -120,9 +137,11 @@ public class WaveOneLoopTests
         // leaking, queues exhausted) → dues 0/30 release at 290/319. ----
         Assert.Equal(new long[] { 1, 30, 60, 90, 120, 150, 290, 319 }, spawnTicks);
 
-        // ---- Wave-script state (M2-003 Cycle 6): wave 1 rewarded once, wave 2
-        // active since tick 289; its two cinderlings (290/319) are still
-        // marching at tick 340 (north lane leak at spawn+159 = 449/478). ----
+        // ---- Wave-script state (M2-003 Cycle 6 + M3-001 park shape): wave 1
+        // rewarded once and parked Tending at 289; auto-Ready armed wave 2 at
+        // the same tick (WaveActiveSinceTick = 289); its two cinderlings
+        // (290/319) are still marching at tick 340 (north lane leak at
+        // spawn+159 = 449/478). ----
         Assert.True(everSpawned);
         Assert.Equal(2, sim.State.Enemies.Count);        // wave-2 cinderlings marching
         Assert.Equal(2, sim.State.Wave);

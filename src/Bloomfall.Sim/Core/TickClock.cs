@@ -17,17 +17,25 @@ public sealed class TickClock
     /// <summary>Interpolation fraction [0,1) into the next tick, for the view layer.</summary>
     public float Alpha { get; private set; }
 
+    /// <summary>Float-jitter tolerance (M3-001): a delta landing within this
+    /// of a tick boundary counts as reaching it. Float division e.g. 29f/60f
+    /// lands ~1.8e-7 short of 29×Dt — the accumulator must still fire 29
+    /// ticks (PhaseStateMachineTests pins anchor+30 releases through it).</summary>
+    private const float Epsilon = 1e-6f;
+
     /// <summary>Feed real delta seconds; returns how many fixed ticks to step.</summary>
     public int Consume(float deltaSeconds)
     {
         _accumulator += deltaSeconds;
         int steps = 0;
-        while (_accumulator >= Dt)
+        while (_accumulator >= Dt - Epsilon)
         {
             _accumulator -= Dt;
             Tick++;
             steps++;
         }
+        if (_accumulator < 0)
+            _accumulator = 0; // epsilon overshoot: never negative
         Alpha = _accumulator / Dt;
         return steps;
     }
