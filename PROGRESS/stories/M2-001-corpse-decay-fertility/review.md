@@ -91,7 +91,10 @@ Re-run independently at review time (working tree, branch `sdlc/M2-001-corpse-de
 
 Counts match QA's TC-14 re-run exactly (evidence/TC-14.*-rerun.log).
 
-CI: checked after PR creation (best effort, see PR section below).
+CI: checked once after PR creation (best effort) — `gh pr checks` run
+2026-12-22T09:19Z: `build-test`, `data-sync`, `godot-boot` all **pending**
+(run https://github.com/Dmytro-Kupchenko1/towers/actions/runs/51020216125).
+Not blocking — awaiting CI is covered by the `in test` state.
 
 ## Manual QA
 
@@ -126,7 +129,13 @@ CI: checked after PR creation (best effort, see PR section below).
 
 ## PR
 
-(to be filled after sdlc-create-pr runs)
+- URL: https://github.com/Dmytro-Kupchenko1/towers/pull/10 (#10)
+- Base: `main`; head: `sdlc/M2-001-corpse-decay-fertility` (pushed,
+  commits `30692c1` + docs follow-up).
+- Description: standard SDLC template (story summary, 10-AC checklist,
+  verification incl. QA re-run PASS + BUG-01 resolution + smoke-gate-inactive
+  note, plan deviations, artifact links).
+- Not merged — humans/orchestrator merge-gate per sdlc-merge.
 
 ## Escalation
 
