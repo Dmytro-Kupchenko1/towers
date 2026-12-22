@@ -1,6 +1,6 @@
 ---
 story-key: M2-002-sickle-feeding-growth
-state: in test
+state: done
 depends-on: [M2-001-corpse-decay-fertility, M1-002-plant-organisms-root-nodes]
 branch: sdlc/M2-002-sickle-feeding-growth
 pr: 11
