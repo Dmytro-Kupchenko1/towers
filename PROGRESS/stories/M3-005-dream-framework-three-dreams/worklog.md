@@ -232,3 +232,40 @@
   untouched (its harness never chooses). No data/ changes → no SyncData needed.
 - Commit: feat(M3-005): cycle 3 GREEN — dream effect application (D11) + feral cap pin.
 - next: cycle 4.
+
+## 2026-12-24 — step 5 orchestrator (cycle 3 verified)
+
+- done: cycle 3 green (split) — RED 73ef13a (7 runtime-red effect tests + DriveToDreamPark
+  harness + static-reset helpers), GREEN 4de1b5e (ApplyDreamEffects in Sim.ChooseDream,
+  D11 data-order switch, EnragedSoloist on soloist effects, fail-fast unknown type).
+  DreamTests 17/17, Sim.Tests 279/279, Game.Tests 34/34, build clean.
+- next: cycle 4.
+
+## Cycle 4 RED (2026-12-24)
+
+- done: cycle 4 red (assertion-red, tests/Bloomfall.Sim.Tests/DreamTests.cs) — five
+  new tests appended (no new file): DreamChoice_IdenticalStateHash,
+  DreamChoice_RngPositionsUnchanged, Codex_EntriesRecordedPerChoice,
+  Codex_SaveStubFileShape, Checkpoint_DreamStateRoundTrip + DriveToVictoryWithChoice
+  helper (12 waves leak-only, wave-2 option parameterized, waves 6/10 choose "A").
+- Evidence: `dotnet test tests/Bloomfall.Sim.Tests --filter "FullyQualifiedName~DreamTests"`
+  → Failed: 2, Passed: 20, Total: 22. Full suite: 284 total, 282 passed, 2 failed =
+  exactly the new Codex tests (no static-leak collateral). Build 0 errors.
+- RED carriers (assertion-red, runtime): Codex_EntriesRecordedPerChoice +
+  Codex_SaveStubFileShape — both fail `Assert.NotNull() Failure: Value is null`
+  on the reflective `Bloomfall.Sim.Grafting.CodexLog` type resolve (type absent,
+  D5; Sim.Codex property absent too). Cycle-1 reflection pattern keeps the file
+  compiling; GREEN's types make them pass without test edits.
+- Green-at-RED (noted per dispatch): DreamChoice_IdenticalStateHash (two seed-1234
+  B-runs hash identically; option-A run hashes differently — CaptureJson/Hash exist
+  since M3-003), DreamChoice_RngPositionsUnchanged (ChooseDream applies no RNG —
+  main + five streams unchanged, D11), Checkpoint_DreamStateRoundTrip (PendingDreamId/
+  DreamChoices exist since cycle 2; capture at the wave-2 TENDING park avoids the
+  Combat Debug.Assert convention; SchemaVersion == 1 pinned explicitly per D3;
+  Modifiers serializes as {} — statics, trivially identical). The cycle RED
+  requirement is met by the two Codex tests.
+- gotchas: lore pinned per D5 = dream text + option text (AC 6 row says dream text —
+  asserted Contains on both); statics reset before each of the three hash runs and
+  in finally (ResetModifiers reuse); Save path via Path.GetTempPath (DreamScript_
+  LoadFailsFast precedent).
+- next: cycle 4 green.

@@ -821,6 +821,310 @@ public class DreamTests
         }
     }
 
+    // ---------- Cycle 4 (AC 6/AC 7/AC 8): determinism hash + Codex stub +
+    // checkpoint dream round-trip. CodexLog (D5, Bloomfall.Sim.Grafting) and
+    // Sim.Codex do not exist yet → resolved reflectively (cycle-1 pattern) so
+    // the file compiles; the two Codex tests are the cycle's RED carriers
+    // (assertion-red on the missing type/property). The hash/Rng/round-trip
+    // tests pin AC 7/AC 6 behavior on the cycle-2/3 surface (pending +
+    // choices + effects already exist) — they may be green at RED; noted in
+    // the worklog.
+
+    /// <summary>Drive all 12 waves leak-only to Victory (mirrors
+    /// DriveAll12ToVictory + PendingWiring): seed 1234, golden data root,
+    /// SapTricklePerSecond = 0, ungated sim.Ready() + ArmSapLevel between
+    /// waves. Every dream park resolves: the wave-2 park takes
+    /// <paramref name="wave2OptionId"/>, the wave-6/10 parks take "A" — so two
+    /// runs with the same wave-2 option share an identical command sequence
+    /// and the option-A vs option-B divergence is isolated to wave 2.</summary>
+    private static Bloomfall.Sim.Run DriveToVictoryWithChoice(string wave2OptionId)
+    {
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        AdvanceUntilPark(sim); // wave-1 park: no dream
+        sim.Ready();
+
+        int guard = 0;
+        while (sim.State.Phase != RunPhase.Victory && guard++ < 20000)
+        {
+            sim.Advance(TickClock.Dt);
+            if (sim.State.Phase == RunPhase.Tending)
+            {
+                if (sim.State.PendingDreamId != "")
+                {
+                    string option = sim.State.Wave == 2 ? wave2OptionId : "A";
+                    var choice = ChooseDream(sim, sim.State.PendingDreamId, option);
+                    Assert.True(OutcomeOk(choice), OutcomeRejection(choice));
+                }
+                sim.Ready();
+                ArmSapLevel(sim);
+            }
+        }
+        Assert.Equal(RunPhase.Victory, sim.State.Phase);
+        Assert.Equal(3, sim.State.DreamChoices.Count); // waves 2/6/10 all resolved
+        return run;
+    }
+
+    /// <summary>Dream texts keyed by id (data/dreams/heartwood.json) — the
+    /// Codex lore pin (D5: lore = dream text + option text; the AC 6 row
+    /// pins lore = dream text, so both are asserted via Contains).</summary>
+    private static Dictionary<string, string> DreamTexts()
+    {
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(DreamsPath));
+        var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (JsonElement dream in doc.RootElement.GetProperty("dreams").EnumerateArray())
+            texts[dream.GetProperty("id").GetString()!] = dream.GetProperty("text").GetString()!;
+        return texts;
+    }
+
+    [Fact]
+    public void DreamChoice_IdenticalStateHash()
+    {
+        // AC 7 (D3/AC 7): two seed-1234 runs with the identical command
+        // sequence (drive to the wave-2 park, ChooseDream(ash_snow, B),
+        // Ready, drive to Victory) → identical RunCheckpoint.CaptureJson
+        // hash; an option-A run (wave 2: sap_grant +20 wallet) hashes
+        // differently (non-trivial coverage). Statics leak in-process →
+        // reset before every run (cycle-3 orchestrator gotcha).
+        ResetModifiers();
+        try
+        {
+            Bloomfall.Sim.Run runB1 = DriveToVictoryWithChoice("B");
+            string hashB1 = RunCheckpoint.Hash(RunCheckpoint.CaptureJson(runB1));
+            Assert.Matches("^[0-9a-f]{64}$", hashB1);
+
+            ResetModifiers();
+            Bloomfall.Sim.Run runB2 = DriveToVictoryWithChoice("B");
+            Assert.Equal(hashB1, RunCheckpoint.Hash(RunCheckpoint.CaptureJson(runB2)));
+
+            ResetModifiers();
+            Bloomfall.Sim.Run runA = DriveToVictoryWithChoice("A");
+            Assert.NotEqual(hashB1, RunCheckpoint.Hash(RunCheckpoint.CaptureJson(runA)));
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamChoice_RngPositionsUnchanged()
+    {
+        // AC 7 (D11): ChooseDream applies no RNG — main Rng + all five §3.14
+        // named streams keep their GetState() immediately before/after the
+        // choice (pure arithmetic/table lookup, no transcendentals).
+        ResetModifiers();
+        try
+        {
+            var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+            SimType sim = run.Sim;
+            sim.SapTricklePerSecond = 0;
+            sim.BeginWave();
+
+            AdvanceUntilPark(sim); // wave-1 park
+            sim.Ready();
+            AdvanceUntilPark(sim); // wave-2 park → pending ash_snow
+            Assert.Equal("ash_snow", PendingDreamId(sim));
+
+            var beforeMain = sim.Rng.GetState();
+            var beforeStreams = new Dictionary<string, (ulong, ulong, ulong, ulong)>();
+            foreach (string name in RngStreams.StreamNames)
+                beforeStreams[name] = sim.Streams.Get(name).GetState();
+
+            var choice = ChooseDream(sim, "ash_snow", "B");
+            Assert.True(OutcomeOk(choice), OutcomeRejection(choice));
+
+            Assert.Equal(beforeMain, sim.Rng.GetState()); // main Rng untouched
+            foreach (string name in RngStreams.StreamNames)
+                Assert.Equal(beforeStreams[name], sim.Streams.Get(name).GetState());
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void Codex_EntriesRecordedPerChoice()
+    {
+        // AC 6 (D5): after all three choices (waves 2/6/10 driven to Victory),
+        // Sim.Codex (Bloomfall.Sim.Grafting.CodexLog) holds exactly 3 entries
+        // (dream_id, option_id, lore). RED at cycle-4 start: the CodexLog type
+        // and the Sim.Codex property do not exist yet.
+        ResetModifiers();
+        try
+        {
+            Bloomfall.Sim.Run run = DriveToVictoryWithChoice("B");
+            SimType sim = run.Sim;
+
+            Type? codexType = ResolveSimType("Bloomfall.Sim.Grafting.CodexLog");
+            Assert.NotNull(codexType); // Cycle 4 RED: CodexLog missing (D5)
+            object? codex = GetMember(typeof(SimType), sim, "Codex");
+            Assert.NotNull(codex);     // Cycle 4 RED: Sim.Codex missing
+
+            object? entries = GetMember(codexType!, codex, "Entries");
+            Assert.NotNull(entries);
+            var items = new List<object?>();
+            foreach (object? entry in (IEnumerable)entries!)
+                items.Add(entry);
+            Assert.Equal(3, items.Count); // one entry per resolved dream
+
+            var expected = new (string DreamId, string OptionId)[]
+            {
+                ("ash_snow", "B"),
+                ("backwards_voice", "A"),
+                ("do_you_remember", "A"),
+            };
+            Dictionary<string, string> texts = DreamTexts();
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.Equal(expected[i].DreamId, GetMember(codexType!, items[i], "DreamId"));
+                Assert.Equal(expected[i].OptionId, GetMember(codexType!, items[i], "OptionId"));
+                object? loreObj = GetMember(codexType!, items[i], "Lore");
+                Assert.NotNull(loreObj);
+                string lore = (string)loreObj!;
+                Assert.Contains(texts[expected[i].DreamId], lore); // lore = dream text (AC 6)
+            }
+            // D5: lore = dream text + option text — pin the option text too.
+            using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(DreamsPath)))
+            {
+                var optionTexts = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (JsonElement dream in doc.RootElement.GetProperty("dreams").EnumerateArray())
+                    foreach (JsonElement option in dream.GetProperty("options").EnumerateArray())
+                        optionTexts[$"{dream.GetProperty("id").GetString()}:{option.GetProperty("id").GetString()}"]
+                            = option.GetProperty("text").GetString()!;
+                for (int i = 0; i < expected.Length; i++)
+                {
+                    string lore = (string)GetMember(codexType!, items[i], "Lore")!;
+                    Assert.Contains(optionTexts[$"{expected[i].DreamId}:{expected[i].OptionId}"], lore);
+                }
+            }
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void Codex_SaveStubFileShape()
+    {
+        // AC 6 (D5): Save(tempPath) rewrites the whole stub file as
+        // {"codex": [{dream_id, option_id, lore} × 3]} — snake_case keys,
+        // exactly three keys per entry. RED at cycle-4 start (no CodexLog /
+        // Sim.Codex yet).
+        ResetModifiers();
+        string tempDir = Path.Combine(Path.GetTempPath(), $"codex-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            Bloomfall.Sim.Run run = DriveToVictoryWithChoice("B");
+            SimType sim = run.Sim;
+
+            Type? codexType = ResolveSimType("Bloomfall.Sim.Grafting.CodexLog");
+            Assert.NotNull(codexType); // Cycle 4 RED: CodexLog missing (D5)
+            object? codex = GetMember(typeof(SimType), sim, "Codex");
+            Assert.NotNull(codex);     // Cycle 4 RED: Sim.Codex missing
+
+            MethodInfo? save = codexType!.GetMethod("Save", BindingFlags.Public | BindingFlags.Instance,
+                binder: null, types: new[] { typeof(string) }, modifiers: null);
+            Assert.NotNull(save);
+
+            string path = Path.Combine(tempDir, "codex.json");
+            save!.Invoke(codex, new object[] { path });
+            Assert.True(File.Exists(path), "Save did not write the stub file");
+
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+            JsonElement root = doc.RootElement;
+            Assert.Equal(JsonValueKind.Object, root.ValueKind);
+            Assert.True(root.TryGetProperty("codex", out JsonElement codexArr),
+                "stub file missing the top-level 'codex' array");
+            Assert.Equal(JsonValueKind.Array, codexArr.ValueKind);
+            Assert.Equal(3, codexArr.GetArrayLength());
+
+            var expected = new (string DreamId, string OptionId)[]
+            {
+                ("ash_snow", "B"),
+                ("backwards_voice", "A"),
+                ("do_you_remember", "A"),
+            };
+            for (int i = 0; i < expected.Length; i++)
+            {
+                JsonElement entry = codexArr[i];
+                Assert.Equal(JsonValueKind.Object, entry.ValueKind);
+                Assert.Equal(expected[i].DreamId, entry.GetProperty("dream_id").GetString());
+                Assert.Equal(expected[i].OptionId, entry.GetProperty("option_id").GetString());
+                Assert.Equal(JsonValueKind.String, entry.GetProperty("lore").ValueKind);
+                Assert.Equal(3, entry.EnumerateObject().Count()); // exactly dream_id/option_id/lore
+            }
+        }
+        finally
+        {
+            ResetModifiers();
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Checkpoint_DreamStateRoundTrip()
+    {
+        // AC 6/AC 8 (D3): capture at the wave-2 TENDING park (avoids the
+        // Combat Debug.Assert capture convention) → restore → PendingDreamId +
+        // DreamChoices identical; capture after the choice → restore → choice
+        // state identical. SchemaVersion stays 1 (D3 — RunState embeds
+        // wholesale, additive dream props ride v1). RunModifiers members are
+        // STATIC → RunState.Modifiers serializes as {} — "Modifiers identical"
+        // is trivially true; PendingDreamId + DreamChoices are pinned strictly.
+        ResetModifiers();
+        try
+        {
+            var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+            SimType sim = run.Sim;
+            sim.SapTricklePerSecond = 0;
+            sim.BeginWave();
+
+            AdvanceUntilPark(sim); // wave-1 park
+            sim.Ready();
+            AdvanceUntilPark(sim); // wave-2 park → pending ash_snow (Tending)
+            Assert.Equal(RunPhase.Tending, sim.State.Phase);
+            Assert.Equal("ash_snow", PendingDreamId(sim));
+
+            // Capture BEFORE the choice → restore → pending state identical.
+            Assert.Equal(1, RunCheckpoint.CurrentSchemaVersion); // D3: schema stays v1
+            string jsonBefore = RunCheckpoint.CaptureJson(run);
+            using (JsonDocument beforeDoc = JsonDocument.Parse(jsonBefore))
+                Assert.Equal(1, beforeDoc.RootElement.GetProperty("schema_version").GetInt32());
+
+            Bloomfall.Sim.Run restored = RunCheckpoint.Restore(jsonBefore, GoldenDataDir);
+            Assert.Equal("ash_snow", restored.Sim.State.PendingDreamId);
+            Assert.Empty(restored.Sim.State.DreamChoices);
+            Assert.Equal(sim.State.PendingDreamId, restored.Sim.State.PendingDreamId);
+
+            // Choose → capture AFTER → restore → choice state identical.
+            var choice = ChooseDream(sim, "ash_snow", "B");
+            Assert.True(OutcomeOk(choice), OutcomeRejection(choice));
+            Assert.Equal("", PendingDreamId(sim)); // D7 step 5 clears pending
+
+            string jsonAfter = RunCheckpoint.CaptureJson(run);
+            using (JsonDocument afterDoc = JsonDocument.Parse(jsonAfter))
+                Assert.Equal(1, afterDoc.RootElement.GetProperty("schema_version").GetInt32());
+
+            Bloomfall.Sim.Run restoredAfter = RunCheckpoint.Restore(jsonAfter, GoldenDataDir);
+            Assert.Equal("", restoredAfter.Sim.State.PendingDreamId);
+            Assert.Equal(new Dictionary<string, string> { ["ash_snow"] = "B" },
+                restoredAfter.Sim.State.DreamChoices);
+            Assert.Equal(sim.State.DreamChoices, restoredAfter.Sim.State.DreamChoices);
+            Assert.Equal(sim.State.Fertility.Value, restoredAfter.Sim.State.Fertility.Value, 9);
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
     [Fact]
     public void FeralCap_Default3_Enraged4()
     {
