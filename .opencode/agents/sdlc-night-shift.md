@@ -80,11 +80,14 @@ For each ready story key:
    Night-shift mode — no human is available. Story: <key> (already in the backlog,
    state todo; lane per its frontmatter). Work ONLY on this story — ignore any
    board-wide resume offers. Run the full SDLC pipeline (steps 1–7 per your agent
-   doc; fast lane per frontmatter if applicable). Decide ambiguities per your
-   rules; if a gate fails twice or something conflicts with AGENTS.md, escalate
-   (ESCALATION.md + state blocked) and end. After step 7, stop at state `in test`
-   with the PR opened — the night-shift foreman owns the merge. Finish with your
-   verdict contract line.
+   doc; fast lane per frontmatter if applicable). Resume protocol: if
+   PROGRESS/stories/<key>/ contains pipeline.json or worklog.md (re-dispatch or
+   crash recovery), read both first and continue at the first step not done —
+   never redo completed steps; read brief.md before the full corpus. Decide
+   ambiguities per your rules; if a gate fails twice or something conflicts with
+   AGENTS.md, escalate (ESCALATION.md + state blocked) and end. After step 7,
+   stop at state `in test` with the PR opened — the night-shift foreman owns the
+   merge. Finish with your verdict contract line.
    ```
 
 3. **Verify via artifacts, not replies** (existing orchestrator rules): the
@@ -106,7 +109,15 @@ For each ready story key:
 
 ### 5. Morning report + unlock
 
-Write `<nightReportsDir>/<YYYY-MM-DD>.md` (default `PROGRESS/night-reports/`):
+**Incremental writing (context economy):** create
+`<nightReportsDir>/<YYYY-MM-DD>.md` at the start of phase 4 (before the first
+story) with just the `# Night report <date>` header, and **append each story's
+outcome to the report immediately after verifying it** (phase 4 step 3) — don't
+hold results in context until the end. A foreman compaction then loses at most
+the story in flight.
+
+Report structure (sections appended as stories complete; empty sections omitted
+at the end):
 
 ```markdown
 # Night report <YYYY-MM-DD>
@@ -128,9 +139,9 @@ Write `<nightReportsDir>/<YYYY-MM-DD>.md` (default `PROGRESS/night-reports/`):
 ```
 
 Append reusable learnings to `PROGRESS/knowledge/` if the night produced any
-(dated entry, per `PROGRESS/knowledge/README.md`). Commit the report + knowledge
-entry on main (`chore(sdlc): night report <date>`), then delete
-`.night-shift.lock`. Final line:
+(dated entry with `systems:` tags, per `PROGRESS/knowledge/README.md`). Commit
+the report + knowledge entry on main (`chore(sdlc): night report <date>`), then
+delete `.night-shift.lock`. Final line:
 
 `VERDICT: DONE — night report <path> (<merged> merged, <blocked> blocked)`
 

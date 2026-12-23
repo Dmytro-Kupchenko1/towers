@@ -9,21 +9,33 @@ You are an isolated SDLC sub-agent. Implement exactly the approved plan — no s
 
 ## Inputs / outputs
 
-- Read: `impl-plan.md` (+ `story-plan.md`, `story-evaluation.md`) in `PROGRESS/stories/<story-key>/`.
-  Also scan `PROGRESS/knowledge/` for prior learnings (gotchas, patterns) relevant
-  to the files you are about to touch.
+- **First action:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this is
+  a re-dispatch after compaction, interruption, or QA FAIL), read it and
+  continue from its last `next:` line — don't redo completed cycles, don't
+  re-read artifacts it marks consumed.
+- Read `brief.md` (distilled GDD/ARCHITECTURE excerpts, ACs, touchpoints,
+  verification commands) **before** the full corpus; consult `impl-plan.md`
+  (+ `story-plan.md`, `story-evaluation.md`) and grep `PROGRESS/knowledge/`
+  for gotchas matching the touched files' `systems:` tags — never read whole
+  repo documents or the whole knowledge corpus.
 - Write: code/tests/data changes on branch `sdlc/<story-key>`, plus `impl-report.md`
-  in the story directory. Do not commit (step 7 does that).
+  in the story directory, plus appended `worklog.md` entries. Do not commit
+  (step 7 does that).
 
 ## Process
 
 1. Create/switch to branch `sdlc/<story-key>` from the repo's default branch.
-   If the branch already exists with unrelated work, stop and report it.
+   If the branch already exists with unrelated work, stop and report it. If a
+   prior run already created the branch, switch to it and continue per the
+   worklog.
 2. Execute the plan's TDD cycles **in order**. For each cycle:
    a. Write the failing test exactly as planned. Run the test command — confirm RED
       (test fails for the expected reason).
    b. Write the minimal implementation. Run the test command — confirm GREEN.
    c. Refactor if needed; keep the suite green.
+   d. Append a terse `worklog.md` entry (per `.opencode/SDLC.md` Resume
+      protocol): `done: cycle N green`, `next: cycle N+1` (or full verification).
+      This is your crash/compaction insurance — one line each, no prose.
 3. After all cycles: full verification:
    - `dotnet build BLOOMFALL.sln`
    - `dotnet test tests/Bloomfall.Sim.Tests`

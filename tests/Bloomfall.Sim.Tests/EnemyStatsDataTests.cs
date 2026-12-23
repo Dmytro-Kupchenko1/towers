@@ -45,6 +45,38 @@ public class EnemyStatsDataTests
     }
 
     [Fact]
+    public void Run_LoadsWave5To12EnemyStats()
+    {
+        // M3-002 C1 (AC 1): waves 5–12 spawn enemies that currently have no
+        // stat rows in data/enemies.json — Run.cs silently skips stat-less
+        // ids, so these four MUST carry full stats or the waves spawn nothing.
+        Run run = new(seed: 1234);
+        IReadOnlyDictionary<string, EnemyStats> stats = run.Sim.EnemyStats;
+
+        // Ash moth: fast flyer (3.5 tiles/sec — fastest in the roster),
+        // 25 HP / 3 leak.
+        Assert.True(stats.ContainsKey("ash_moth"), "ash_moth stats missing");
+        Assert.Equal(new EnemyStats(25, 3, 3.5f, "flying"), stats["ash_moth"]);
+        Assert.False(stats["ash_moth"].SoilPoison);
+
+        // Burrower: burrow movement, 40 HP / 4 leak / 2.0 tiles/sec.
+        Assert.True(stats.ContainsKey("burrower"), "burrower stats missing");
+        Assert.Equal(new EnemyStats(40, 4, 2.0f, "burrower"), stats["burrower"]);
+        Assert.False(stats["burrower"].SoilPoison);
+
+        // Spore thief: fastest ground unit (4.0 tiles/sec), 30 HP / 2 leak.
+        Assert.True(stats.ContainsKey("spore_thief"), "spore_thief stats missing");
+        Assert.Equal(new EnemyStats(30, 2, 4.0f, "ground"), stats["spore_thief"]);
+        Assert.False(stats["spore_thief"].SoilPoison);
+
+        // Soloist: wave-12 boss — tankiest (300 HP), heaviest leak (25),
+        // slowest (1.0 tiles/sec), plain ground (no behaviors until M6).
+        Assert.True(stats.ContainsKey("soloist"), "soloist stats missing");
+        Assert.Equal(new EnemyStats(300, 25, 1.0f, "ground"), stats["soloist"]);
+        Assert.False(stats["soloist"].SoilPoison);
+    }
+
+    [Fact]
     public void Run_WaveEnemyIdsHaveStats()
     {
         // Data integrity: every enemy id used in any wave composition has

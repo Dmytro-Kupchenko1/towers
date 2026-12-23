@@ -30,6 +30,42 @@ public sealed class Sim
     /// </summary>
     public WaveScript? Script { get; set; }
 
+    /// <summary>
+    /// The wave director (M3-002 AC 5): arming semantics over <see cref="Script"/>
+    /// wired from the run's seeded Rng by Run.cs. Null on hand-built test Sims.
+    /// </summary>
+    public WaveDirector? Director { get; set; }
+
+    /// <summary>Transient dream-trigger events (M3-002 AC 4, GDD Dreams table):
+    /// appended by step (5b) when a `dream: true` scripted wave completes (waves
+    /// 2/6/10 on Heartwood), once per wave behind the reward one-shot gate.
+    /// Sim-level, NOT RunState (story-plan Touchpoints: persistence lands with
+    /// the dream-content systems / M3-003).</summary>
+    public List<DreamEvent> DreamEvents { get; } = new();
+
+    /// <summary>
+    /// Soft-lock guard config (M3-002 AC 8, GDD Appendix B): +5 Sap per 600
+    /// ticks when in Combat with an empty wallet and no organisms, capped per
+    /// wave at the armed wave's sap_reward (data/waves/heartwood.json
+    /// `soft_lock_guard`). Run wires it; null → guard inert (empty default Sim).
+    /// </summary>
+    public SoftLockGuard? SoftLockGuard { get; set; }
+
+    /// <summary>The run's seeded RNG (M3-002: WaveDirector seam, ARCHITECTURE
+    /// §3.14). Read-only accessor for Run wiring.</summary>
+    public Rng Rng => _rng;
+
+    /// <summary>Cumulative guard drip for the armed wave (M3-002 AC 8 cap
+    /// bookkeeping): transient Sim state, NOT RunState (plan Cycle 7: survives
+    /// checkpoints from M3-003). Reset on Ready (wave arm).</summary>
+    private int _guardDripThisWave;
+
+    /// <summary>Season schedule (M3-002 AC 9, ARCHITECTURE §3.10): the map's
+    /// `seasons` bias from data/maps/heartwood.json ("fixed" → Eternal Summer,
+    /// no turns). Run wires it; null on empty default Sim. Query-only in
+    /// M3-002 — no RunState field (season state lands with the season systems).</summary>
+    public SeasonSchedule? Seasons { get; set; }
+
     /// <summary>Per-enemy-type stats (`data/enemies.json`); Run wires it, tests set it inline.</summary>
     public IReadOnlyDictionary<string, EnemyStats> EnemyStats { get; set; } =
         new Dictionary<string, EnemyStats>();
@@ -170,6 +206,7 @@ public sealed class Sim
         State.Wave++;
         State.WaveActiveSinceTick = Tick;
         State.Phase = RunPhase.Combat;
+        _guardDripThisWave = 0; // M3-002 AC 8: guard cap resets per wave arm
     }
 
     /// <summary>
@@ -791,7 +828,20 @@ public sealed class Sim
                     GrantWaveReward(State.Wave);
                     State.LastRewardedWave = State.Wave;
                     ResetOverfeedCounter(); // AC 7: reset on Tending entry
-                    State.Phase = RunPhase.Tending; // park — Ready arms the next wave
+                    // M3-002 AC 4 (GDD Dreams table): a `dream: true` wave
+                    // emits its DreamEvent once, behind the same one-shot gate,
+                    // before the park (waves 2/6/10 on Heartwood). Pure list
+                    // append, no RNG (§3.14).
+                    if (completingWave.Dream)
+                        DreamEvents.Add(new DreamEvent(State.Wave));
+                    // M3-002 AC 6: table-driven terminality — the last scripted
+                    // wave (no wave + 1 in the table) lands Victory instead of
+                    // the Tending park. GrantWaveReward is a safe no-op for
+                    // wave 12 (absent from WaveSapRewards). Over-feed counter
+                    // already reset above (mirrors Tending entry, plan Risk 7).
+                    State.Phase = Script.HasWave(State.Wave + 1)
+                        ? RunPhase.Tending
+                        : RunPhase.Victory;
                 }
             }
             else if (Script is not null
@@ -831,6 +881,26 @@ public sealed class Sim
             {
                 _trickleAccum -= 1.0;
                 State.Sap.Grant(1);
+            }
+        }
+
+        // (7b) Soft-lock guard (M3-002 AC 8, GDD Appendix B): Combat-only,
+        // wallet empty AND no planted organisms AND the armed wave carries a
+        // sap_reward → drip sap_per_burst every period_ticks ticks (relative
+        // to the wave arm anchor), capped per wave at the wave's sap_reward
+        // (ARCHITECTURE C.3 anchor; counter resets on Ready). Wave 12 (no
+        // sap_reward) and parked phases are inert. Integer tick arithmetic
+        // only, no RNG (§3.14). Pinned slot: after the trickle.
+        if (State.Phase == RunPhase.Combat && SoftLockGuard is not null
+            && State.Sap.Amount == 0 && State.Organisms.Count == 0
+            && WaveSapRewards.TryGetValue(State.Wave, out int guardCap)
+            && _guardDripThisWave < guardCap)
+        {
+            long sinceArm = Tick - State.WaveActiveSinceTick;
+            if (sinceArm > 0 && sinceArm % SoftLockGuard.PeriodTicks == 0)
+            {
+                State.Sap.Grant(SoftLockGuard.SapPerBurst);
+                _guardDripThisWave += SoftLockGuard.SapPerBurst;
             }
         }
 

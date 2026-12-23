@@ -15,13 +15,19 @@ public sealed class WaveDefinition
     public int SapReward { get; }
     public IReadOnlyList<SpawnQueue> Queues { get; }
 
+    /// <summary>M3-002 AC 4 (GDD Dreams table): data `dream` flag — Sim step
+    /// (5b) emits a <see cref="DreamEvent"/> when this wave completes (waves
+    /// 2/6/10 on Heartwood). Additive trailing optional (default false).</summary>
+    public bool Dream { get; }
+
     public WaveDefinition(int waveNumber, bool pressure, int sapReward,
-        IReadOnlyList<SpawnQueue> queues)
+        IReadOnlyList<SpawnQueue> queues, bool dream = false)
     {
         WaveNumber = waveNumber;
         Pressure = pressure;
         SapReward = sapReward;
         Queues = queues;
+        Dream = dream;
     }
 }
 

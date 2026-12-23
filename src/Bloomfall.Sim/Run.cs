@@ -101,6 +101,11 @@ public sealed class Run
                 int waveNumber = wave.GetProperty("wave").GetInt32();
                 bool pressure = wave.TryGetProperty("pressure", out JsonElement pressureElement)
                     && pressureElement.ValueKind == JsonValueKind.True;
+                // M3-002 AC 4 (GDD Dreams table): data `dream` flag (waves
+                // 2/6/10) — optional key, default false (same pattern as
+                // `pressure`).
+                bool dream = wave.TryGetProperty("dream", out JsonElement dreamElement)
+                    && dreamElement.ValueKind == JsonValueKind.True;
                 int sapReward = wave.TryGetProperty("sap_reward", out JsonElement rewardElement)
                     ? rewardElement.GetInt32()
                     : 0;
@@ -149,9 +154,14 @@ public sealed class Run
                     queues.Add(new SpawnQueue(vent.Tile, entries, ventId));
                 }
 
-                definitions.Add(new WaveDefinition(waveNumber, pressure, sapReward, queues));
+                definitions.Add(new WaveDefinition(waveNumber, pressure, sapReward, queues, dream));
             }
             sim.Script = new WaveScript(definitions);
+
+            // M3-002 AC 5: the director seam — Run wires the director from the
+            // run's seeded Rng (ARCHITECTURE §3.14 named-stream seam; no draws
+            // in M3-002). The script owns the table; the director owns arming.
+            sim.Director = new WaveDirector(sim.Script, sim.Rng, sim);
 
             // M2-003 Cycle 6: the director activates wave 1 at construction —
             // WaveActiveSinceTick defaults to 0, so due-0 releases on tick 1
@@ -167,6 +177,29 @@ public sealed class Run
                     rewards[wave.GetProperty("wave").GetInt32()] = reward.GetInt32();
             }
             sim.WaveSapRewards = rewards;
+
+            // M3-002 AC 8: soft-lock guard config (map-scoped, data-only params
+            // — no C# constants). Fail-fast on missing keys like the rest of
+            // the loader.
+            if (doc.RootElement.TryGetProperty("soft_lock_guard", out JsonElement guard))
+            {
+                sim.SoftLockGuard = new SoftLockGuard(
+                    guard.GetProperty("sap_per_burst").GetInt32(),
+                    guard.GetProperty("period_ticks").GetInt32(),
+                    guard.GetProperty("cap").GetString()!);
+            }
+        }
+
+        // M3-002 AC 9: season schedule (ARCHITECTURE §3.10) — the map's
+        // `seasons` bias. Heartwood is "fixed" → Eternal Summer, no turns;
+        // optional key, default "fixed". Query-only in M3-002 (no RunState).
+        using (JsonDocument mapDoc = JsonDocument.Parse(File.ReadAllText(mapPath)))
+        {
+            string seasonBias = mapDoc.RootElement.TryGetProperty("seasons", out JsonElement seasonsElement)
+                && seasonsElement.ValueKind == JsonValueKind.String
+                    ? seasonsElement.GetString()!
+                    : "fixed";
+            sim.Seasons = new SeasonSchedule(seasonBias);
         }
 
         // Economy (M1-001): fertility.json loads last (additive — keeps the

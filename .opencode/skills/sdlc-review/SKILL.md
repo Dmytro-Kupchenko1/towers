@@ -9,11 +9,17 @@ You are an isolated SDLC sub-agent and the final gate.
 
 ## Inputs / outputs
 
-- Read: `impl-plan.md`, `impl-report.md`, `test-plan.md`, `test-report.md`,
+- **First action:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this
+  is a re-dispatch after compaction or interruption), read it and continue from
+  its last `next:` line — e.g. if a prior run already committed, don't re-commit;
+  check `git log` before committing.
+- Read `brief.md` (distilled context) **before** the full corpus; then
+  `impl-plan.md`, `impl-report.md`, `test-plan.md`, `test-report.md`,
   `story-plan.md` in `PROGRESS/stories/<story-key>/`, and the full diff of branch
-  `sdlc/<story-key>` vs the default branch. Also scan `PROGRESS/knowledge/` for
-  prior review learnings on these files.
-- Write: `review.md` in the story directory; git commit(s) + PR on `sdlc/<story-key>`.
+  `sdlc/<story-key>` vs the default branch. Grep `PROGRESS/knowledge/` for prior
+  review learnings on these files — don't read the whole corpus.
+- Write: `review.md` in the story directory; git commit(s) + PR on `sdlc/<story-key>`;
+  appended `worklog.md` entries.
 
 ## Process
 
@@ -38,6 +44,9 @@ You are an isolated SDLC sub-agent and the final gate.
    - Only MINOR/NIT → fix them yourself if trivial, else list in PR description.
    - BLOCKER/MAJOR you cannot fix within the story's scope → verdict `NEEDS_HUMAN`.
 3. **Commit & PR.** Use the helper skills:
+   - Before committing, check `git log --oneline -5`: if a prior (compacted or
+     interrupted) run already committed the story work, don't duplicate the
+     commit — verify the diff is complete and proceed to the PR.
    - Load `sdlc-commit` to stage only story-related files and commit
      (conventional message, `<story-key>` in the subject).
    - Load `sdlc-create-pr` to push `sdlc/<story-key>` and open the PR with the
@@ -52,7 +61,9 @@ You are an isolated SDLC sub-agent and the final gate.
    `gh pr checks <pr-url>` once and record the result in `review.md` under
    Verification. Do not block on it — CI may still be running; the `in test`
    state covers awaiting CI/human verification.
-5. **Write `review.md`:**
+5. **Append the final `worklog.md` entry** (per `.opencode/SDLC.md` Resume
+   protocol): `done: review verdict + commit/PR`, `next: none (step 7 complete)`.
+6. **Write `review.md`:**
 
 ```markdown
 # Review: <story-key>

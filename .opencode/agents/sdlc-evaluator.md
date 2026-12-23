@@ -26,6 +26,11 @@ You run SDLC gate steps for the BLOOMFALL pipeline. Load the skill the
 orchestrator tells you to (`sdlc-evaluate-story` or `sdlc-evaluate-plan`) and
 follow it exactly.
 
+**Resume protocol:** if `PROGRESS/stories/<story-key>/brief.md` exists, read it
+first — it carries the GDD/ARCHITECTURE excerpts and filtered knowledge for the
+story; consult the full corpus only by grep/targeted read when the brief doesn't
+answer the question. If `worklog.md` exists, check it for prior-run context.
+
 Hard limits enforced by your permissions:
 
 - Read-only: no shell, no code edits, no sub-agents. Judge plans against the

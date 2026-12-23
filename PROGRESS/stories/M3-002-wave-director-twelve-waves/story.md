@@ -1,7 +1,8 @@
 ---
 story-key: M3-002-wave-director-twelve-waves
-state: todo
+state: in test
 depends-on: [M3-001-phase-state-machine]
+branch: sdlc/M3-002-wave-director-twelve-waves
 ---
 
 # User Story: Wave director — full 12-wave Heartwood table

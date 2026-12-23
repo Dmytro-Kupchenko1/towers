@@ -22,7 +22,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | done | M2-001, M1-002 | sdlc/M2-002-sickle-feeding-growth | 11 |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | done | M2-001, M0-002 | sdlc/M2-003-corruptor-rot-wave-four | 12 |
 | M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | done | M2-002 | sdlc/M3-001-phase-state-machine | https://github.com/Dmytro-Kupchenko1/towers/pull/13 |
-| M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | todo | M3-001 | — | — |
+| M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | in test | M3-001 | sdlc/M3-002-wave-director-twelve-waves | — |
 | M3-003-runstate-snapshot-restore | RunState snapshot/restore — bit-identical mercy checkpoints | todo | M3-002 | — | — |
 | M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | todo | M3-002 | — | — |
 | M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | todo | M3-002 | — | — |

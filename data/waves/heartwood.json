@@ -1,8 +1,8 @@
 {
-  "$comment": "Heartwood wave table (GDD Appendix B). Rewards: +30 Sap at wave 1 rising to +90 at wave 11 (§7.1); waves 2–4 pinned by M2-003 (35/40/45). Wave 1 composition/vent/interval pinned by M0-002 (6 × cinderling from vent_north every 30 ticks, legacy single-`vent` shape). Waves 2–4 (M2-003) use the `vent_groups` shape: per-group `start_due` + dues = start_due + i × spawn_interval_ticks — the invented pattern extends wave-1's 0-indexed 30-tick interval (story-plan Risk 1 pin). Wave 2 split-pair reading: 10 cinderlings = 6 vent_north singles at dues 0–150 + 2 pair-members (vent_north dues 180/210) + 2 vent_east cinderlings at dues 180/210 that release same-tick as their N pair-members. Wave 4 is the pressure wave (`pressure: true`). TODO: dream triggers for waves 2-11.",
+  "$comment": "Heartwood wave table (GDD Appendix B) — M3-002: all 12 waves scripted. Rewards: tuned curve 30/35/40/45/50/55/60/65/70/80/90 for waves 1–11 (waves 5–11 re-tuned DOWN from the old linear 30+(w−1)×6 placeholder 54/60/66/72/78/84/90; wave 8 = 65, wave 10 = 80); wave 12 carries NO sap_reward — wave-12 completion goes to Victory, not a Tending park + reward. Waves 1–4 pinned by M0-002/M2-003 (shapes unchanged). Vent convention (invented tuning, M0-002 precedent): interval 30 everywhere, dues = start_due + i × spawn_interval_ticks (0-indexed); N+E waves alternate N→E→N→E across groups (W5 ash_moth→N, cinderling→E; W8 spore_thief→N, cinderling→E, husk→N; W9 cinderling→N, husk→E, ash_moth→N; W10 corruptor→N, burrower→E, ash_moth→N; W11 husk→N, cinderling→E, ash_moth→N, corruptor→E); single-vent waves (W6 N-only, W7 E-only) follow the Appendix B vent column. Multi-type waves chain groups: each group's start_due = previous group's last due + 30 (loader restarts dues per composition entry). Wave 2 split-pair reading (M2-003 Risk-1 pin): 10 cinderlings = 6 vent_north singles at dues 0–150 + 2 pair-members (vent_north dues 180/210) + 2 vent_east cinderlings at dues 180/210 releasing same-tick as their N pair-members. Pressure waves: 4 (M2-003), 8, 10 (GDD §3.10 / dreams table — wave 11 explicitly UNFLAGGED, CONSISTENCY_AUDIT M1 / v1.3 changelog). Dream triggers: waves 2/6/10 (GDD Dreams table). Wave 12 (boss): soloist vent_north due 0 (invented boss-entrance anchor) + two cinderling escort squads (2 × 8) vent_east — squad 1 start_due 300, squad 2 follows the stagger convention (previous group's last due 510 + 30-tick interval = 540).",
   "waves": [
     { "wave": 1,  "sap_reward": 30, "vent": "vent_north", "spawn_interval_ticks": 30, "composition": [{ "enemy": "cinderling", "count": 6 }] },
-    { "wave": 2,  "sap_reward": 35,
+    { "wave": 2,  "sap_reward": 35, "dream": true,
       "vent_groups": [
         { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
           "composition": [{ "enemy": "cinderling", "count": 8 }] },
@@ -20,19 +20,88 @@
           "composition": [{ "enemy": "cinderling", "count": 8 }] },
         { "vent": "vent_east", "start_due": 240, "spawn_interval_ticks": 30,
           "composition": [{ "enemy": "corruptor", "count": 3 }] } ] },
-    { "wave": 5,  "sap_reward": 54 },
-    { "wave": 6,  "sap_reward": 60 },
-    { "wave": 7,  "sap_reward": 66 },
-    { "wave": 8,  "sap_reward": 72 },
-    { "wave": 9,  "sap_reward": 78 },
-    { "wave": 10, "sap_reward": 84 },
-    { "wave": 11, "sap_reward": 90 }
+    { "wave": 5,  "sap_reward": 50,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "ash_moth", "count": 10 }] },
+        { "vent": "vent_east", "start_due": 300, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 4 }] } ] },
+    { "wave": 6,  "sap_reward": 55, "dream": true,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 8 }] },
+        { "vent": "vent_north", "start_due": 240, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 6 }] } ] },
+    { "wave": 7,  "sap_reward": 60,
+      "vent_groups": [
+        { "vent": "vent_east", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "burrower", "count": 5 }] },
+        { "vent": "vent_east", "start_due": 150, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 6 }] },
+        { "vent": "vent_east", "start_due": 330, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 2 }] } ] },
+    { "wave": 8,  "sap_reward": 65, "pressure": true,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "spore_thief", "count": 4 }] },
+        { "vent": "vent_east", "start_due": 120, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] },
+        { "vent": "vent_north", "start_due": 360, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 3 }] } ] },
+    { "wave": 9,  "sap_reward": 70,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 12 }] },
+        { "vent": "vent_east", "start_due": 360, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 6 }] },
+        { "vent": "vent_north", "start_due": 540, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "ash_moth", "count": 4 }] } ] },
+    { "wave": 10, "sap_reward": 80, "pressure": true, "dream": true,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "corruptor", "count": 6 }] },
+        { "vent": "vent_east", "start_due": 180, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "burrower", "count": 5 }] },
+        { "vent": "vent_north", "start_due": 330, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "ash_moth", "count": 8 }] } ] },
+    { "wave": 11, "sap_reward": 90,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "husk", "count": 10 }] },
+        { "vent": "vent_east", "start_due": 300, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] },
+        { "vent": "vent_north", "start_due": 540, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "ash_moth", "count": 5 }] },
+        { "vent": "vent_east", "start_due": 690, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "corruptor", "count": 2 }] } ] },
+    { "wave": 12,
+      "vent_groups": [
+        { "vent": "vent_north", "start_due": 0, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "soloist", "count": 1 }] },
+        { "vent": "vent_east", "start_due": 300, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] },
+        { "vent": "vent_east", "start_due": 540, "spawn_interval_ticks": 30,
+          "composition": [{ "enemy": "cinderling", "count": 8 }] } ] }
   ],
   "vents_by_wave": {
     "1": ["vent_north"],
     "2": ["vent_north", "vent_east"],
     "3": ["vent_north"],
-    "4": ["vent_east"]
+    "4": ["vent_east"],
+    "5": ["vent_north", "vent_east"],
+    "6": ["vent_north"],
+    "7": ["vent_east"],
+    "8": ["vent_north", "vent_east"],
+    "9": ["vent_north", "vent_east"],
+    "10": ["vent_north", "vent_east"],
+    "11": ["vent_north", "vent_east"],
+    "12": ["vent_north", "vent_east"]
   },
-  "$comment_rewards": "Linear interpolation 30→90 is a placeholder for waves 5–11; waves 1–4 pinned (30/35/40/45, M2-003)."
+  "soft_lock_guard": {
+    "$comment": "M3-002 AC 8 soft-lock prevention (GDD Appendix B: 'no Sap and no organisms, +5 Sap/10s'; 10 s = 600 ticks). Cap anchor = ARCHITECTURE C.3 'capped at the wave's Sap reward' (story-plan AC 8 citation note: the §7.2 cite in the GDD is wrong — §7 has only §7.1). Cumulative per-wave drip counter halts at the armed wave's sap_reward; wave 12 (no sap_reward) is inert. Map-scoped config; params loaded by Run.cs (no C# constants).",
+    "sap_per_burst": 5,
+    "period_ticks": 600,
+    "cap": "wave_sap_reward"
+  },
+  "$comment_rewards": "M3-002 tuned curve (Appendix B): waves 1–4 pinned 30/35/40/45 (M2-003); waves 5–11 re-tuned down from the old linear 30+(w−1)×6 placeholder (54/60/66/72/78/84/90 → 50/55/60/65/70/80/90; wave 8 = 65 not 72, wave 10 = 80 not 84); wave 12 absent (Victory, no reward)."
 }

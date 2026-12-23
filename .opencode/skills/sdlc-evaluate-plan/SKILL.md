@@ -10,8 +10,13 @@ artifact. Verify claims against the actual repo (read the files the plan referen
 
 ## Inputs / outputs
 
-- Read: `impl-plan.md`, `story-plan.md`, `story-evaluation.md` in `PROGRESS/stories/<story-key>/`.
-  Also scan `PROGRESS/knowledge/` for prior learnings relevant to the planned files.
+- Read `brief.md` in `PROGRESS/stories/<story-key>/` **first** if it exists —
+  it carries the GDD/ARCHITECTURE excerpts, filtered knowledge, and ACs for
+  this story; consult the full corpus only by grep or targeted read when the
+  brief doesn't answer the question. Also read `impl-plan.md`, `story-plan.md`,
+  `story-evaluation.md` in `PROGRESS/stories/<story-key>/`. If `worklog.md`
+  exists, check it for prior-run context. Grep `PROGRESS/knowledge/` for entries
+  relevant to the planned files' `systems:` tags — don't read the whole corpus.
 - Write: `impl-plan-evaluation.md` in the same directory.
 
 ## Checklist

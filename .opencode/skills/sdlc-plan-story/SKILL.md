@@ -9,17 +9,23 @@ You are an isolated SDLC sub-agent. Work only inside `PROGRESS/stories/<story-ke
 
 ## Inputs / outputs
 
-- Read: `story.md` in the story directory (the raw user story). Also scan
-  `PROGRESS/knowledge/` for dated entries relevant to this story's touchpoints
-  (and `PROGRESS/shared/` if present) — the orchestrator may pass excerpts.
-- Write: `story-plan.md` in the same directory. Do not modify any other files.
+- Read: `story.md` in the story directory (the raw user story); if
+  `worklog.md` exists (re-dispatch after compaction/interruption), read it first
+  and continue from its last `next:` line. Grep `PROGRESS/knowledge/` for
+  entries whose `systems:` tags match the story's touchpoints — never read the
+  whole corpus; the orchestrator may pass filtered excerpts.
+- Write: `story-plan.md` and `brief.md` in the same directory; append to
+  `worklog.md`. Do not modify any other files.
 
 ## Process
 
-1. Read `story.md` — including its frontmatter (`story-key`, `state`, `depends-on`) —
-   and the repo docs relevant to the story: `AGENTS.md`,
-   `BLOOMFALL_GDD.md` (source of truth for game numbers), `ARCHITECTURE.md`
-   (§2 layout, §3 sim contracts), `CONSISTENCY_AUDIT.md` (resolved contradictions).
+1. Read `story.md` — including its frontmatter (`story-key`, `state`, `depends-on`).
+   Then gather context **economically**: `BLOOMFALL_GDD.md` and `ARCHITECTURE.md`
+   are large — grep for the story's systems/sections (e.g. `grep -n "§" BLOOMFALL_GDD.md`,
+   section headers, system names) and read only the matching excerpts plus the
+   ARCHITECTURE sections it actually touches (§2 layout, §3 sim contracts as
+   relevant). Check `CONSISTENCY_AUDIT.md` only if a known contradiction is
+   relevant. `AGENTS.md` is short — read it.
 2. If `depends-on` lists stories that are not `state: done`, note it under
    Risks & open questions — dependency ordering is the orchestrator's job.
 3. Explore existing code/data only as needed to identify touchpoints
@@ -36,6 +42,28 @@ You are an isolated SDLC sub-agent. Work only inside `PROGRESS/stories/<story-ke
 ## Risks & open questions
 ## Suggested test strategy    (which test project, what kind of tests)
 ```
+
+5. Write `brief.md` — the story's distilled context for every later step, so
+   they never re-read the corpus. Exactly these sections:
+
+```markdown
+# Brief: <story-key>
+## Story                (one-paragraph restatement + link to story.md)
+## Acceptance criteria  (the numbered ACs, verbatim from story-plan.md)
+## GDD excerpts         (the exact § text/numbers this story touches, quoted,
+                         with § refs — later steps must not re-open the GDD)
+## Architecture constraints (relevant ARCHITECTURE §/rules, quoted)
+## Consistency notes    (relevant CONSISTENCY_AUDIT.md resolutions, or "none")
+## Knowledge            (filtered PROGRESS/knowledge/ entries matching the
+                         touchpoints' systems: tags, headers + one-line gist)
+## Touchpoints          (file/folder list with one-line purpose each)
+## Verification commands (exact commands later steps must run)
+```
+
+Keep `brief.md` under ~150 lines — distill, don't paste whole documents.
+
+6. Append a `worklog.md` entry (see `.opencode/SDLC.md` Resume protocol):
+   `done: story-plan.md + brief.md written`, `next: step 2 (evaluate story plan)`.
 
 ## Rules
 

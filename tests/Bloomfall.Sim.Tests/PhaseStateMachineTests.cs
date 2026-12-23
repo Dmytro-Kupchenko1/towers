@@ -8,13 +8,14 @@ using SimType = Bloomfall.Sim.Core.Sim;
 namespace Bloomfall.Sim.Tests;
 
 /// <summary>
-/// M3-001 phase state machine (GDD §4, ARCHITECTURE §3.1): Scouting → Combat →
-/// Tending cycle with a frozen sim outside Combat (zero tick advancement), the
-/// player-paced <see cref="SimType.Ready"/> resume, wave-N completion parking
-/// Tending (wave N+1 arms only on Ready), sap-only waves 5–11 completing on the
-/// SapLevel gate, the table-driven wave-4 terminal, the command phase matrix,
-/// and the over-feed counter reset at Tending entry. No new RNG streams;
-/// RunState gains no fields (AC 10).
+/// M3-001/M3-002 phase state machine (GDD §4, ARCHITECTURE §3.1): Scouting →
+/// Combat → Tending cycle with a frozen sim outside Combat (zero tick
+/// advancement), the player-paced <see cref="SimType.Ready"/> resume, wave-N
+/// completion parking Tending (wave N+1 arms only on Ready), M3-002: all 12
+/// Heartwood waves scripted — waves 5–11 complete on spawn exhaustion + leak
+/// clearance, wave 12 lands Victory via the table-driven `HasWave(wave + 1)`
+/// terminal check, the command phase matrix, and the over-feed counter reset
+/// at Tending entry. No new RNG streams; RunState gains no fields (AC 10).
 /// </summary>
 public class PhaseStateMachineTests
 {
@@ -176,10 +177,10 @@ public class PhaseStateMachineTests
         Assert.Equal(park2, run.Sim.State.WaveActiveSinceTick);
     }
 
-    // ---------- AC 3: sap-only waves 5–11 complete on the sap gate ----------
+    // ---------- AC 3: scripted waves 5–11 complete on spawn exhaustion ----------
 
     [Fact]
-    public void PhaseStateMachine_SapOnlyWave5CompletesOnSapGate_LockedUntilTendingReady()
+    public void PhaseStateMachine_ScriptedWave5CompletesOnSpawnExhaustion_LockedUntilTendingReady()
     {
         var run = MakeRun();
 
@@ -197,47 +198,44 @@ public class PhaseStateMachineTests
         Assert.Equal(2068, park4);
         Assert.Equal(4, run.Sim.State.LastRewardedWave);
 
-        // Ready arms wave 5 — sap-only: not in the wave script.
+        // Ready arms wave 5 — M3-002: scripted on Heartwood (spawn schedule,
+        // not a sap-only reward entry). Heal SapLevel: waves 1–4 drained 93
+        // (→ 7) and the scripted wave-5 drain (38 leak-only) would defeat.
         Ready(run);
         Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
         Assert.Equal(5, run.Sim.State.Wave);
-        Assert.False(run.Sim.Script!.HasWave(5));
-        Assert.Equal(54, run.Sim.WaveSapRewards[5]); // data/waves/heartwood.json
+        Assert.True(run.Sim.Script!.HasWave(5)); // scripted, not sap-only
+        Assert.Equal(50, run.Sim.WaveSapRewards[5]); // data/waves/heartwood.json
+        run.Sim.State.SapLevel = 100;
 
-        // Parked lock: drop SapLevel below the gate (54) — the gate does NOT
-        // fire while the wallet is short, and the wave stays armed in Combat
-        // (no spawns, no completion).
-        run.Sim.State.SapLevel = 10;
-        int rewardBefore = run.Sim.State.Sap.Amount;
-        run.Sim.Advance(1f); // 60 ticks
-        Assert.Equal(4, run.Sim.State.LastRewardedWave); // wave 5 not rewarded
-        Assert.Equal(RunPhase.Combat, run.Sim.State.Phase); // still armed
-        Assert.Equal(rewardBefore, run.Sim.State.Sap.Amount);
-
-        // Meet the gate → wave 5 completes on the next qualifying tick: reward
-        // granted once, park Tending.
-        run.Sim.State.SapLevel = 54;
-        run.Sim.Advance(1f / TickClock.TickRate);
+        // Scripted completion: the wave stays armed in Combat while its spawn
+        // queues run and enemies march/leak; completion lands when every queue
+        // is exhausted and the field is empty (last E-vent cinderling spawns
+        // 2068+390 = 2458 and leaks after 219 ticks of march → 2677).
+        long park5 = AdvanceUntilParked(run);
+        Assert.Equal(2677, park5);
         Assert.Equal(5, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(5, run.Sim.State.Wave); // parked, not advanced
-        Assert.Equal(rewardBefore + 54, run.Sim.State.Sap.Amount); // granted once
+        Assert.Equal(120 + 30 + 35 + 40 + 45 + 50, run.Sim.State.Sap.Amount); // granted once
+        Assert.Equal(62, run.Sim.State.SapLevel); // 100 healed − 38 wave-5 leaks
 
-        // Locked while Tending: the gate is inert (frozen — no re-evaluation).
-        long park5 = run.Sim.Tick;
+        // Locked while Tending: the completion is inert (frozen — no
+        // re-evaluation, no re-grant).
         run.Sim.Advance(1f);
         Assert.Equal(park5, run.Sim.Tick);
         Assert.Equal(5, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
 
-        // Ready re-arms: wave 6; the gate re-evaluates against the armed wave.
-        // Sap is 108+ (54 gate floor + 54 granted) ≥ the wave-6 reward (60), so
-        // wave 6 completes on the first tick after arming.
+        // Ready re-arms: wave 6 (scripted). Heal again — the wave-6 drain (60)
+        // against SapLevel 62 would leave the run one leak from defeat.
         Ready(run);
         Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
         Assert.Equal(6, run.Sim.State.Wave);
-        Assert.Equal(60, run.Sim.WaveSapRewards[6]);
-        run.Sim.Advance(1f / TickClock.TickRate);
+        Assert.Equal(55, run.Sim.WaveSapRewards[6]);
+        run.Sim.State.SapLevel = 100;
+        long park6 = AdvanceUntilParked(run);
+        Assert.Equal(3226, park6); // wave-6 completion pin
         Assert.Equal(6, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
     }
@@ -303,30 +301,41 @@ public class PhaseStateMachineTests
         Assert.True(cooldownRun.Sim.State.ToolCooldowns["sickle"] < spent);
     }
 
-    // ---------- AC 5: wave-4 terminal stays table-driven ----------
+    // ---------- AC 5: the wave-12 terminal stays table-driven ----------
 
     [Fact]
-    public void PhaseStateMachine_Wave4CompletionVictoryIsTableDriven()
+    public void PhaseStateMachine_Wave12CompletionVictoryIsTableDriven()
     {
-        // Real table: the script ends at wave 4 (waves 5–11 are sap-only reward
-        // entries). Cycle 2 pins the parked shape; Cycle 5 tightens the terminal
-        // to Phase == Victory.
+        // Real table (M3-002): all 12 Heartwood waves are scripted; the terminal
+        // check is `HasWave(wave + 1)` — wave 12 lands Victory directly. Drive
+        // the full leak-only chain with SapLevel healing at every wave-≥5 arm
+        // (the scripted drains 38–97/wave would otherwise defeat).
         var run = MakeRun();
-        AdvanceUntilParked(run); // wave 1 parks
-        Ready(run);
-        AdvanceUntilParked(run); // wave 2 parks
-        Ready(run);
-        AdvanceUntilParked(run); // wave 3 parks
-        Ready(run);
-        long park4 = AdvanceUntilParked(run); // wave 4 parks
-        Assert.Equal(2068, park4);
-        Assert.Equal(4, run.Sim.State.LastRewardedWave);
-        Assert.Equal(4, run.Sim.State.Wave); // no wave past the table end
-        Assert.False(run.Sim.Script!.HasWave(5)); // table-driven terminal check
-        Assert.Equal(RunPhase.Tending, run.Sim.State.Phase); // Cycle 2 park pin
+        long[] parks = { 309, 738, 1328, 2068, 2677, 3226, 4026, 4766, 5716, 6393, 7553 };
+        for (int wave = 1; wave <= 11; wave++)
+        {
+            long park = AdvanceUntilParked(run);
+            Assert.Equal(parks[wave - 1], park);
+            Assert.Equal(wave, run.Sim.State.LastRewardedWave);
+            Assert.Equal(wave, run.Sim.State.Wave); // parked, not advanced
+            Ready(run); // arm the next wave
+            if (run.Sim.State.Wave >= 5)
+                run.Sim.State.SapLevel = 100; // heal against the scripted drain
+        }
+        Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
+        Assert.Equal(12, run.Sim.State.Wave);
+
+        long terminal = AdvanceUntilParked(run); // wave 12 completes → Victory
+        Assert.Equal(8522, terminal);
+        Assert.Equal(12, run.Sim.State.LastRewardedWave); // gate marked (no reward)
+        Assert.Equal(12, run.Sim.State.Wave); // no wave past the table end
+        Assert.False(run.Sim.Script!.HasWave(13)); // table-driven terminal check
+        Assert.Equal(RunPhase.Victory, run.Sim.State.Phase);
+        Assert.Equal(43, run.Sim.State.SapLevel); // 100 healed − 57 wave-12 leaks
 
         // Truncated table: a script whose definitions end at wave 1 makes wave 1
         // terminal — the check is `HasWave(wave + 1)`, never a hardcoded wave.
+        // M3-002: the terminal landing is Victory (not the old Tending park).
         var truncated = MakeRun();
         truncated.Sim.Script = new WaveScript(new[]
         {
@@ -336,11 +345,12 @@ public class PhaseStateMachineTests
             }),
         });
         truncated.Sim.BeginWave();
-        AdvanceUntilParked(truncated); // single cinderling leaks → wave 1 terminal
+        long terminal1 = AdvanceUntilParked(truncated); // single cinderling leaks → wave 1 terminal
+        Assert.Equal(160, terminal1); // spawn 1 + 159-tick north march
         Assert.Equal(1, truncated.Sim.State.LastRewardedWave);
         Assert.Equal(1, truncated.Sim.State.Wave); // terminal: no wave 2
         Assert.False(truncated.Sim.Script.HasWave(2));
-        Assert.Equal(RunPhase.Tending, truncated.Sim.State.Phase);
+        Assert.Equal(RunPhase.Victory, truncated.Sim.State.Phase);
     }
 
     // ---------- AC 7: over-feed counter resets at Tending entry ----------
@@ -633,33 +643,47 @@ public class PhaseStateMachineTests
         Assert.Equal("vent_east", east.VentId);
         Assert.Equal(new[] { ("cinderling", 8), ("corruptor", 3) }, east.Composition);
 
-        // Wave-4 park (Tending, Wave = 4): the preview is wave 5 — sap-only:
-        // reward from the table, empty vent list, no failure.
+        // Wave-4 park (Tending, Wave = 4): the preview is wave 5 — M3-002:
+        // scripted on Heartwood (spawn schedule, not a sap-only entry).
         Ready(run);
         long park4 = AdvanceUntilParked(run);
         Assert.Equal(2068, park4);
         Assert.Equal(4, run.Sim.State.Wave);
         WavePreview w5 = run.Sim.PreviewNextWave();
         Assert.Equal(5, w5.WaveNumber);
-        Assert.Equal(54, w5.SapReward);
+        Assert.Equal(50, w5.SapReward); // data/waves/heartwood.json (re-tuned)
         Assert.False(w5.Pressure);
-        Assert.Empty(w5.Vents);
+        Assert.Equal(2, w5.Vents.Count); // ash_moths → vent_north, escorts → vent_east
+        VentPreview w5North = w5.Vents[0];
+        Assert.Equal("vent_north", w5North.VentId);
+        Assert.Equal(new[] { ("ash_moth", 10) }, w5North.Composition);
+        VentPreview w5East = w5.Vents[1];
+        Assert.Equal("vent_east", w5East.VentId);
+        Assert.Equal(new[] { ("cinderling", 4) }, w5East.Composition);
 
-        // Waves 5–11 are all sap-only: drive the gate chain (SapLevel stocked
-        // above every reward, 54–90), previewing each armed wave.
-        run.Sim.State.SapLevel = 200;
+        // Waves 5–11 are all scripted: drive each wave to its park (healing
+        // SapLevel at every wave-≥5 arm — the scripted drains would defeat a
+        // leak-only run), previewing each armed wave's spawn schedule.
+        Ready(run); // arms wave 5
+        run.Sim.State.SapLevel = 100; // waves 1–4 drained 93 → heal
+        Assert.Equal(5, run.Sim.State.Wave);
         for (int wave = 5; wave <= 11; wave++)
         {
-            Ready(run); // arms the sap-only wave
-            Assert.Equal(wave, run.Sim.State.Wave);
             WavePreview preview = run.Sim.PreviewNextWave(); // Combat: next = armed wave
             Assert.Equal(wave, preview.WaveNumber);
             Assert.Equal(run.Sim.WaveSapRewards[wave], preview.SapReward);
-            Assert.Empty(preview.Vents); // no spawn schedule — no failure
+            Assert.NotEmpty(preview.Vents); // scripted spawn schedule
 
-            run.Sim.Advance(1f / TickClock.TickRate); // gate met → completes on the first tick
+            long park = AdvanceUntilParked(run); // scripted completion → Tending
+            Assert.Equal(new[] { 2677, 3226, 4026, 4766, 5716, 6393, 7553 }[wave - 5], park);
             Assert.Equal(wave, run.Sim.State.LastRewardedWave);
             Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
+
+            if (wave < 11)
+            {
+                Ready(run); // arm the next scripted wave
+                run.Sim.State.SapLevel = 100; // heal against the next drain
+            }
         }
     }
 }
