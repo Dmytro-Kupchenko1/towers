@@ -158,3 +158,59 @@
   orchestrator gotcha). DreamDefinition lookup in ChooseDream scans Dreams.Dreams by
   id (no wave context needed); TryGetAfterWave used only at consumption.
 - next: cycle 3.
+
+## 2026-12-24 — step 5 orchestrator (cycle 2 verified)
+
+- done: cycle 2 green (split) — RED 64427f3 (6 runtime-red tests), GREEN 87581be
+  (GameCommandDream.cs, ReadyRejection.DreamPending, RunState.PendingDreamId/DreamChoices,
+  Sim step-5b consumption + ChooseDream D7 order + ReadyCommand gate). DreamTests 10/10,
+  Sim.Tests 272/272, Game.Tests 34/34, DreamEvents regression + PhaseStateMachine green.
+- next: cycle 3.
+
+## 2026-12-24 — step 5 Cycle 3 RED (sdlc-test-implementer)
+
+- done: cycle 3 red (assertion-red, tests/Bloomfall.Sim.Tests/DreamTests.cs).
+- Provenance: subject PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-plan.md;
+  subject-revision 7d2af0c + 732584e3. Branch sdlc/M3-005-dream-framework-three-dreams.
+- Files: EXTEND tests/Bloomfall.Sim.Tests/DreamTests.cs (+7 tests: the six effect pins
+  DreamA_OptionA_Sap20 / DreamA_OptionB_Growth1_Fertility10 / DreamB_OptionA_RevealWave7Plus /
+  DreamB_OptionB_ExtraSamples2 / DreamC_OptionA_SapLevel15 / DreamC_OptionB_EnragedParams +
+  FeralCap_Default3_Enraged4; + helpers ResetModifiers/SetModifier/ModifierValue/ModifierInt/
+  ModifierDouble/ModifierBool/RunModifiersType (static reflection) + DriveToDreamPark — fresh
+  run driven to the dream-wave park, interim dream parks choose "A", target option chosen at
+  the target wave via a beforeTargetChoice hook for pre-reads/normalization). RunModifiers_
+  Defaults now starts with ResetModifiers() so the static-default pin is order-independent
+  against cycle-3 static writes.
+- Statics handling: every effect test resets the D4 defaults BEFORE driving and in a finally
+  AFTER (statics leak in-process — cycle-1/2 orchestrator gotcha).
+- Verify: `dotnet test tests/Bloomfall.Sim.Tests --filter "FullyQualifiedName~DreamTests"`
+  → Failed: 7, Passed: 10 (cycle-1/2's ten stay green). All seven new tests fail on the
+  missing effect application (ChooseDream records + clears pending only — cycle-2 scope):
+  - DreamA_OptionA_Sap20: wallet stays 120 (expected 140 after Sap.Grant(20); wallet
+    normalized to starting_sap 120 at the wave-2 park so the pin is literal 120→140).
+  - DreamA_OptionB_Growth1_Fertility10: Fertility stays 0.2 (expected 0.3); GrowthStageBonus
+    0 (expected 1); FertilityStartShift 0 (expected 0.10).
+  - DreamB_OptionA_RevealWave7Plus: RevealWave7PlusCompositions false (expected true).
+  - DreamB_OptionB_ExtraSamples2: SporeThiefExtraSamples 0 (expected 2).
+  - DreamC_OptionA_SapLevel15: SapLevel delta 0 (expected +15, 28→43); HeartwoodSapLevelBonus
+    0 (expected 15).
+  - DreamC_OptionB_EnragedParams: EnragedSoloist false (expected true); StartHpFraction 0
+    (0.4); RewriteCount 3 (4); SeedPayout 3 (5); FeralCap 3 (4).
+  - FeralCap_Default3_Enraged4: fresh-run FeralCap == 3 passes (static default); the red is
+    the after-choice == 4 assert (stays 3).
+- Full suite: 279 total, 272 passed (all pre-existing tests green — no static-leak collateral),
+  7 failed = exactly the new cycle-3 tests.
+- GREEN targets (per plan D11, data order within one option): Sim.ChooseDream applies effects
+  after recording the choice — sap_grant → State.Sap.Grant(amount) immediate;
+  fertility_start_shift → State.Fertility.Add(value) (clamped) + Modifiers.FertilityStartShift
+  = value; sap_level_bonus → State.SapLevel += value + Modifiers.HeartwoodSapLevelBonus +=
+  value; growth_stage_bonus/reveal_wave_7_plus/spore_thief_extra_samples/soloist_*/feral_cap →
+  matching Modifiers members; any soloist effect sets Modifiers.EnragedSoloist = true.
+  Pure arithmetic/table lookup, no RNG, no transcendentals. Effects read from the DreamScript
+  catalog definition (Dreams.Dreams scan already in ChooseDream).
+- gotchas: wallet normalization in DreamA_OptionA_Sap20 (wave rewards 30+35 bank before the
+  wave-2 park — the test sets State.Sap.Amount = 120 at the park so the pin is 120→140);
+  SapLevel delta read via beforeTargetChoice hook at the wave-10 park (immune to ArmSapLevel
+  arming + leak damage); FeralCap_Default3_Enraged4's fresh-run assert passes at RED by design
+  (static default is 3) — its red is the after-choice == 4.
+- next: cycle 3 green.

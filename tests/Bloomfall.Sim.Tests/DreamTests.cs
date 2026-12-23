@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Reflection;
 using System.Text.Json;
@@ -37,6 +38,18 @@ namespace Bloomfall.Sim.Tests;
 /// wave-driving harness mirrors WaveDirectorTests (golden-map data root,
 /// seed 1234, SapTricklePerSecond = 0, leak-only parks, ArmSapLevel on
 /// waves 5+) and drives with the ungated internal <c>sim.Ready()</c> (D1).
+///
+/// Cycle 3 (AC 4/AC 5): effect pins for all six dream options + the feral
+/// cap. Each test resets the STATIC RunModifiers members to their D4
+/// defaults before driving (statics leak across tests in-process — cycle-1
+/// orchestrator gotcha) and resets again after, so the cycle-1/2 pins
+/// (RunModifiers_Defaults) stay order-independent. The assertions pin the
+/// D11 application: sap_grant → immediate <c>State.Sap.Grant</c> wallet
+/// (120 → 140), fertility_start_shift → immediate <c>Fertility.Add</c>
+/// (0.2 → 0.3) + FertilityStartShift 0.10 (D2), sap_level_bonus → immediate
+/// SapLevel +15 + HeartwoodSapLevelBonus 15, the rest modifier-only; any
+/// soloist effect sets EnragedSoloist. RED while ChooseDream only records
+/// the choice (cycle-2 scope) — effects do nothing yet.
 /// </summary>
 public class DreamTests
 {
@@ -227,6 +240,7 @@ public class DreamTests
         // D4 defaults: FeralCap 3, SoloistRewriteCount 3, SoloistSeedPayout 3;
         // everything else zero/false (D8). Dream C Option B will override to
         // 4/4/5 + StartHpFraction 0.4 (Cycle 3 pin).
+        ResetModifiers(); // statics leak across tests — pin the defaults explicitly
         Type? type = ResolveSimType("Bloomfall.Sim.Waves.RunModifiers");
         Assert.NotNull(type); // Cycle 1 RED: type does not exist yet (plan).
         object instance = Activator.CreateInstance(type!)!;
@@ -602,5 +616,230 @@ public class DreamTests
         Assert.Equal(RunPhase.Combat, sim.State.Phase);
         Assert.Equal(3, sim.State.Wave);
         Assert.Equal(parkTick, sim.State.WaveActiveSinceTick); // re-anchored at the resume tick
+    }
+
+    // ---------- Cycle 3 (AC 4/AC 5): effect pins + feral cap ----------
+
+    /// <summary>RunModifiers is a static-member class (cycle-1 GREEN; forced by
+    /// the fixed reflective cycle-1 tests). Statics LEAK across tests
+    /// in-process — reset the D4 defaults before AND after every effect test
+    /// (orchestrator gotcha, cycle 2 worklog).</summary>
+    private static Type RunModifiersType()
+    {
+        Type? type = ResolveSimType("Bloomfall.Sim.Waves.RunModifiers");
+        Assert.NotNull(type); // exists since cycle-1 GREEN
+        return type!;
+    }
+
+    private static void SetModifier(string name, object value)
+    {
+        PropertyInfo? prop = RunModifiersType().GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+        Assert.NotNull(prop);
+        prop!.SetValue(null, value); // statics: null instance
+    }
+
+    /// <summary>D4 defaults: FeralCap 3, SoloistRewriteCount 3,
+    /// SoloistSeedPayout 3; everything else zero/false (D8).</summary>
+    private static void ResetModifiers()
+    {
+        SetModifier("FertilityStartShift", 0.0);
+        SetModifier("GrowthStageBonus", 0);
+        SetModifier("RevealWave7PlusCompositions", false);
+        SetModifier("SporeThiefExtraSamples", 0);
+        SetModifier("HeartwoodSapLevelBonus", 0);
+        SetModifier("SoloistStartHpFraction", 0.0);
+        SetModifier("SoloistRewriteCount", 3);
+        SetModifier("SoloistSeedPayout", 3);
+        SetModifier("FeralCap", 3);
+        SetModifier("EnragedSoloist", false);
+    }
+
+    private static object? ModifierValue(string name) => GetMember(RunModifiersType(), null, name);
+    private static int ModifierInt(string name) => Convert.ToInt32(ModifierValue(name));
+    private static double ModifierDouble(string name) => Convert.ToDouble(ModifierValue(name));
+    private static bool ModifierBool(string name) => (bool)ModifierValue(name)!;
+
+    /// <summary>Fresh run driven to <paramref name="targetWave"/>'s Tending
+    /// park (dream wave 2/6/10 per D6) with the target option chosen there.
+    /// Earlier dream parks en route choose option "A" (their effects don't
+    /// touch the asserted fields once statics are reset). Mirrors the proven
+    /// PendingWiring harness: seed 1234, golden data root, leak-only parks,
+    /// ungated sim.Ready() between waves, ArmSapLevel on waves 5+.
+    /// <paramref name="beforeTargetChoice"/> runs at the target park just
+    /// before the choice (wallet/SapLevel/Fertility normalization + pre-reads).</summary>
+    private static SimType DriveToDreamPark(int targetWave, string targetOptionId,
+        Action<SimType>? beforeTargetChoice = null)
+    {
+        Assert.Contains(targetWave, new[] { 2, 6, 10 }); // dream waves only
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        AdvanceUntilPark(sim); // wave-1 park: no dream (NoPending pins this)
+        sim.Ready();
+
+        while (sim.State.Wave < targetWave)
+        {
+            AdvanceUntilPark(sim); // park at the current wave
+            if (sim.State.PendingDreamId != "") // non-target dream park (waves 2/6 en route)
+            {
+                var interim = ChooseDream(sim, PendingDreamId(sim), "A");
+                Assert.True(OutcomeOk(interim), OutcomeRejection(interim));
+            }
+            sim.Ready();
+            ArmSapLevel(sim);
+        }
+
+        AdvanceUntilPark(sim); // park at the target wave
+        Assert.Equal(targetWave, sim.State.Wave);
+        Assert.NotEqual("", PendingDreamId(sim)); // target wave is a dream wave (D6)
+        beforeTargetChoice?.Invoke(sim);
+        var choice = ChooseDream(sim, PendingDreamId(sim), targetOptionId);
+        Assert.True(OutcomeOk(choice), OutcomeRejection(choice));
+        Assert.Equal("", PendingDreamId(sim)); // D7 step 5: choice clears pending
+        return sim;
+    }
+
+    [Fact]
+    public void DreamA_OptionA_Sap20()
+    {
+        // AC 4 (D11): sap_grant is an IMMEDIATE wallet mutation —
+        // State.Sap.Grant(20). Normalize the wallet to starting_sap 120
+        // (data/economy starting_sap) at the wave-2 park so the pin is the
+        // literal 120 → 140 (wave rewards banked before the choice are
+        // normalized away; trickle is Combat-only, frozen in Tending).
+        ResetModifiers();
+        try
+        {
+            SimType sim = DriveToDreamPark(2, "A", s => s.State.Sap.Amount = 120);
+            Assert.Equal(140, sim.State.Sap.Amount); // RED at cycle-3 start: stays 120
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamA_OptionB_Growth1_Fertility10()
+    {
+        // AC 4 + D2: growth_stage_bonus 1 → Modifiers.GrowthStageBonus == 1;
+        // fertility_start_shift 0.10 → immediate State.Fertility.Add (0.2 → 0.3,
+        // clamped) AND Modifiers.FertilityStartShift == 0.10 (queryable).
+        ResetModifiers();
+        try
+        {
+            double fertilityBefore = 0;
+            SimType sim = DriveToDreamPark(2, "B", s => fertilityBefore = s.State.Fertility.Value);
+            Assert.Equal(0.2, fertilityBefore, 9); // starting_fertility 0.2 (data)
+            Assert.Equal(0.3, sim.State.Fertility.Value, 9); // RED: stays 0.2
+            Assert.Equal(1, ModifierInt("GrowthStageBonus")); // RED: 0
+            Assert.Equal(0.10, ModifierDouble("FertilityStartShift"), 9); // RED: 0
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamB_OptionA_RevealWave7Plus()
+    {
+        // AC 4: reveal_wave_7_plus → Modifiers.RevealWave7PlusCompositions = true
+        // (modifier-only, D11). Dream B parks at wave 6.
+        ResetModifiers();
+        try
+        {
+            DriveToDreamPark(6, "A");
+            Assert.True(ModifierBool("RevealWave7PlusCompositions")); // RED: false
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamB_OptionB_ExtraSamples2()
+    {
+        // AC 4: spore_thief_extra_samples → Modifiers.SporeThiefExtraSamples = 2
+        // (modifier-only; consumer M3-004 drop rules, D4).
+        ResetModifiers();
+        try
+        {
+            DriveToDreamPark(6, "B");
+            Assert.Equal(2, ModifierInt("SporeThiefExtraSamples")); // RED: 0
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamC_OptionA_SapLevel15()
+    {
+        // AC 4 (D11): sap_level_bonus 15 → immediate State.SapLevel += 15 AND
+        // Modifiers.HeartwoodSapLevelBonus += 15 (queryable). Dream C parks at
+        // wave 10; the delta is read at the park (pre-choice), immune to the
+        // ArmSapLevel arming and leak damage en route.
+        ResetModifiers();
+        try
+        {
+            int sapLevelBefore = 0;
+            SimType sim = DriveToDreamPark(10, "A", s => sapLevelBefore = s.State.SapLevel);
+            Assert.Equal(sapLevelBefore + 15, sim.State.SapLevel); // RED: no delta
+            Assert.Equal(15, ModifierInt("HeartwoodSapLevelBonus")); // RED: 0
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void DreamC_OptionB_EnragedParams()
+    {
+        // AC 4 (D11): the curse option sets EnragedSoloist = true (any soloist
+        // effect) + SoloistStartHpFraction 0.4, SoloistRewriteCount 4,
+        // SoloistSeedPayout 5, FeralCap 4 — all modifier-only (consumers
+        // M6-001/M5-001, D4 queryable-only).
+        ResetModifiers();
+        try
+        {
+            DriveToDreamPark(10, "B");
+            Assert.True(ModifierBool("EnragedSoloist")); // RED: false
+            Assert.Equal(0.4, ModifierDouble("SoloistStartHpFraction"), 9); // RED: 0
+            Assert.Equal(4, ModifierInt("SoloistRewriteCount")); // RED: 3
+            Assert.Equal(5, ModifierInt("SoloistSeedPayout")); // RED: 3
+            Assert.Equal(4, ModifierInt("FeralCap")); // RED: 3
+        }
+        finally
+        {
+            ResetModifiers();
+        }
+    }
+
+    [Fact]
+    public void FeralCap_Default3_Enraged4()
+    {
+        // AC 5: a fresh run reads Modifiers.FeralCap == 3 (D4 default); after
+        // Dream C Option B it reads 4. Queryable + serializable only — the
+        // Feral system consumer lands M5-001. The fresh-run assert passes even
+        // at cycle-3 RED (the static default is 3); the red is the after-choice
+        // == 4 assert.
+        ResetModifiers();
+        try
+        {
+            int feralCapAtPark = 0;
+            DriveToDreamPark(10, "B", s => feralCapAtPark = ModifierInt("FeralCap"));
+            Assert.Equal(3, feralCapAtPark); // fresh-run default (D4)
+            Assert.Equal(4, ModifierInt("FeralCap")); // RED: stays 3
+        }
+        finally
+        {
+            ResetModifiers();
+        }
     }
 }
