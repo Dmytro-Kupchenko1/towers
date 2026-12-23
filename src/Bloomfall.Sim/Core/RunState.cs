@@ -146,4 +146,20 @@ public sealed class RunState
     /// envelope wholesale (D3). Consumers read <c>State.Modifiers.*</c>.
     /// </summary>
     public RunModifiers Modifiers { get; set; } = new();
+
+    /// <summary>
+    /// Pending dream id (M3-005 D10): set at dream-wave completion (step 5b,
+    /// behind the once-per-wave reward gate) from the DreamScript catalog;
+    /// "" = none pending. Cleared by <c>Sim.ChooseDream</c> (D7 step 5); the
+    /// ReadyCommand seam blocks while non-empty (D1). Fully serializable
+    /// (mercy checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public string PendingDreamId { get; set; } = "";
+
+    /// <summary>
+    /// Dream choices recorded this run (M3-005 D7 step 5): dream id → chosen
+    /// option id (A/B). One entry per resolved dream. Fully serializable
+    /// (mercy checkpoint/replay, ARCHITECTURE §1).
+    /// </summary>
+    public Dictionary<string, string> DreamChoices { get; set; } = new();
 }

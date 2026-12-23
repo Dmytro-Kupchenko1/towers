@@ -133,3 +133,28 @@
   stays runtime-red; choices in tests are all "A" (no effects in cycle 2 → no divergence
   from the M3-002 determinism pin).
 - next: cycle 2 green.
+
+## 2026-12-24 — step 5 Cycle 2 GREEN (sdlc-code-implementer)
+
+- done: cycle 2 green (DreamTests 10/10; full Sim.Tests 272/272; Game.Tests 34/34; build 0 errors).
+- Files: NEW src/Bloomfall.Sim/Core/GameCommandDream.cs (GameCommandChooseDream record
+  struct + DreamRejection { None, PhaseIllegal, NoPendingDream, UnknownDream,
+  UnknownOption, AlreadyChosen } + DreamOutcome — GameCommandReady.cs shape/naming);
+  GameCommandReady.cs ReadyRejection += DreamPending (additive); RunState +=
+  PendingDreamId ("" default) + DreamChoices (Dictionary<string,string>, serializable,
+  additive); Sim.cs: step-5b catalog consumption right after DreamEvents.Add
+  (Dreams.TryGetAfterWave(State.Wave) → PendingDreamId; null-Dreams skip), ChooseDream
+  handler with D7 first-failure order (phase → pending/AlreadyChosen vs NoPendingDream →
+  UnknownDream → UnknownOption → record choice + clear pending; effects/codex land
+  cycles 3/4), ReadyCommand gate Tending + pending != "" → DreamPending (internal
+  Ready() ungated, D1). No data/ changes → no SyncData.
+- Verify: DreamTests filter 10/10 (all six cycle-2 tests green); pinned regressions
+  WaveDirectorTests.DreamEvents_OnlyAfterWaves2610 1/1 + PhaseStateMachineTests 11/11;
+  dotnet build BLOOMFALL.sln 0 errors; full Sim.Tests 272/272 (266 + 6 new);
+  Game.Tests 34/34.
+- gotchas for cycle 3: ChooseDream currently records + clears pending only — effect
+  application (D11, data order, sap_grant immediate via State.Sap.Grant, RunModifiers
+  statics) lands here; statics leak across tests → reset defaults first (cycle-1
+  orchestrator gotcha). DreamDefinition lookup in ChooseDream scans Dreams.Dreams by
+  id (no wave context needed); TryGetAfterWave used only at consumption.
+- next: cycle 3.

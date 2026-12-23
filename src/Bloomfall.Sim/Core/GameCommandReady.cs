@@ -9,13 +9,16 @@ public readonly record struct GameCommandReady();
 
 /// <summary>
 /// First-failure rejection reason for Ready. Validation order is pinned in
-/// <c>Sim.ReadyCommand</c>: phase only — Tending is the only legal phase
-/// (deterministic first-failure reason, mirroring <see cref="PlantRejection"/>).
+/// <c>Sim.ReadyCommand</c>: phase — Tending is the only legal phase — then the
+/// M3-005 dream gate (D1): a pending dream blocks the seam until
+/// <c>Sim.ChooseDream</c> resolves it (deterministic first-failure reason,
+/// mirroring <see cref="PlantRejection"/>).
 /// </summary>
 public enum ReadyRejection
 {
     None,
     PhaseIllegal,
+    DreamPending,
 }
 
 /// <summary>Result of a Ready command: ok flag + first-failure rejection + human-readable detail.</summary>
