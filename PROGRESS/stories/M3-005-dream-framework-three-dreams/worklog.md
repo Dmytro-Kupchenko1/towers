@@ -57,3 +57,24 @@
   reflective tests — exact field/record names matter); RunState.Modifiers; Run.cs
   loads dreams LAST, wires sim.Dreams.
 - next: cycle 1 green.
+
+## 2026-12-24 00:30 — step 5 Cycle 1 GREEN (sdlc-code-implementer)
+
+- done: cycle 1 green (DreamTests 4/4; full Sim.Tests 266/266; Game.Tests 34/34; build 0 errors).
+- Files: data/dreams/heartwood.json populated (3 dreams per D6; option kind boon/curse
+  per GDD line 183/544 — Dream C B is the curse; option texts unpinned by tests);
+  src/Bloomfall.Sim/Waves/RunModifiers.cs (NEW — D8 members are STATIC auto-properties:
+  DreamTests.GetMember resolves with a null instance in Data_EffectIdsResolveInRunModifiers;
+  instance members throw TargetException there); DreamScript.cs (NEW — D9 records
+  DreamDefinition/DreamOption/DreamEffect + Load fail-fast: dream_file_missing /
+  json_parse / dream_field_missing / effects_missing / option_object rules);
+  RunState.Modifiers additive; Sim.Dreams property (null on hand-built Sims);
+  Run.cs loads dreams LAST (after tools) and wires sim.Dreams.
+- Deviation: plan assumed partial roots never reach dreams — false: EconomyTests
+  MakeTempDataRoot + ToolBeltTests copy everything through tools.json (no dreams/ dir).
+  Run.cs now treats the catalog OPTIONAL at the wiring level (missing file →
+  sim.Dreams stays null, same seam as Script/Director); DreamScript.Load keeps the
+  fail-fast missing-file contract that DreamTests.DreamScript_LoadFailsFast pins.
+  RunDataRootTests partial roots (stop before tools) unaffected.
+- SyncData run (data/ changed → src/Bloomfall.Game/res/data synced).
+- next: cycle 2.

@@ -1,5 +1,6 @@
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Waves;
 
 namespace Bloomfall.Sim.Core;
 
@@ -137,4 +138,12 @@ public sealed class RunState
     /// Feral mutation lands M5-001. Fully serializable.
     /// </summary>
     public bool OverfeedTriggered { get; set; }
+
+    /// <summary>
+    /// Dream-choice run modifiers (M3-005 D8): dream effects plus queryable
+    /// future-system parameters (feral cap, Enraged Soloist, Spore Thief extra
+    /// samples — D4). Additive trailing property; rides the checkpoint v1
+    /// envelope wholesale (D3). Consumers read <c>State.Modifiers.*</c>.
+    /// </summary>
+    public RunModifiers Modifiers { get; set; } = new();
 }

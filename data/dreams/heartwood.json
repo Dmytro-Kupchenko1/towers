@@ -1,4 +1,78 @@
 {
-  "$comment": "Heartwood dream script (GDD Appendix B): 3 dreams, option effects (boons/curses/Codex lore). TODO: populate.",
-  "dreams": []
+  "$comment": "Heartwood dream script (GDD Appendix B): 3 dreams (waves 2/6/10), two options (A/B) each; option kinds are boon/curse (GDD line 183), effects carry the ten canonical D6 effect ids (ARCHITECTURE §9). Dream C Option B is the curse (GDD line 544).",
+  "dreams": [
+    {
+      "id": "ash_snow",
+      "after_wave": 2,
+      "text": "I dreamt of ash falling like snow.",
+      "options": [
+        {
+          "id": "A",
+          "kind": "boon",
+          "text": "Plant something that hates silence.",
+          "effects": [
+            { "type": "sap_grant", "value": 20 }
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "boon",
+          "text": "Feed the roots what falls.",
+          "effects": [
+            { "type": "growth_stage_bonus", "value": 1 },
+            { "type": "fertility_start_shift", "value": 0.10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backwards_voice",
+      "after_wave": 6,
+      "text": "I dreamt of a voice singing my name backwards.",
+      "options": [
+        {
+          "id": "A",
+          "kind": "boon",
+          "text": "See what comes before it sings.",
+          "effects": [
+            { "type": "reveal_wave_7_plus", "value": 1 }
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "boon",
+          "text": "Take what the thief carries.",
+          "effects": [
+            { "type": "spore_thief_extra_samples", "value": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "do_you_remember",
+      "after_wave": 10,
+      "text": "I dreamt I was afraid. Do you remember that?",
+      "options": [
+        {
+          "id": "A",
+          "kind": "boon",
+          "text": "Remember the light before the fear.",
+          "effects": [
+            { "type": "sap_level_bonus", "value": 15 }
+          ]
+        },
+        {
+          "id": "B",
+          "kind": "curse",
+          "text": "Let the Soloist remember it too.",
+          "effects": [
+            { "type": "soloist_start_hp_fraction", "value": 0.4 },
+            { "type": "soloist_rewrite_count", "value": 4 },
+            { "type": "soloist_seed_payout", "value": 5 },
+            { "type": "feral_cap", "value": 4 }
+          ]
+        }
+      ]
+    }
+  ]
 }

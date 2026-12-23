@@ -36,6 +36,13 @@ public sealed class Sim
     /// </summary>
     public WaveDirector? Director { get; set; }
 
+    /// <summary>
+    /// The dream catalog (M3-005 D9): dream definitions loaded from
+    /// data/dreams/heartwood.json, wired by Run.cs (loads LAST, after tools).
+    /// Null on hand-built test Sims, like <see cref="Script"/>/<see cref="Director"/>.
+    /// </summary>
+    public DreamScript? Dreams { get; set; }
+
     /// <summary>Transient dream-trigger events (M3-002 AC 4, GDD Dreams table):
     /// appended by step (5b) when a `dream: true` scripted wave completes (waves
     /// 2/6/10 on Heartwood), once per wave behind the reward one-shot gate.
