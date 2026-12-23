@@ -1,6 +1,6 @@
 ---
 story-key: M3-003-runstate-snapshot-restore
-state: todo
+state: in progress
 depends-on: [M3-002-wave-director-twelve-waves]
 ---
 
