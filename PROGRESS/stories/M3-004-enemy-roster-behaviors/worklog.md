@@ -352,3 +352,34 @@
 - deviation: plan criterion "wave 1 cleared, wave 2 active present" is unreachable on UNPATCHED Boot — wave completion parks Tending (wave 1 leak-only completion happens at tick ~309: 6 cinderlings, last spawn due 150 + 8-tile march at 3.0 t/s ≈ tick 309; sim then parks, Tick stops, no Ready input exists in Boot — documented M3-002 gap, plan's own out-of-scope BACKLOG-005 note). The underlying behavior IS proven: sim reached wave-1 completion (park at ~309 = Tending), and the literal advance line is proven on the real binary in TC-09 ("wave 1 cleared, wave 2 active" present there). Plan-arithmetic gap, not a game bug.
 - evidence: evidence/TC-11-smoke.log. Boot.cs confirmed clean (git status).
 - next: write test-report.md (all 11 cases done).
+
+## 2026-12-23 22:33 — step 7 (review, commit, PR)
+- done: review.md written — **APPROVED**. Diff cc40fb9..HEAD (29 files
+  +2870/−64) matches impl-plan pinned decisions 1–8 one-for-one (armor math,
+  flying dispatch via cached statics, burrower latch, thief
+  steal/flee/carry + FleeStep, ResolveDrops drops-stream-only + cap-6→5-
+  compost, hits_air anti-air, checkpoint 17→19 + carry restore, determinism
+  pins). No BLOCKER/MAJOR; 2 NITs recorded (EOF newlines — repo pattern;
+  missing 6b worklog entry for test-report.md creation — covered here).
+  QA deviations D1–D9 sanity-checked: all plan-arithmetic/environment
+  artifacts, none hides an AC violation (D1 rack prefix correct per C9; D4
+  wave-advance line proven in TC-09 instead).
+- Verification re-run: build 0W/0E; Sim 262 / Game 34 / Tool 57 pass — exact
+  counts match impl-report + test-report (TC-08). SyncData parity verified
+  (data/ == res/data/). No .tscn in diff. Smoke gate not re-run at step 7 —
+  no code changed since step 5 (docs/QA artifacts only); step 5 + TC-09/TC-11
+  evidence stands. CI `gh pr checks` once at 22:32: build-test / data-sync /
+  godot-boot all pending — not waited on (`in test` is the orchestrator's).
+- Commits: c6b7cb2 (chore(progress): QA artifacts — test-plan.md,
+  test-report.md, evidence/ ×19, pipeline.json, story.md + INDEX.md board
+  transitions, worklog) + this review/worklog commit. Pre-existing: 74a49c9,
+  6959785 (branch point cc40fb9).
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/16 (base main; standard
+  SDLC description incl. "Manual checks for the reviewer" section linking
+  test-report.md + evidence dir).
+- Note: QA worklog timestamps (22:35–22:50) run ahead of the real clock
+  (22:33 at dispatch) — entries kept as written; ordering within the file is
+  intact.
+- State: no board transition by step 7 (board rules) — awaiting-CI `in test`
+  transition is the orchestrator's.
+- next: none (step 7 complete).
