@@ -2,6 +2,7 @@
 story-key: M3-005-dream-framework-three-dreams
 state: in progress
 depends-on: [M3-002-wave-director-twelve-waves]
+branch: sdlc/M3-005-dream-framework-three-dreams
 ---
 
 # User Story: Dream framework — 3 Heartwood dreams with option effects
