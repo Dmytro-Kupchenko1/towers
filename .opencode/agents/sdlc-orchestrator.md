@@ -21,19 +21,32 @@ create the story folder, dispatch sub-agents, enforce gates, loop or escalate.
 | 2 | Evaluate story | `sdlc-evaluator` | `sdlc-evaluate-story` | `story.md`, `story-plan.md` | `story-evaluation.md` |
 | 3 | Draft TDD implementation plan | `sdlc-planner` | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` | `impl-plan.md` |
 | 4 | Evaluate implementation plan | `sdlc-evaluator` | `sdlc-evaluate-plan` | `impl-plan.md` + inputs | `impl-plan-evaluation.md` |
-| 5 | Implement (TDD) | `sdlc-implementer` | `sdlc-implement` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
+| 5 | Implement (TDD) | `sdlc-implement-orchestrator` (split) or `sdlc-implementer` (solo) | `sdlc-implement` / `sdlc-implement-cycle` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
 | 6a | Draft manual test plan | `sdlc-planner` | `sdlc-test-plan` | `story-plan.md`, `impl-plan.md`, `impl-report.md` | `test-plan.md` |
 | 6b | Execute manual QA | `sdlc-qa` | `sdlc-manual-test` | `test-plan.md` + `impl-report.md` | `test-report.md` + `bugs/` + evidence in `PROGRESS/shared/<story-key>/` |
 | 7 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + `test-report.md` + plan | `review.md` |
 
 All artifacts live in `PROGRESS/stories/<story-key>/`.
 
+**Step 5 mode:** full lane with ≥4 TDD cycles (count from `impl-plan.md`) →
+dispatch `sdlc-implement-orchestrator` (skill `sdlc-implement`); it runs the
+plan cycle-by-cycle with two workers per cycle (`sdlc-test-implementer` = RED,
+`sdlc-code-implementer` = GREEN, skill `sdlc-implement-cycle`) plus a finish
+dispatch for verification + `impl-report.md`. Fast lane, or ≤3 cycles →
+dispatch `sdlc-implementer` (skill `sdlc-implement-cycle` role `solo`); it runs
+every cycle alone, then finishes. In split mode, compute the step-5
+provenance values once at dispatch (HEAD sha + impl-plan hash, first 8 hex)
+and pass them through — every cycle dispatch carries the same values.
+
 The dedicated agents carry least-privilege permissions (`.opencode/agents/`):
 `sdlc-planner` writes only to story dirs, `sdlc-evaluator` is read-only apart
-from its evaluation artifact (no shell), `sdlc-implementer`/`sdlc-qa`/`sdlc-reviewer`
-have full code/shell access (`sdlc-qa` verifies without committing). If a dedicated
-agent is unavailable, fall back to `general` and state the fallback in the story's
-impl-report/review.
+from its evaluation artifact (no shell), `sdlc-test-implementer` writes
+`tests/**` only (RED half), `sdlc-code-implementer` writes `src/**` + `data/**`
+only (GREEN half + finish; never test files), and
+`sdlc-implement-orchestrator`/`sdlc-implementer`/`sdlc-qa`/`sdlc-reviewer`
+have full code/shell access (`sdlc-qa` verifies without committing). If a
+dedicated agent is unavailable, fall back to `general` and state the fallback
+in the story's impl-report/review.
 
 ## Lanes
 
@@ -47,7 +60,7 @@ impl-report/review.
 
 At intake, propose the fast lane and **confirm with the user**. If accepted, add
 `lane: fast` to the story frontmatter and run: intake → one `sdlc-implementer`
-dispatch (`sdlc-implement` skill; the agent writes failing tests first if behavior
+dispatch (`sdlc-implement-cycle` skill, role `solo`; the agent writes failing tests first if behavior
 changes, then implements, then writes `impl-report.md`) → step 7 review/commit/PR.
 Steps 1–4 and 6a–6b are skipped; the headless smoke gate (in steps 5 and 7) is the
 only QA. If the implementer reports the scope grew beyond the eligibility criteria,
@@ -140,7 +153,7 @@ manifest, so an interrupted or compacted session never re-derives state:
      updates automatically). When the human answers, restore the pre-escalation
      state and resume at that step.
 3. **Dispatch.** For each step, launch the dedicated agent from the pipeline table
-   (`sdlc-planner`, `sdlc-evaluator`, `sdlc-implementer`, `sdlc-reviewer`; fall back
+   (`sdlc-planner`, `sdlc-evaluator`, `sdlc-implement-orchestrator` or `sdlc-implementer` per the step-5 mode rule, `sdlc-reviewer`; fall back
    to `general` if unavailable) with a prompt containing:
    - the story id, lane (`full`/`fast`), and artifact directory,
    - the exact skill id to load via the `skill` tool first,
