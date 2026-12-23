@@ -113,3 +113,6 @@
 - next: cycle 10
 - done: cycle 10 green — Api_CallableWithoutInternals (reflection: full public M6-002 surface, end-to-end capture/hash/restore) + ArchitectureTests.CheckpointApi_HasNoGodotTypes (serialized graph resolves only to System.*/Bloomfall.Sim.*).
 - next: full verification (build + 3 test projects + headless smoke), commit, impl-report.
+- done: step 5 verification — build 0 errors; Sim 241 / Game 34 / Tool 57 tests pass; headless smoke clean (0 SCRIPT ERROR, sim ticking).
+- done: commits 214f529 (steps 1–4 artifacts) + bb10b12633b8308756ec3b2d51bb22b56f623876 (implementation); impl-report.md written.
+- next: step 6 (manual test plan + QA) on branch sdlc/M3-003-runstate-snapshot-restore.
