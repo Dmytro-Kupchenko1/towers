@@ -1,11 +1,11 @@
 {
   "story-key": "M3-004-enemy-roster-behaviors",
   "lane": "full",
-  "state": "in progress",
+  "state": "done",
   "branch": "sdlc/M3-004-enemy-roster-behaviors",
-  "head": "6959785",
-  "pr": null,
-  "updated-at": "2026-12-23 22:05",
+  "head": "10edd4e",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/16",
+  "updated-at": "2026-12-23 22:45",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/story-plan.md", "subject-revision": "cc40fb9 + d301fafc", "loops": 0, "at": "2026-12-23 19:40" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/story-evaluation.md", "subject-revision": "cc40fb9 + d301fafc + 9e1f4784", "loops": 0, "at": "2026-12-23 19:46" },
@@ -14,6 +14,6 @@
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/impl-report.md", "subject-revision": "cc40fb9 + 8a27ea32", "loops": 0, "at": "2026-12-23 21:27" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/test-plan.md", "subject-revision": "6959785 + 9e1f4784 + 8a27ea32 + a4319aed", "loops": 0, "at": "2026-12-23 21:44" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/test-report.md", "subject-revision": "6959785 + 1a234af9 + a4319aed", "loops": 0, "at": "2026-12-23 21:18" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "6959785 + 8a27ea32 + a4319aed + deb47d4c", "loops": 0, "at": "2026-12-23 22:05" }
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/review.md", "subject-revision": "6959785 + 8a27ea32 + a4319aed + deb47d4c", "loops": 0, "at": "2026-12-23 22:32" }
   }
 }
