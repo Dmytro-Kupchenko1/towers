@@ -42,6 +42,20 @@ public sealed class RunState
     /// <summary>Compost wallet (§7). From corpse decay/harvest and Maw eating (later stories); default 0 (Appendix B).</summary>
     public CompostWallet Compost { get; set; } = new();
 
+    /// <summary>
+    /// Organ samples collected this run (GDD §6.1, M3-004): rack items in
+    /// acquisition order. Seeded from data/enemies.json `sample_drops`
+    /// `run_start_rack`; cap/overflow rules live on Sim.SampleDropRules.
+    /// </summary>
+    public SampleRack Samples { get; set; } = new();
+
+    /// <summary>
+    /// Enemy type ids killed at least once this run (GDD §6.1, M3-004): the
+    /// first kill of a type guarantees its primary sample (no RNG draw);
+    /// repeat kills draw the secondary at the `sample_drops` chance.
+    /// </summary>
+    public List<string> FirstKilledTypes { get; set; } = new();
+
     /// <summary>Fertility 0..1 (§7.1). Power and poison: drives growth multiplier and rot. Clamped 0–100%.</summary>
     public FertilityMeter Fertility { get; set; } = new();
 

@@ -1,0 +1,19 @@
+{
+  "story-key": "M3-004-enemy-roster-behaviors",
+  "lane": "full",
+  "state": "in progress",
+  "branch": null,
+  "head": "cc40fb9",
+  "pr": null,
+  "updated-at": "2026-12-23 19:37",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/story-plan.md", "subject-revision": "cc40fb9 + d301fafc", "loops": 0, "at": "2026-12-23 19:40" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/story-evaluation.md", "subject-revision": "cc40fb9 + d301fafc + 9e1f4784", "loops": 0, "at": "2026-12-23 19:46" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/impl-plan.md", "subject-revision": "cc40fb9 + d301fafc + 9e1f4784 + 9f0f80ba", "loops": 0, "at": "2026-12-23 19:54" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-004-enemy-roster-behaviors/impl-plan-evaluation.md", "subject-revision": "cc40fb9 + 8a27ea32", "loops": 0, "at": "2026-12-23 20:03" },
+    "5": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "cc40fb9 + 8a27ea32", "loops": 0, "at": "2026-12-23 20:06" },
+    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+  }
+}

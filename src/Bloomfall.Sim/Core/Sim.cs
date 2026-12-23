@@ -66,6 +66,56 @@ public sealed class Sim
     /// checkpoints from M3-003). Reset on Ready (wave arm).</summary>
     private int _guardDripThisWave;
 
+    // M3-004 Cycle 3: movement archetype dispatch — cached static instances,
+    // no per-tick allocation. Unknown movement strings march as ground.
+    private static readonly GroundMovement GroundArchetype = new();
+    private static readonly FlyingMovement FlyingArchetype = new();
+    private static readonly BurrowerMovement BurrowerArchetype = new();
+
+    private static IMovementArchetype MovementFor(string archetype) => archetype switch
+    {
+        "flying" => FlyingArchetype,
+        "burrower" => BurrowerArchetype,
+        _ => GroundArchetype,
+    };
+
+    /// <summary>
+    /// M3-004 Cycle 5 (AC 5, impl-plan pinned decision 7): spore-thief flee
+    /// step — the reverse flow field. Steps to the highest finite-distance
+    /// neighbor (ties break to <see cref="Vec2i.Orthogonals"/> order, strict
+    /// comparison keeps the first); with no finite neighbor, beelines away
+    /// from the Heartwood (axis rule, sign flipped). Integer math only.
+    /// </summary>
+    private Vec2i FleeStep(Enemy enemy, Vec2i heartwood)
+    {
+        Vec2i best = Vec2i.Zero;
+        int bestDistance = FlowField.Unreachable;
+        bool found = false;
+        foreach (Vec2i direction in Vec2i.Orthogonals)
+        {
+            Vec2i next = enemy.Tile + direction;
+            int d = Field.Distance(next);
+            if (d == FlowField.Unreachable)
+                continue;
+            if (!found || d > bestDistance) // strict > → Orthogonals-order ties
+            {
+                found = true;
+                bestDistance = d;
+                best = next;
+            }
+        }
+        if (found)
+            return best;
+
+        // No finite neighbor → beeline away (axis rule, sign flipped).
+        Vec2i delta = enemy.Tile - heartwood;
+        if (delta == Vec2i.Zero)
+            return enemy.Tile;
+        if (Math.Abs(delta.X) >= Math.Abs(delta.Y))
+            return enemy.Tile + new Vec2i(delta.X >= 0 ? 1 : -1, 0);
+        return enemy.Tile + new Vec2i(0, delta.Y >= 0 ? 1 : -1);
+    }
+
     /// <summary>Season schedule (M3-002 AC 9, ARCHITECTURE §3.10): the map's
     /// `seasons` bias from data/maps/heartwood.json ("fixed" → Eternal Summer,
     /// no turns). Run wires it; null on empty default Sim. Query-only in
@@ -75,6 +125,14 @@ public sealed class Sim
     /// <summary>Per-enemy-type stats (`data/enemies.json`); Run wires it, tests set it inline.</summary>
     public IReadOnlyDictionary<string, EnemyStats> EnemyStats { get; set; } =
         new Dictionary<string, EnemyStats>();
+
+    /// <summary>
+    /// §6.1 sample-drop rules (M3-004 Cycle 1, data/enemies.json
+    /// `sample_drops`): repeat-kill secondary chance, rack cap, overflow
+    /// compost. Run wires it; empty default (chance 0) → repeat kills never
+    /// draw (mirrors <see cref="CorpsePileConfig.Empty"/>).
+    /// </summary>
+    public SampleDropRules SampleDropRules { get; set; } = SampleDropRules.Empty;
 
     /// <summary>
     /// Sap trickle rate in Sap per second, from data/fertility.json
@@ -785,6 +843,7 @@ public sealed class Sim
                         LeakDamage = stats.LeakDamage,
                         SpeedTilesPerSec = stats.SpeedTilesPerSec,
                         Movement = stats.Movement,
+                        Armor = stats.Armor, // M3-004 Cycle 2: husk armor pin
                         Tile = queue.VentTile,
                         Progress = 0f,
                     });
@@ -793,15 +852,22 @@ public sealed class Sim
         }
 
         // (3) Movement: progress accumulates per tick; cross whole tiles toward
-        // the Heartwood via the movement archetype (ground → gradient/beeline).
-        var movement = new GroundMovement();
+        // the Heartwood via the enemy's movement archetype (M3-004 Cycle 3:
+        // per-enemy dispatch — ground → gradient/beeline, flying → straight
+        // line ignoring Blocked, burrower → tunnel until the first organism
+        // line; unknown types march as ground).
         foreach (Enemy enemy in State.Enemies)
         {
             enemy.Progress += enemy.SpeedTilesPerSec * TickClock.Dt;
+            IMovementArchetype movement = MovementFor(enemy.Movement);
             while (enemy.Progress >= 1.0f)
             {
                 enemy.Progress -= 1.0f;
-                enemy.Tile = movement.NextTile(enemy, Field, heartwood.Tile);
+                // M3-004 Cycle 5 (AC 5): a fleeing spore thief steps on the
+                // reverse flow-field rule instead of its archetype.
+                enemy.Tile = enemy.Fleeing
+                    ? FleeStep(enemy, heartwood.Tile)
+                    : movement.NextTile(enemy, Field, heartwood.Tile);
                 // M2-003 Cycle 3 (AC 2): corruptor walk-poison — soil_poison
                 // types lay corruptor-source rot on each tile they cross into.
                 // Idempotent (no duplicate on an already-rot tile); no wallet
@@ -818,6 +884,51 @@ public sealed class Sim
                         }
                     if (!alreadyRot)
                         State.RotTiles.Add(new RotTile { Tile = enemy.Tile, Source = "corruptor" });
+                }
+
+                // M3-004 Cycle 4 (AC 4): burrower first-organism-line latch —
+                // on entering a tile occupied by an organism (list-scan;
+                // organisms don't touch MapGrid.Blocked), flip PassedFirstLine
+                // so the burrower surfaces onto the flow-field gradient from
+                // the next transition on. Idempotent (latch stays true).
+                if (enemy.Movement == "burrower" && !enemy.PassedFirstLine)
+                {
+                    foreach (Organism organism in State.Organisms)
+                        if (organism.Tile == enemy.Tile)
+                        {
+                            enemy.PassedFirstLine = true;
+                            break;
+                        }
+                }
+
+                // M3-004 Cycle 5 (AC 5): spore-thief flee clear — once the
+                // flee step has moved strictly beyond the steal tile's
+                // distance, Fleeing clears and the normal march resumes from
+                // the next transition.
+                if (enemy.Fleeing
+                    && Field.Distance(enemy.Tile) > Field.Distance(enemy.FleeFromTile))
+                    enemy.Fleeing = false;
+
+                // M3-004 Cycle 5 (AC 5): spore-thief steal — entering a tile
+                // with a Mature (GrowthStage >= 2) organism that carries
+                // slotted organs takes the FIRST slot-order organ; the thief
+                // then flees from that tile. Juvenile/Sprout and empty-slot
+                // organisms are untouched.
+                if (enemy.CarriedSample is null && !enemy.Fleeing
+                    && EnemyStats.TryGetValue(enemy.TypeId, out EnemyStats thiefStats)
+                    && thiefStats.StealsSlottedOrgan)
+                {
+                    foreach (Organism organism in State.Organisms)
+                    {
+                        if (organism.Tile != enemy.Tile || organism.GrowthStage < 2
+                            || organism.OrganSlots.Length == 0)
+                            continue;
+                        enemy.CarriedSample = organism.OrganSlots[0];
+                        organism.OrganSlots = organism.OrganSlots[1..]; // rebuild without slot 0
+                        enemy.Fleeing = true;
+                        enemy.FleeFromTile = enemy.Tile;
+                        break;
+                    }
                 }
             }
         }
@@ -1012,7 +1123,8 @@ public sealed class Sim
 
             Enemy? target = Targeting.SelectTarget(organism.Tile, organ.Rng!.Value,
                 State.Enemies,
-                e => EnemyStats.TryGetValue(e.TypeId, out EnemyStats s) ? s : new EnemyStats(0, 0, 0f));
+                e => EnemyStats.TryGetValue(e.TypeId, out EnemyStats s) ? s : new EnemyStats(0, 0, 0f),
+                organ.HitsAir); // M3-004 Cycle 7 (AC 7): data-driven air eligibility
             if (target is null)
                 continue;
 
@@ -1076,7 +1188,57 @@ public sealed class Sim
         {
             State.Enemies.Remove(enemy);
             RecordCorpseDeath(enemy.Tile);
+            // M3-004 Cycle 6 (AC 6, GDD §6.1): sample drops resolve per dead
+            // enemy inside the Id-order sweep — no tick-order change (spawn →
+            // move → combat → leak → defeat → trickle).
+            ResolveDrops(enemy);
         }
+    }
+
+    /// <summary>
+    /// M3-004 Cycle 6 (AC 6, GDD §6.1): resolve an enemy's sample drops.
+    /// (1) A carried thief sample lands on the rack (guaranteed, subject to
+    /// cap rules — pinned decision C9); (2) the first kill of a type records
+    /// the type id and guarantees its primary sample with NO draw (skip when
+    /// the type is unknown or the primary is empty — mirrors the spawn-block
+    /// skip); (3) repeat kills draw the `drops` stream EXACTLY ONCE at
+    /// <see cref="SampleDropRules.RepeatKillSecondaryChance"/> and land the
+    /// secondary sample on a hit. Called from the Id-order death sweep right
+    /// after <see cref="RecordCorpseDeath"/>; public so DropTests drives it
+    /// directly.
+    /// </summary>
+    public void ResolveDrops(Enemy enemy)
+    {
+        if (enemy.CarriedSample is not null)
+            AddSample(enemy.CarriedSample);
+
+        EnemyStats.TryGetValue(enemy.TypeId, out EnemyStats stats);
+        if (!State.FirstKilledTypes.Contains(enemy.TypeId))
+        {
+            State.FirstKilledTypes.Add(enemy.TypeId);
+            if (stats is not null && stats.PrimarySample.Length > 0)
+                AddSample(stats.PrimarySample);
+        }
+        else if (SampleDropRules.RepeatKillSecondaryChance > 0
+            && Streams.Get("drops").Chance(SampleDropRules.RepeatKillSecondaryChance)
+            && stats is not null && stats.SecondarySample.Length > 0)
+        {
+            AddSample(stats.SecondarySample);
+        }
+    }
+
+    /// <summary>
+    /// M3-004 Cycle 6 (AC 6): rack insertion under the `sample_drops` rules —
+    /// room under <see cref="SampleDropRules.RackCap"/> → add in acquisition
+    /// order; at cap → the sample converts to
+    /// <see cref="SampleDropRules.OverflowCompost"/> Compost instead.
+    /// </summary>
+    private void AddSample(string organId)
+    {
+        if (State.Samples.Items.Count < SampleDropRules.RackCap)
+            State.Samples.Items.Add(organId);
+        else
+            State.Compost.Grant(SampleDropRules.OverflowCompost);
     }
 
     /// <summary>
@@ -1156,4 +1318,15 @@ public sealed class Sim
         projectile.OriginTile = organism.Tile;
         State.Projectiles.Add(projectile);
     }
+}
+
+/// <summary>
+/// §6.1 sample-drop rules (M3-004 Cycle 1, data/enemies.json `sample_drops`):
+/// the repeat-kill secondary-sample chance, the rack cap, and the compost paid
+/// when a sample overflows a full rack. Empty default (chance 0) → repeat
+/// kills never draw (mirrors <see cref="CorpsePileConfig.Empty"/>).
+/// </summary>
+public sealed record SampleDropRules(double RepeatKillSecondaryChance, int RackCap, int OverflowCompost)
+{
+    public static readonly SampleDropRules Empty = new(0, 0, 0);
 }

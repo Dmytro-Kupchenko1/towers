@@ -4,12 +4,15 @@ using Bloomfall.Sim.Entities;
 namespace Bloomfall.Sim.Combat;
 
 /// <summary>
-/// Organism targeting (M1-003, ARCHITECTURE §3.5): nearest ground enemy within
-/// Chebyshev `range` tiles of the firing tile. M1-003 eligibility is
-/// `Movement == "ground"` only — flying (Hum/Lure air rules) and burrower
-/// (Rootlock/Eye) eligibility land M3b/M4; taunt/Marked rerouting lands M4.
-/// No RNG anywhere in this path (§3.14): ties break by lowest Id, so identical
-/// inputs produce identical targeting deterministically.
+/// Organism targeting (M1-003, ARCHITECTURE §3.5): nearest eligible enemy
+/// within Chebyshev `range` tiles of the firing tile. M1-003 eligibility was
+/// `Movement == "ground"` only; M3-004 Cycle 7 (AC 7) adds data-driven air
+/// eligibility — callers pass the firing organ's <c>hits_air</c> flag
+/// (<see cref="OrganDef.HitsAir"/>, data/organs.json) and flying enemies
+/// become eligible under it. Burrowers stay ineligible (TODO M4: Rootlock/Eye
+/// burrower rules); taunt/Marked rerouting lands M4. No RNG anywhere in this
+/// path (§3.14): ties break by lowest Id, so identical inputs produce
+/// identical targeting deterministically.
 /// </summary>
 public static class Targeting
 {
@@ -19,20 +22,27 @@ public static class Targeting
     /// </summary>
     /// <param name="stats">
     /// Per-enemy-type stats lookup (RunState.Enemies → data/enemies.json). Unused
-    /// by M1-003 ground-only targeting (eligibility reads <see cref="Enemy.Movement"/>);
-    /// reserved for M3b/M4 air/burrower/taunt rules so the signature stays pinned.
+    /// by M1-003/M3-004 eligibility (reads <see cref="Enemy.Movement"/> +
+    /// <paramref name="hitsAir"/>); reserved for M4 burrower/taunt rules so the
+    /// signature stays pinned.
+    /// </param>
+    /// <param name="hitsAir">
+    /// The firing organ's data-driven air flag (OrganDef.HitsAir ← data/organs.json
+    /// `hits_air`). True → flying enemies are eligible; false → ground only.
+    /// Trailing optional so M1-003 call sites stay source-compatible.
     /// </param>
     public static Enemy? SelectTarget(Vec2i fromTile, int range, IEnumerable<Enemy> enemies,
-        Func<Enemy, EnemyStats> stats)
+        Func<Enemy, EnemyStats> stats, bool hitsAir = false)
     {
         Enemy? best = null;
         int bestDistance = int.MaxValue;
 
         foreach (Enemy enemy in enemies)
         {
-            // M1-003: ground-only. TODO M3b: flying eligibility (Hum pulses hit
-            // air); TODO M4: burrower/taunt/Marked rules (ARCHITECTURE §3.5).
-            if (enemy.Movement != "ground")
+            // M3-004 Cycle 7 (AC 7): ground always eligible; flying eligible
+            // only when the firing organ carries hits_air (data-driven, hum).
+            // TODO M4: burrower/taunt/Marked rules (ARCHITECTURE §3.5).
+            if (enemy.Movement != "ground" && !(enemy.Movement == "flying" && hitsAir))
                 continue;
 
             int distance = Vec2i.ChebyshevDistance(fromTile, enemy.Tile);

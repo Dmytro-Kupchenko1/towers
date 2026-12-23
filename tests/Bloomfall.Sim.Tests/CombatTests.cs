@@ -157,9 +157,14 @@ public class CombatTests
 
     /// <summary>Isolated combat run: no wave spawns, no sap trickle — hand-placed
     /// enemies only, wallet untouched by combat (AC 5 isolation).</summary>
-    private static Bloomfall.Sim.Run MakeIsolatedCombatRun()
+    private static Bloomfall.Sim.Run MakeIsolatedCombatRun() => MakeIsolatedCombatRun(seed: 1234);
+
+    /// <summary>Parameterized-seed isolated combat run (M3-004 Cycle 8: the
+    /// no-RNG-in-combat pin compares across different seeds).</summary>
+    private static Bloomfall.Sim.Run MakeIsolatedCombatRun(int seed)
     {
-        var run = MakeCombatRun();
+        var run = new Bloomfall.Sim.Run(seed: seed, dataRoot: GoldenDataDir);
+        run.Sim.State.Phase = RunPhase.Combat;
         run.Sim.Script = null;
         run.Sim.SapTricklePerSecond = 0;
         return run;
@@ -381,12 +386,38 @@ public class CombatTests
     }
 
     [Fact]
+    public void DamagePipeline_ArmorReducesFlat()
+    {
+        // M3-004 Cycle 2 (AC 2): husk armor is flat damage reduction — each
+        // hit deals max(0, dmg − armor). Armor 3 vs thorn's flat 12 → 9/hit
+        // (the AC's "12 → 9" raw arithmetic; the ×1.25 fertility band version
+        // lands in the band-multiplier tests).
+        Enemy armored = MakeEnemy(1, new Vec2i(12, 3), hp: 20);
+        armored.Armor = 3;
+        DamagePipeline.Apply(12, armored);
+        Assert.Equal(11, armored.Hp); // 20 − max(0, 12 − 3) = 11
+
+        // Armor ≥ dmg → 0 damage dealt, HP never negative.
+        DamagePipeline.Apply(3, armored); // max(0, 3 − 3) = 0
+        Assert.Equal(11, armored.Hp);
+        DamagePipeline.Apply(50, armored); // max(0, 50 − 3) = 47
+        Assert.Equal(0, armored.Hp); // 11 − 47 → clamped at 0
+
+        // Armor-0 identity: 20 → 8 after one 12 — the M1-003 pins stay valid.
+        Enemy unarmored = MakeEnemy(2, new Vec2i(12, 4), hp: 20);
+        Assert.Equal(0, unarmored.Armor);
+        DamagePipeline.Apply(12, unarmored);
+        Assert.Equal(8, unarmored.Hp);
+    }
+
+    [Fact]
     public void DamagePipeline_StubHooksAreNoOps()
     {
-        // AC 4: M1-003 ships the pipeline with stub hooks only — Husk armor
-        // (M3b), Spit DoT ×3 (M2), Eye crit (M4), Leech sap conversion (M2).
-        // No status fields exist and combat moves no Sap: a full thorn kill
-        // leaves the wallet and fertility untouched.
+        // AC 4: M1-003 ships the pipeline with stub hooks only — Spit DoT ×3
+        // (M2), Eye crit (M4), Leech sap conversion (M2). (Husk armor landed
+        // M3-004 — see DamagePipeline_ArmorReducesFlat; this test's enemy is
+        // armor 0.) No status fields exist and combat moves no Sap: a full
+        // thorn kill leaves the wallet and fertility untouched.
         var run = MakeIsolatedCombatRun();
         SimType sim = run.Sim;
         PlantThornBulb(sim, new Vec2i(12, 7));
@@ -601,15 +632,152 @@ public class CombatTests
     [Fact]
     public void CombatPath_DrawsNoRng()
     {
-        // AC 8: combat state is byte-identical across DIFFERENT Rng seeds —
-        // the combat path never consumes RNG (targeting ties break by Id,
-        // deaths resolve in Id order). If this fails, combat drew from the
-        // shared Rng — fix by construction, not by reseeding.
-        var a = MakeDeterminismRun(seed: 1234);
-        var b = MakeDeterminismRun(seed: 9999);
-        AdvanceTicks(a.Sim, 300);
-        AdvanceTicks(b.Sim, 300);
+        // AC 8 (M3-004 Cycle 8 rewrite): isolated combat run (no script, no
+        // trickle) with a SINGLE cinderling killed exactly once. The first-kill
+        // drop guarantee draws nothing, so the sample rack is identical across
+        // DIFFERENT seeds — the old wave-1 form diverges once repeat-kill drops
+        // draws become seed-dependent. Pins: RunState byte-identical across
+        // seeds, main Rng never moves, drops stream stays at its pre-combat
+        // position. If this fails, combat drew from a seeded source — fix by
+        // construction, not by reseeding.
+        var a = MakeIsolatedCombatRun(seed: 1234);
+        var b = MakeIsolatedCombatRun(seed: 9999);
+        foreach (Bloomfall.Sim.Run run in new[] { a, b })
+        {
+            PlantThornBulb(run.Sim, new Vec2i(12, 7));
+            run.Sim.State.Enemies.Add(new Enemy
+            {
+                Id = 1,
+                TypeId = "cinderling",
+                Hp = 20,
+                LeakDamage = 2,
+                SpeedTilesPerSec = 0f, // stationary at Chebyshev 4 of the thorn at [12,7]
+                Movement = "ground",
+                Tile = new Vec2i(12, 3),
+            });
+        }
 
+        var dropsBeforeA = a.Sim.Streams.Get("drops").GetState();
+        var dropsBeforeB = b.Sim.Streams.Get("drops").GetState();
+        var mainBeforeA = a.Sim.Rng.GetState();
+        var mainBeforeB = b.Sim.Rng.GetState();
+        AdvanceTicks(a.Sim, 200);
+        AdvanceTicks(b.Sim, 200);
+
+        Assert.Empty(a.Sim.State.Enemies); // killed once (two thorn hits, 15 dmg each)
+        Assert.Empty(b.Sim.State.Enemies);
         Assert.Equal(JsonSerializer.Serialize(a.Sim.State), JsonSerializer.Serialize(b.Sim.State));
+        Assert.Equal(mainBeforeA, a.Sim.Rng.GetState()); // combat draws no main RNG
+        Assert.Equal(mainBeforeB, b.Sim.Rng.GetState());
+        Assert.Equal(dropsBeforeA, a.Sim.Streams.Get("drops").GetState()); // first kill = zero draws
+        Assert.Equal(dropsBeforeB, b.Sim.Streams.Get("drops").GetState());
+    }
+
+    // ---------- Cycle 7: anti-air targeting (M3-004, AC 7) ----------
+
+    [Fact]
+    public void Targeting_AirEligibility_DataDriven()
+    {
+        // M3-004 Cycle 7 (AC 7): golden data pin — hum carries hits_air true;
+        // every other golden organ (incl. thorn) leaves it false (golden hum
+        // stays stat-less until M4 firing mechanics).
+        OrganCatalog catalog = OrganCatalog.Load(Path.Combine(GoldenDataDir, "organs.json"));
+        Assert.True(catalog.Find("hum")!.HitsAir);
+        foreach (string id in new[] { "thorn", "lash", "spit", "leech", "lure", "beacon", "rootlock", "eye" })
+            Assert.False(catalog.Find(id)!.HitsAir);
+
+        // Unit pin: SelectTarget(..., hitsAir: true) returns the flying enemy
+        // within range; hitsAir: false → null for a flying-only field;
+        // burrower stays ineligible (M4); ground is eligible under both.
+        static EnemyStats NoStats(Enemy e) => new EnemyStats(0, 0, 0f);
+        Vec2i from = new(12, 7); // range 4 covers every tile below
+
+        Enemy flying = new() { Id = 1, TypeId = "ash_moth", Movement = "flying", Tile = new Vec2i(12, 4) };
+        Enemy ground = new() { Id = 2, TypeId = "cinderling", Movement = "ground", Tile = new Vec2i(12, 6) };
+        Enemy burrower = new() { Id = 3, TypeId = "burrower", Movement = "burrower", Tile = new Vec2i(12, 5) };
+
+        // Flying-only field: hitsAir true → the moth; false → null.
+        Assert.Equal(1, Targeting.SelectTarget(from, 4, new[] { flying }, NoStats, hitsAir: true)!.Id);
+        Assert.Null(Targeting.SelectTarget(from, 4, new[] { flying }, NoStats, hitsAir: false));
+
+        // Mixed field: nearest eligible wins — ground (Chebyshev 1) beats the
+        // flying moth (3); the burrower (2) is never eligible (M4).
+        Assert.Equal(2, Targeting.SelectTarget(from, 4, new[] { flying, ground, burrower }, NoStats, hitsAir: true)!.Id);
+
+        // Out of range: flying beyond Chebyshev 4 → null even with hitsAir.
+        Enemy far = new() { Id = 4, TypeId = "ash_moth", Movement = "flying", Tile = new Vec2i(12, 12) };
+        Assert.Null(Targeting.SelectTarget(from, 4, new[] { far }, NoStats, hitsAir: true));
+    }
+
+    [Fact]
+    public void HumKillsAshMoth_Integration()
+    {
+        // M3-004 Cycle 7 (AC 7): inline organ catalog — real thorn + a hum def
+        // carrying dmg 12, rate 1.0, rng 4, projectile_speed 10, hits_air true.
+        // Bulb+hum at [12,7] fires at the marching ash_moth (flying, 3.5 t/s,
+        // crossings t18/35/52/…): first eligible tick t52 (Chebyshev 4), hit
+        // ~t71 (12 × 1.25 band = 15 → Hp 10), second fire t112 → hit ~t118
+        // kills (25 HP). First ash_moth kill guarantees the primary hum onto
+        // the run-start rack; zero drops draws.
+        var run = MakeIsolatedCombatRun();
+        SimType sim = run.Sim;
+
+        OrganDef thorn = OrganCatalog.Load(Path.Combine(GoldenDataDir, "organs.json")).Find("thorn")!;
+        var hum = new OrganDef("hum", "sonic_pulse_hits_air_stuns",
+            Dmg: 12, Rate: 1.0, Rng: 4, ProjectileSpeed: 10.0, HitsAir: true);
+        sim.Organs = new OrganCatalog(new Dictionary<string, OrganDef>(StringComparer.Ordinal)
+        {
+            ["thorn"] = thorn,
+            ["hum"] = hum,
+        });
+
+        PlantOutcome outcome = sim.PlantOrganism(
+            new GameCommandPlantOrganism(new Vec2i(12, 7), "bulb", new[] { "hum" }));
+        Assert.True(outcome.Ok, outcome.Detail);
+
+        sim.State.Enemies.Add(new Enemy
+        {
+            Id = 1,
+            TypeId = "ash_moth",
+            Hp = 25,
+            LeakDamage = 3,
+            SpeedTilesPerSec = 3.5f,
+            Movement = "flying",
+            Tile = new Vec2i(12, 0),
+        });
+
+        var dropsBefore = sim.Streams.Get("drops").GetState();
+        AdvanceTicks(sim, 150); // kill ~t118, before the leak tick t138
+
+        Assert.Empty(sim.State.Enemies);
+        Assert.NotEmpty(sim.State.CorpsePiles); // the moth died, not leaked
+        Assert.Equal(100, sim.State.SapLevel);  // no leak damage — killed in flight range
+        Assert.Equal(new[] { "ash_moth" }, sim.State.FirstKilledTypes);
+        Assert.Equal(new[] { "thorn", "lure", "hum" }, sim.State.Samples.Items);
+        Assert.Equal(dropsBefore, sim.Streams.Get("drops").GetState()); // first kill = zero draws
+
+        // Ground-only half: thorn (hits_air unset → false) never fires at a
+        // flying-only field — the moth walks through and leaks (Sap 97).
+        var run2 = MakeIsolatedCombatRun();
+        SimType sim2 = run2.Sim;
+        PlantThornBulb(sim2, new Vec2i(12, 7));
+        sim2.State.Enemies.Add(new Enemy
+        {
+            Id = 1,
+            TypeId = "ash_moth",
+            Hp = 25,
+            LeakDamage = 3,
+            SpeedTilesPerSec = 3.5f,
+            Movement = "flying",
+            Tile = new Vec2i(12, 0),
+        });
+
+        for (int i = 0; i < 138; i++)
+        {
+            sim2.Advance(TickClock.Dt);
+            Assert.Empty(sim2.State.Projectiles); // never a shot at the moth
+        }
+        Assert.Empty(sim2.State.Enemies); // leaked at t138
+        Assert.Equal(97, sim2.State.SapLevel);
     }
 }
