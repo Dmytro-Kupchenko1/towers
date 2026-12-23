@@ -22,13 +22,14 @@ public class DeterminismTests
 
     private static string GoldenDataDir => Path.Combine(RepoRoot(), "data");
 
-    /// <summary>Leak-only run to wave-4 terminal: no planting, no deaths, no
-    /// corpse piles → fertility stays at starting 0.2, bloom never fires.
-    /// Total SapLevel drain = 12 (w1) + 20 (w2) + 36 (w3) + 25 (w4) = 93 → 7.
-    /// Leak-only completions: 309 / 738 / 1328; wave-4 parks Tending at 2068.
-    /// Corruptors (wave 4) lay corruptor-source rot along the east lane.
-    /// M3-001: auto-Ready re-arms through the parks; wave 5 (sap-only) arms at
-    /// 2068 but its gate (SapLevel 7 &lt; 54) stays unmet through the cap.</summary>
+    /// <summary>Leak-only run through the scripted waves: no planting, no
+    /// deaths, no corpse piles → fertility stays at starting 0.2, bloom never
+    /// fires. Waves 1–4 drain SapLevel 100 → 7 (12 + 20 + 36 + 25 = 93);
+    /// M3-002 scripts wave 5+, whose drain (38–97/wave) would defeat the run,
+    /// so the harness heals SapLevel to 100 on every Ready that arms wave ≥ 5.
+    /// Leak-only completions: 309 / 738 / 1328 / 2068 / 2677 / 3226 (wave 7
+    /// in progress at the 4000 cap). Corruptors (wave 4) lay corruptor-source
+    /// rot along the east lane.</summary>
     [Fact]
     public void Determinism_TwoRunsWaves1To4_IdenticalState()
     {
@@ -43,37 +44,52 @@ public class DeterminismTests
         var a = MakeRun();
         var b = MakeRun();
 
-        // Drive both to well past the wave-4 terminal tick (2068); cap 4000.
-        // M3-001 auto-Ready: each park (309/738/1328/2068) re-arms the next
-        // wave the same tick, so Combat runs continuously to the cap.
+        // Drive both to the 4000 cap — well into scripted wave 7 (armed at the
+        // wave-6 completion 3226). M3-002 auto-Ready: each park re-arms the
+        // next wave the same tick, so Combat runs continuously; waves ≥ 5 heal
+        // SapLevel to 100 on arm (the scripted drain would otherwise defeat).
         for (int t = 1; t <= 4000; t++)
         {
             a.Sim.Advance(TickClock.Dt);
             b.Sim.Advance(TickClock.Dt);
-            if (a.Sim.State.Phase == RunPhase.Tending) a.Sim.Ready();
-            if (b.Sim.State.Phase == RunPhase.Tending) b.Sim.Ready();
+            if (a.Sim.State.Phase == RunPhase.Tending)
+            {
+                a.Sim.Ready();
+                if (a.Sim.State.Wave >= 5) a.Sim.State.SapLevel = 100;
+            }
+            if (b.Sim.State.Phase == RunPhase.Tending)
+            {
+                b.Sim.Ready();
+                if (b.Sim.State.Wave >= 5) b.Sim.State.SapLevel = 100;
+            }
         }
 
-        // Same tick, same wave, same terminal state.
+        // Same tick, same wave, same terminal state: wave 7 armed at the
+        // wave-6 completion (3226), in progress at the cap.
         Assert.Equal(4000, a.Sim.Tick);
         Assert.Equal(a.Sim.Tick, b.Sim.Tick);
-        Assert.Equal(5, a.Sim.State.Wave); // wave 5 armed via Ready at 2068
-        Assert.Equal(5, b.Sim.State.Wave);
-        Assert.Equal(4, a.Sim.State.LastRewardedWave); // sap-only wave 5 unrewarded
-        Assert.Equal(2068L, a.Sim.State.WaveActiveSinceTick); // wave-5 arm anchor
-        Assert.Equal(RunPhase.Combat, a.Sim.State.Phase); // gate inert, still armed
-        Assert.Equal(7, a.Sim.State.SapLevel);                // 100 − 93 leak drain
+        Assert.Equal(7, a.Sim.State.Wave);
+        Assert.Equal(7, b.Sim.State.Wave);
+        Assert.Equal(6, a.Sim.State.LastRewardedWave); // waves 1–6 rewarded once
+        Assert.Equal(3226L, a.Sim.State.WaveActiveSinceTick); // wave-7 arm anchor
+        Assert.Equal(RunPhase.Combat, a.Sim.State.Phase);
+        // SapLevel: 100 healed at the wave-7 arm − wave-7 leaks so far
+        // (5 burrowers × 4 + 6 cinderlings × 2 + 1 husk × 6 = 38) = 62.
+        Assert.Equal(62, a.Sim.State.SapLevel);
+        Assert.Equal(62, b.Sim.State.SapLevel);
         Assert.False(a.Sim.State.FirstRotBloomFired);         // no piles → no bloom
-        Assert.Empty(a.Sim.State.Enemies);
-        Assert.Empty(b.Sim.State.Enemies);
+        // Wave 7 in progress: the last husk (spawned 3586) leaks at 4026 —
+        // one enemy still on the field at the 4000 cap.
+        Assert.Equal(1, a.Sim.State.Enemies.Count);
+        Assert.Equal(1, b.Sim.State.Enemies.Count);
 
         // Corruptor rot trail from Cycle 3: corruptors crossed the east lane.
         Assert.NotEmpty(a.Sim.State.RotTiles);
         Assert.All(a.Sim.State.RotTiles, rot => Assert.Equal("corruptor", rot.Source));
 
-        // Wallet: 120 starting + 30+35+40+45 wave rewards, trickle zeroed.
-        Assert.Equal(270, a.Sim.State.Sap.Amount);
-        Assert.Equal(270, b.Sim.State.Sap.Amount);
+        // Wallet: 120 starting + 30+35+40+45+50+55 wave rewards, trickle zeroed.
+        Assert.Equal(375, a.Sim.State.Sap.Amount);
+        Assert.Equal(375, b.Sim.State.Sap.Amount);
 
         // Full RunState equality via JSON (spawn history, rot tiles + sources,
         // wallets, SapLevel, WaveActiveSinceTick, LastRewardedWave,

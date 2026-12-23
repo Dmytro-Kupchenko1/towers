@@ -34,14 +34,22 @@ public class EconomyTests
 
     /// <summary>M3-001 auto-Ready harness sugar: a completed wave parks Tending
     /// (sim frozen); the harness presses Ready the same tick so the next wave
-    /// arms immediately and Combat trickle keeps accruing without a gap.</summary>
+    /// arms immediately and Combat trickle keeps accruing without a gap.
+    /// M3-002: waves ≥ 5 are scripted with a leak drain (38–97/wave) that
+    /// would defeat a leak-only run, so the harness heals SapLevel to 100 on
+    /// every arm of wave ≥ 5 (the guard drip stays inert — the wallet never
+    /// hits 0).</summary>
     private static void AdvanceTicksAutoReady(Bloomfall.Sim.Run run, int ticks)
     {
         for (int i = 0; i < ticks; i++)
         {
             run.Sim.Advance(TickClock.Dt);
             if (run.Sim.State.Phase == RunPhase.Tending)
+            {
                 run.Sim.Ready();
+                if (run.Sim.State.Wave >= 5)
+                    run.Sim.State.SapLevel = 100;
+            }
         }
     }
 
@@ -476,29 +484,31 @@ public class EconomyTests
     public void Trickle_3600Ticks_Yields7Sap()
     {
         // AC-4 lower bound: 60 s × 0.125 Sap/s = 7.5 → 7 Sap (floor).
-        // AC-7: SapLevel is untouched by trickle. M2-003 Cycle 6: waves 1–4
-        // run leak-only to terminal tick 2068 — rewards +30+35+40+45 = +150,
-        // leaks drain 12+20+36+25 = 93 → SapLevel 7 (no defeat). M3-001:
-        // auto-Ready keeps Combat continuous (wave 5 arms at 2068 but its gate
-        // SapLevel 7 < 54 stays unmet), so all 3600 ticks accrue trickle.
+        // AC-7: SapLevel is untouched by trickle. M3-002: waves 1–6 complete
+        // leak-only (309/738/1328/2068/2677/3226) → rewards +30+35+40+45+50+55
+        // = +255; waves 1–4 drain 93 → SapLevel 7, healed to 100 at each wave-≥5
+        // arm. At the 3600 cap wave 7 is armed (anchor 3226) and has leaked
+        // 10 (2 burrowers × 4 + 1 cinderling × 2) → SapLevel 90. Six park ticks
+        // are Tending for trickle → 3594 Combat ticks → 7 Sap (floor).
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.BeginWave();
         AdvanceTicksAutoReady(run, 3600);
-        Assert.Equal(277, run.Sim.State.Sap.Amount); // 120 + 150 wave rewards + 7 trickle
-        Assert.Equal(7, run.Sim.State.SapLevel);     // 100 − 93 leak damage (waves 1–4)
+        Assert.Equal(382, run.Sim.State.Sap.Amount); // 120 + 255 wave rewards + 7 trickle
+        Assert.Equal(90, run.Sim.State.SapLevel);    // 100 healed − 10 wave-7 leaks
     }
 
     [Fact]
     public void Trickle_5400Ticks_Yields11Sap()
     {
         // AC-4 upper bound: 90 s × 0.125 Sap/s = 11.25 → 11 Sap (floor).
-        // M2-003 Cycle 6: + the waves 1–4 reward total (+150, terminal 2068).
-        // M3-001: auto-Ready keeps Combat continuous through the inert
-        // sap-only wave 5, so all 5400 ticks accrue trickle.
+        // M3-002: waves 1–8 complete leak-only (…/4026/4766) → rewards
+        // +30+35+40+45+50+55+60+65 = +380; wave 9 arms at 4766 (healed to 100,
+        // leaked 24 by the cap: 12 cinderlings × 2). Eight park ticks are
+        // Tending for trickle → 5392 Combat ticks → 11 Sap (floor).
         var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.BeginWave();
         AdvanceTicksAutoReady(run, 5400);
-        Assert.Equal(281, run.Sim.State.Sap.Amount); // 120 + 150 + 11
+        Assert.Equal(511, run.Sim.State.Sap.Amount); // 120 + 380 + 11
     }
 
     [Fact]
@@ -515,13 +525,14 @@ public class EconomyTests
         Assert.Equal(0, run.Sim.Tick);
         Assert.Equal(120, run.Sim.State.Sap.Amount); // no trickle, no wave rewards
 
-        // Combat: waves 1–4 run leak-only to terminal 2068 (+150 rewards);
-        // wave 5 arms but its gate (SapLevel 7 < 54) stays unmet. Trickle
-        // accrues over 3600 Combat ticks → +7 Sap.
+        // Combat: M3-002 scripted waves run leak-only with SapLevel healing at
+        // wave-≥5 arms — waves 1–6 complete by 3226 (+255 rewards), wave 7 is
+        // in progress at the cap. Trickle accrues over 3594 Combat ticks
+        // (six park ticks are Tending) → +7 Sap.
         run.Sim.BeginWave();
         AdvanceTicksAutoReady(run, 3600);
-        Assert.Equal(120 + 150 + 7, run.Sim.State.Sap.Amount); // 277
-        Assert.Equal(7, run.Sim.State.SapLevel);
+        Assert.Equal(120 + 255 + 7, run.Sim.State.Sap.Amount); // 382
+        Assert.Equal(90, run.Sim.State.SapLevel);
 
         // Tending freeze: a fresh run driven to the wave-1 park (tick 309)
         // WITHOUT pressing Ready parks Tending; further Advance is frozen.
@@ -600,7 +611,9 @@ public class EconomyTests
         Assert.Equal(a.Sim.State.Phase, b.Sim.State.Phase);
 
         // Sanity: the pinned economy values actually hold (not just equality).
-        Assert.Equal(277, a.Sim.State.Sap.Amount); // 120 + 150 wave rewards + 7 trickle
-        Assert.Equal(7, a.Sim.State.SapLevel);     // 100 − 93 leak damage (waves 1–4)
+        // M3-002: waves 1–6 rewarded (+255), wave 7 in progress at the cap
+        // (healed to 100 at arm, leaked 10 → SapLevel 90), 7 trickle Sap.
+        Assert.Equal(382, a.Sim.State.Sap.Amount); // 120 + 255 wave rewards + 7 trickle
+        Assert.Equal(90, a.Sim.State.SapLevel);    // 100 healed − 10 wave-7 leaks
     }
 }

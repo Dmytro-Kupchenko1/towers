@@ -1,0 +1,10 @@
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.05
+--- Sim ---
+Passed!  - Failed:     0, Passed:   226, Skipped:     0, Total:   226, Duration: 219 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Game ---
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 89 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- Tool ---
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 50 ms - Bloomfall.Tool.Tests.dll (net8.0)
