@@ -17,11 +17,21 @@ public sealed class Run
 {
     public SimCore Sim { get; }
 
+    /// <summary>The run's seed (M3-003: carried in the checkpoint envelope so
+    /// restore can reconstruct the run with identical RNG derivation).</summary>
+    public int Seed { get; }
+
+    /// <summary>The data root the run loaded from (M3-003: checkpoint capture
+    /// reads the map id from here).</summary>
+    public string DataDir { get; }
+
     public Run(int seed, string? dataRoot = null)
     {
         // Explicit data root wins (Boot passes res://res/data — ARCHITECTURE
         // §2); otherwise the repo-root walk for tests/editor. M0-003 (AC 5).
         string dataDir = dataRoot ?? Path.Combine(FindRepoRoot(), "data");
+        Seed = seed;
+        DataDir = dataDir;
 
         // Map: fail fast, wrapped into the loader's exception contract
         // (evaluator note 7) for missing file / missing keys.

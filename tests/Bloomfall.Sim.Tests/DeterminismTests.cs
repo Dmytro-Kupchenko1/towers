@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Grid;
 using Xunit;
@@ -217,5 +218,69 @@ public class DeterminismTests
         for (int i = 0; i < sampleJsonA.Count; i++)
             Assert.Equal(sampleJsonA[i], sampleJsonB[i]);
         Assert.Equal(JsonSerializer.Serialize(a.Sim.State), JsonSerializer.Serialize(b.Sim.State));
+    }
+
+    /// <summary>M3-003 AC 5: the wave-11 mercy-checkpoint scenario — capture at
+    /// wave-11 armed + 1 tick (due-0 husk squad released, impl-plan pinned
+    /// capture convention), restore, and verify the restored run re-captures
+    /// byte-identical, then advance both K=300 ticks with tick-by-tick hash
+    /// equality (no park inside the window: wave-11 leak drain leaves
+    /// SapLevel &gt; 0; corruptor rot trails snapshot + age identically).</summary>
+    [Fact]
+    public void Determinism_Wave11Checkpoint_RestoreBitIdentical()
+    {
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        run.Sim.BeginWave(); // M3-001: arm Combat (wave 1 pre-armed by ctor)
+        run.Sim.SapTricklePerSecond = 0; // isolate from trickle (M3-002 harness)
+
+        // Leak-only drive through the scripted waves (M3-002 harness pattern):
+        // each park re-arms the next wave via auto-Ready; waves ≥ 5 heal
+        // SapLevel to 100 on arm (per-wave drains 38/60/44/42/72/62 < 100).
+        for (int t = 1; t <= 12000; t++)
+        {
+            run.Sim.Advance(TickClock.Dt);
+            if (run.Sim.State.Phase == RunPhase.Tending)
+            {
+                run.Sim.Ready();
+                if (run.Sim.State.Wave >= 5) run.Sim.State.SapLevel = 100;
+            }
+            // Stop at wave 11 armed + 1 tick (the pinned capture convention).
+            if (run.Sim.State.Wave == 11
+                && run.Sim.State.Phase == RunPhase.Combat
+                && run.Sim.Tick >= run.Sim.State.WaveActiveSinceTick + 1)
+                break;
+        }
+
+        Assert.Equal(11, run.Sim.State.Wave);
+        Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
+        Assert.Equal(run.Sim.State.WaveActiveSinceTick + 1, run.Sim.Tick);
+        Assert.Equal(100, run.Sim.State.SapLevel); // healed at the wave-11 arm
+        Assert.NotEmpty(run.Sim.State.Enemies);    // due-0 husk squad released
+
+        // Capture at armed + 1 and restore.
+        string json = RunCheckpoint.CaptureJson(run);
+        string hashBefore = RunCheckpoint.Hash(json);
+
+        var restored = RunCheckpoint.Restore(json);
+        restored.Sim.SapTricklePerSecond = 0; // match the original's harness
+        Assert.Equal(hashBefore, RunCheckpoint.Hash(RunCheckpoint.CaptureJson(restored)));
+
+        // Advance both K=300 ticks: tick-by-tick hash equality, no park inside
+        // the window (wave-11 spawn dues run to 720 — completion is later).
+        for (int k = 0; k < 300; k++)
+        {
+            run.Sim.Advance(TickClock.Dt);
+            restored.Sim.Advance(TickClock.Dt);
+            Assert.Equal(run.Sim.Tick, restored.Sim.Tick);
+            Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
+            Assert.Equal(RunPhase.Combat, restored.Sim.State.Phase);
+            Assert.True(run.Sim.State.SapLevel > 0, "wave-11 drain must not defeat in-window");
+            Assert.Equal(RunCheckpoint.Hash(RunCheckpoint.CaptureJson(run)),
+                RunCheckpoint.Hash(RunCheckpoint.CaptureJson(restored)));
+        }
+
+        // Final equality: full RunState JSON byte-identical.
+        Assert.Equal(JsonSerializer.Serialize(run.Sim.State),
+            JsonSerializer.Serialize(restored.Sim.State));
     }
 }

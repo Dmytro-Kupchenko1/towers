@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using Xunit;
 
@@ -122,5 +123,71 @@ public class ArchitectureTests
             count++;
         }
         Assert.True(count > 0, "no JSON files found under data/");
+    }
+
+    // ---------- M3-003 Cycle 10: checkpoint API boundaries (AC 7) ----------
+
+    /// <summary>Walk a type graph's public instance property types
+    /// (recursing through arrays/lists); yields every distinct non-primitive
+    /// type reachable from the root.</summary>
+    private static IEnumerable<Type> PropertyTypeGraph(Type root)
+    {
+        var seen = new HashSet<Type>();
+        var stack = new Stack<Type>();
+        stack.Push(root);
+        var result = new List<Type>();
+        while (stack.Count > 0)
+        {
+            Type t = stack.Pop();
+            if (t.IsPrimitive || t == typeof(string) || t == typeof(decimal) || !seen.Add(t))
+                continue;
+            if (t.IsArray)
+            {
+                stack.Push(t.GetElementType()!);
+                continue;
+            }
+            if (t.IsGenericType)
+            {
+                foreach (Type arg in t.GetGenericArguments())
+                    stack.Push(arg);
+                continue;
+            }
+            result.Add(t);
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                if (p.CanRead && p.GetMethod is not null && p.GetMethod.IsPublic)
+                    stack.Push(p.PropertyType);
+        }
+        return result;
+    }
+
+    [Fact]
+    public void CheckpointApi_HasNoGodotTypes()
+    {
+        // The serialized graph (envelope + every nested section POCO, and the
+        // RunState entity graph behind it) must resolve only to System.* /
+        // Bloomfall.Sim.* types — no Godot types can ever enter the JSON
+        // (ARCHITECTURE §2/§5; Bloomfall.Sim is net8.0 zero-Godot).
+        Type[] apiRoots =
+        {
+            typeof(Bloomfall.Sim.RunCheckpoint),
+            typeof(Bloomfall.Sim.CheckpointEnvelope),
+            typeof(Bloomfall.Sim.CheckpointMapSection),
+            typeof(Bloomfall.Sim.CheckpointSimSection),
+            typeof(Bloomfall.Sim.CheckpointRngSection),
+        };
+
+        foreach (Type root in apiRoots)
+        {
+            foreach (Type t in PropertyTypeGraph(root))
+            {
+                string ns = t.Namespace ?? "";
+                bool allowed = ns == "System" || ns == "System.Collections.Generic"
+                    || ns.StartsWith("System.", StringComparison.Ordinal)
+                    || ns == "Bloomfall.Sim" || ns.StartsWith("Bloomfall.Sim.", StringComparison.Ordinal);
+                Assert.True(allowed,
+                    $"checkpoint API type '{t.FullName}' is outside System.* / Bloomfall.Sim.*");
+                Assert.DoesNotContain("Godot", t.FullName, StringComparison.OrdinalIgnoreCase);
+            }
+        }
     }
 }
