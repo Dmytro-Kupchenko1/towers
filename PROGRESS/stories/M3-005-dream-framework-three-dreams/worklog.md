@@ -269,3 +269,32 @@
   in finally (ResetModifiers reuse); Save path via Path.GetTempPath (DreamScript_
   LoadFailsFast precedent).
 - next: cycle 4 green.
+
+## Cycle 4 GREEN (2026-12-24)
+- done: cycle 4 green — NEW src/Bloomfall.Sim/Grafting/CodexLog.cs (D5: CodexEntry
+  record dream_id/option_id/lore snake_case + CodexLog : CodexEntry — the record
+  inheritance is forced by the fixed test's GetMember(codexType, entry, member)
+  reflection, which resolves entry members through the CodexLog type; Entries list
+  + Record + Save(path) wholesale rewrite {"codex":[…×3]}, optional injectable
+  SavePath autosave, null default = memory only). Sim += `CodexLog? Codex` property
+  (null default, Dreams/Script/Director seam) + ChooseDream records
+  `Codex?.Record(id, option, $"{dream.Text} {option.Text}")` after ApplyDreamEffects
+  (D5 lore = dream text + option text — both Contains assertions pass). Run.cs wires
+  `sim.Codex = new CodexLog()` unconditionally (transient, NOT RunState). RunCheckpoint
+  doc comment only (D3: dream state rides v1 via the wholesale RunState embed;
+  Modifiers serializes {} — statics). DreamModal (D12): NEW DreamModal.cs (Control,
+  children in code, Bind(Sim), _Process watches PendingDreamId — show with catalog
+  texts + two option buttons → Sim.ChooseDream(GameCommandChooseDream), hide on
+  resolve) + DreamModal.tscn (bare Control root + script ext_resource, well-formed
+  hand uid) + Boot.cs wires it via GD.Load with code-construction fallback (Risk 3).
+- Evidence: DreamTests filter 22/22 (was 20/22 at RED — both Codex tests green;
+  the three green-at-RED tests stay green). `dotnet build BLOOMFALL.sln` 0 errors;
+  full Sim.Tests 284/284; Game.Tests 34/34. No data/ changes → no SyncData (finish
+  runs it for the Godot smoke).
+- gotchas for finish: the smoke gate is ACTIVE (diff touches src/Bloomfall.Game —
+  DreamModal.cs/.tscn + Boot.cs); DreamModal.tscn is never instantiated by the
+  smoke path unless GD.Load succeeds (code fallback keeps boot safe); CodexLog
+  record-inheritance is the non-obvious shape — don't "clean it up" to a plain
+  class without keeping CodexLog-resolvable DreamId/OptionId/Lore members.
+- Commit: feat(M3-005): cycle 4 GREEN — Codex stub + DreamModal + checkpoint doc.
+- next: finish.

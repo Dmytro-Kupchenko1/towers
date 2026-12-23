@@ -1,6 +1,7 @@
 using Bloomfall.Sim.Combat;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Pathing;
 using Bloomfall.Sim.Waves;
@@ -42,6 +43,15 @@ public sealed class Sim
     /// Null on hand-built test Sims, like <see cref="Script"/>/<see cref="Director"/>.
     /// </summary>
     public DreamScript? Dreams { get; set; }
+
+    /// <summary>
+    /// The dream codex stub (M3-005 D5, AC 6): one lore entry per resolved
+    /// dream, recorded by <see cref="ChooseDream"/>. Sim-level transient —
+    /// NOT RunState; Run wires it (injectable save path, null default =
+    /// memory only). Null on hand-built test Sims, like
+    /// <see cref="Dreams"/>/<see cref="Script"/>/<see cref="Director"/>.
+    /// </summary>
+    public CodexLog? Codex { get; set; }
 
     /// <summary>Transient dream-trigger events (M3-002 AC 4, GDD Dreams table):
     /// appended by step (5b) when a `dream: true` scripted wave completes (waves
@@ -350,7 +360,8 @@ public sealed class Sim
     /// pending dream's options → UnknownOption. Success (D7 step 5): record
     /// <c>DreamChoices[dreamId] = optionId</c> and clear the pending id, then
     /// apply the chosen option's effects in data order (D11, Cycle 3 —
-    /// <see cref="ApplyDreamEffects"/>); Codex entry lands Cycle 4.
+    /// <see cref="ApplyDreamEffects"/>), then record the codex lore entry
+    /// (D5, Cycle 4 — lore = dream text + option text).
     /// </summary>
     public DreamOutcome ChooseDream(GameCommandChooseDream cmd)
     {
@@ -399,6 +410,10 @@ public sealed class Sim
         State.DreamChoices[cmd.DreamId] = cmd.OptionId; // D7 step 5
         State.PendingDreamId = "";                      // D7 step 5: clears pending
         ApplyDreamEffects(chosen);                      // D11 (Cycle 3)
+        // AC 6 (D5): one codex entry per resolved dream — lore = dream text
+        // + option text. Codex is null on hand-built test Sims (same seam as
+        // Dreams/Script/Director) → skip.
+        Codex?.Record(cmd.DreamId, cmd.OptionId, $"{pending.Text} {chosen.Text}");
         return new DreamOutcome(true, DreamRejection.None, null);
     }
 

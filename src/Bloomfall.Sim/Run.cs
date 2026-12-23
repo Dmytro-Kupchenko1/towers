@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Tools;
 using Bloomfall.Sim.Waves;
@@ -312,6 +313,12 @@ public sealed class Run
         // keeps the fail-fast missing-file contract (DreamTests pin).
         string dreamsPath = Path.Combine(dataDir, "dreams", "heartwood.json");
         sim.Dreams = File.Exists(dreamsPath) ? DreamScript.Load(dreamsPath) : null;
+
+        // M3-005 D5 (AC 6): the codex stub — Sim-level transient (NOT
+        // RunState), memory-only by default (SavePath injectable; meta-Grove
+        // persistence lands M4-003/M7). Wired unconditionally: ChooseDream
+        // records one lore entry per resolved dream.
+        sim.Codex = new CodexLog();
 
         Sim = sim;
     }

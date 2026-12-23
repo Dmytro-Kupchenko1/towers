@@ -21,6 +21,7 @@ public partial class Boot : Node2D
     private ViewSyncNode _viewSync = null!;
     private Hud _hud = null!;
     private Camera2D _camera = null!;
+    private DreamModal _dreamModal = null!;
     private bool _fitPending = true;
     // AC 6 / CI godot-boot: log one line per 60-tick crossing so the headless
     // boot job can prove the sim actually ticks. Reads Sim.Tick (long) only.
@@ -61,6 +62,19 @@ public partial class Boot : Node2D
         // editor's embedded run reports a zero-size viewport in _Ready, which
         // would collapse the camera zoom to 0 (grey screen).
         AddChild(_camera);
+
+        // M3-005 D12 (build-verify only): the dream choice modal — shown
+        // while a dream is pending (PendingDreamId != ""), option buttons
+        // resolve it via Sim.ChooseDream. Scene-load with a code-construction
+        // fallback (plan Risk 3: hand-written tscn uids regenerate on load;
+        // a failed scene load must not break the headless boot).
+        PackedScene? modalScene = GD.Load<PackedScene>("res://Scenes/DreamModal.tscn");
+        _dreamModal = modalScene is not null
+            ? modalScene.Instantiate<DreamModal>()
+            : new DreamModal();
+        _dreamModal.Name = "DreamModal";
+        _dreamModal.Bind(_run.Sim);
+        AddChild(_dreamModal);
 
         // M3-001 Cycle 3 (AC 1): the sim owns the kickoff — BeginWave flips
         // Scouting → Combat (the Run ctor already armed wave 1: Wave = 1,
