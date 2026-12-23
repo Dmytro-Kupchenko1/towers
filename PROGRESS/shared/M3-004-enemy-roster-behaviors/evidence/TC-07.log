@@ -1,0 +1,11 @@
+=== TC-07: CombatTests run (same as TC-02 — see TC-02.log) ===
+dotnet test --filter CombatTests: Passed 21, Failed 0 (TC-02.log, detailed verbosity includes DamagePipeline_ArmorReducesFlat, Targeting_AirEligibility_DataDriven, HumKillsAshMoth_Integration, Targeting_IgnoresFlyingEnemy)
+
+=== TC-07: hits_air grep ===
+7:    { "id": "hum",      "name": "Hum",      "kind": "sonic_pulse_hits_air_stuns", "hits_air": true },
+match count: 1
+
+=== hits_air carriers (context) ===
+"id": "lash"
+"id": "spit"
+"id": "hum"

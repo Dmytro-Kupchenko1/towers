@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
@@ -75,13 +76,57 @@ public sealed class Run
                 // default false — additive trailing optional).
                 bool soilPoison = entry.TryGetProperty("soil_poison", out JsonElement poisonElement)
                     && poisonElement.ValueKind == JsonValueKind.True;
+                // M3-004 Cycle 1 (AC 1): armor — optional, fail-fast on
+                // present-but-non-integer (husk pins 3 via $comment_m3_004_tuning).
+                int armor = 0;
+                if (entry.TryGetProperty("armor", out JsonElement armorElement))
+                {
+                    if (armorElement.ValueKind != JsonValueKind.Number
+                        || !armorElement.TryGetInt32(out armor))
+                        throw new MapLoadException(enemiesPath, "armor", "enemy_armor_invalid",
+                            $"{enemiesPath}: [enemy_armor_invalid] armor — '{id}' armor must be an integer");
+                }
+                // M3-004 Cycle 1: spore_thief organ-steal flag (data
+                // `steals_slotted_organ`, default false — same pattern as
+                // `soil_poison`).
+                bool stealsSlottedOrgan = entry.TryGetProperty("steals_slotted_organ", out JsonElement stealElement)
+                    && stealElement.ValueKind == JsonValueKind.True;
+                // M3-004 Cycle 1: §6.1 sample pair (data
+                // `primary_sample`/`secondary_sample`, optional — soloist
+                // carries `sample_rule` instead until M6).
+                string primarySample = entry.TryGetProperty("primary_sample", out JsonElement primaryElement)
+                    && primaryElement.ValueKind == JsonValueKind.String
+                        ? primaryElement.GetString()!
+                        : "";
+                string secondarySample = entry.TryGetProperty("secondary_sample", out JsonElement secondaryElement)
+                    && secondaryElement.ValueKind == JsonValueKind.String
+                        ? secondaryElement.GetString()!
+                        : "";
                 stats[id] = new EnemyStats(
                     entry.GetProperty("hp").GetInt32(),
                     entry.GetProperty("leak_damage").GetInt32(),
                     entry.GetProperty("speed_tiles_per_sec").GetSingle(),
                     movement,
-                    soilPoison);
+                    soilPoison,
+                    armor,
+                    stealsSlottedOrgan,
+                    primarySample,
+                    secondarySample);
             }
+
+            // M3-004 Cycle 1 (AC 6 config): the §6.1 sample-drop rules block
+            // is required (fail-fast like the rest of the loader) — repeat-kill
+            // secondary chance, rack cap, overflow compost, run-start rack.
+            if (!doc.RootElement.TryGetProperty("sample_drops", out JsonElement drops))
+                throw new MapLoadException(enemiesPath, "sample_drops", "sample_drops_missing",
+                    $"{enemiesPath}: [sample_drops_missing] sample_drops — required §6.1 block " +
+                    "(repeat_kill_secondary_chance, rack_cap, overflow_converts_to_compost, run_start_rack)");
+            double repeatKillSecondaryChance = drops.GetProperty("repeat_kill_secondary_chance").GetDouble();
+            int rackCap = drops.GetProperty("rack_cap").GetInt32();
+            int overflowCompost = drops.GetProperty("overflow_converts_to_compost").GetInt32();
+            sim.SampleDropRules = new SampleDropRules(repeatKillSecondaryChance, rackCap, overflowCompost);
+            foreach (JsonElement startItem in drops.GetProperty("run_start_rack").EnumerateArray())
+                sim.State.Samples.Items.Add(startItem.GetString()!);
         }
         if (!stats.ContainsKey("cinderling"))
             throw new MapLoadException(enemiesPath, "cinderling", "enemy_stats_missing",

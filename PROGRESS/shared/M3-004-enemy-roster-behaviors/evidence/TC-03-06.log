@@ -1,0 +1,31 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/SeasonScheduleTests.cs(48,24): warning CS8602: Dereference of a possibly null reference. [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/CheckpointTests.cs(174,39): warning CS8600: Converting null literal or possible null value to non-nullable type. [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/WaveDirectorTests.cs(176,21): warning CS8602: Dereference of a possibly null reference. [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/CheckpointTests.cs(395,39): warning CS8600: Converting null literal or possible null value to non-nullable type. [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/DeterminismTests.cs(92,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/DeterminismTests.cs(93,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/RotBloomTests.cs(133,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/ToolBeltTests.cs(571,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/Bloomfall.Sim.Tests.csproj]
+  Bloomfall.Sim.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.03]   Discovering: Bloomfall.Sim.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Bloomfall.Sim.Tests
+[xUnit.net 00:00:00.07]   Starting:    Bloomfall.Sim.Tests
+[xUnit.net 00:00:00.24]   Finished:    Bloomfall.Sim.Tests
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_DropsKillDeterminism [87 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave5_FlyingMothsCrossSealedCorridor [8 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_CheckpointCarryRestore [24 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_ThiefStealFleeLeak [7 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.RackCapOverflow_DirectResolveDrops [1 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave7_BurrowerLatchesAndSurfaces [8 ms]
+
+Test Run Successful.
+Total tests: 6
+     Passed: 6
+ Total time: 0,5716 Seconds

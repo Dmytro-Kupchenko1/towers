@@ -123,15 +123,17 @@ public class CheckpointTests
         Assert.Equal(envelope.Map.BlockedBase64,
             root.GetProperty("map").GetProperty("blocked_base64").GetString());
 
-        // RunState section: all 17 properties.
+        // RunState section: all 19 properties (M3-004 Cycle 8 adds Samples +
+        // FirstKilledTypes).
         string[] expectedProps =
         {
             "Phase", "Wave", "WaveActiveSinceTick", "LastRewardedWave", "Sap",
-            "Compost", "Fertility", "SapLevel", "Enemies", "Organisms",
+            "Compost", "Samples", "Fertility", "SapLevel", "Enemies", "Organisms",
             "Projectiles", "CorpsePiles", "RotTiles", "FirstRotBloomFired",
             "ToolCooldowns", "CompostFedThisPhase", "OverfeedTriggered",
+            "FirstKilledTypes",
         };
-        Assert.Equal(17, expectedProps.Length);
+        Assert.Equal(19, expectedProps.Length);
         JsonElement runState = root.GetProperty("run_state");
         foreach (string prop in expectedProps)
             Assert.True(runState.TryGetProperty(prop, out _), $"run_state missing property '{prop}'");
@@ -208,9 +210,11 @@ public class CheckpointTests
         int pendingBefore = PendingCount(run.Sim); // at capture time (wave still armed)
         Assert.True(pendingBefore >= 0, "wave 1 must still be armed at capture");
 
-        // Mutate every field (all 17 RunState properties + tick + counters +
+        // Mutate every field (all 19 RunState properties + tick + counters +
         // trickle + guard drip + pool ids + all six RNG positions). Advance
         // first (Advance is phase-gated — Phase must still be Combat).
+        var rackBefore = run.Sim.State.Samples.Items.ToList();
+        var firstKilledBefore = run.Sim.State.FirstKilledTypes.ToList();
         AdvanceTicks(run.Sim, 10); // moves Tick, id counters, trickle
         run.Sim.State.Phase = RunPhase.Tending;
         run.Sim.State.Wave = 99;
@@ -218,6 +222,10 @@ public class CheckpointTests
         run.Sim.State.LastRewardedWave = 42;
         run.Sim.State.Sap.Amount = 999;
         run.Sim.State.Compost.Amount = 777;
+        run.Sim.State.Samples.Items.Clear();
+        run.Sim.State.Samples.Items.Add("beacon");
+        run.Sim.State.FirstKilledTypes.Clear();
+        run.Sim.State.FirstKilledTypes.Add("husk");
         run.Sim.State.Fertility.Value = 0.9;
         run.Sim.State.SapLevel = 13;
         run.Sim.State.Enemies.Clear();
@@ -257,6 +265,8 @@ public class CheckpointTests
         Assert.Equal(trickleBefore, sim.TrickleAccum);
         Assert.Equal(guardDripBefore, sim.GuardDripThisWave);
         Assert.Equal(poolIdsBefore, sim.ProjectilePoolIds.ToList());
+        Assert.Equal(rackBefore, sim.State.Samples.Items);         // M3-004 Cycle 8
+        Assert.Equal(firstKilledBefore, sim.State.FirstKilledTypes); // M3-004 Cycle 8
 
         // All six RNG states restored exactly (main + five named streams).
         Assert.Equal(mainStateBefore, sim.Rng.GetState());
@@ -315,6 +325,56 @@ public class CheckpointTests
                 Assert.Equal(run.Sim.Streams.Get(name).NextUInt64(),
                     restored.Sim.Streams.Get(name).NextUInt64());
         }
+    }
+
+    // ---------- M3-004 Cycle 8: drop/first-kill/carry state survives restore ----------
+
+    [Fact]
+    public void Samples_FirstKilledTypes_CarryState_SurviveSnapshotRestore()
+    {
+        // M3-004 Cycle 8 (AC 8): mid-combat run with rack items (run-start
+        // rack + first-kill primary), a recorded first kill, a direct
+        // repeat-kill drop draw, and a carrying thief on the field →
+        // capture → restore → identical rack / first-kill set / carry state
+        // AND identical drops-stream position.
+        var run = MakeCombatRun();
+        SimType sim = run.Sim;
+        AdvanceTicks(sim, 130); // enemy 1 dies ~tick 127 → first-kill guarantee
+
+        Assert.Contains("cinderling", sim.State.FirstKilledTypes);
+        Assert.Contains("thorn", sim.State.Samples.Items); // run-start rack + guaranteed primary
+
+        // Direct repeat kill: exactly one `drops` draw (the chance may or may
+        // not hit — the draw itself is what the stream position pins).
+        sim.ResolveDrops(new Enemy { Id = 999, TypeId = "cinderling", Hp = 0, Tile = new Vec2i(12, 4) });
+
+        // Carrying thief on the field.
+        sim.State.Enemies.Add(new Enemy
+        {
+            Id = 900,
+            TypeId = "spore_thief",
+            Hp = 30,
+            LeakDamage = 2,
+            SpeedTilesPerSec = 4.0f,
+            Movement = "ground",
+            Tile = new Vec2i(11, 4),
+            CarriedSample = "beacon",
+        });
+
+        var dropsBefore = sim.Streams.Get("drops").GetState();
+        var rackBefore = sim.State.Samples.Items.ToList();
+        var firstKilledBefore = sim.State.FirstKilledTypes.ToList();
+        string json = RunCheckpoint.CaptureJson(run);
+
+        var restored = RunCheckpoint.Restore(json);
+        SimType restoredSim = restored.Sim;
+
+        Assert.Equal(rackBefore, restoredSim.State.Samples.Items);
+        Assert.Equal(firstKilledBefore, restoredSim.State.FirstKilledTypes);
+        Enemy thief = restoredSim.State.Enemies.Single(e => e.Id == 900);
+        Assert.Equal("beacon", thief.CarriedSample); // carry state survives
+        Assert.Equal(dropsBefore, restoredSim.Streams.Get("drops").GetState());
+        Assert.Equal(JsonSerializer.Serialize(sim.State), JsonSerializer.Serialize(restoredSim.State));
     }
 
     // ---------- Cycle 7: byte-identical re-serialization + schema gate ----------

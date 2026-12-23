@@ -1,0 +1,13 @@
+=== TC-08 step 1: Sim suite ===
+
+Passed!  - Failed:     0, Passed:   262, Skipped:     0, Total:   262, Duration: 249 ms - Bloomfall.Sim.Tests.dll (net8.0)
+=== TC-08 step 2: Game suite ===
+
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 134 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== TC-08 step 3: Tool suite ===
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 48 ms - Bloomfall.Tool.Tests.dll (net8.0)
+=== TC-08 step 4: CheckpointTests filter ===
+
+Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 122 ms - Bloomfall.Sim.Tests.dll (net8.0)
+=== note: throwaway M3004WaveProbe.cs (6 facts) deleted before this run; first run showed 268 = 262 + 6 probes ===

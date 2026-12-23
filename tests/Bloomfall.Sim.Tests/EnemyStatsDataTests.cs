@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grid;
 using Xunit;
 
 namespace Bloomfall.Sim.Tests;
@@ -29,18 +30,22 @@ public class EnemyStatsDataTests
         IReadOnlyDictionary<string, EnemyStats> stats = run.Sim.EnemyStats;
 
         // Husk: slow tanky ground brute (90 HP, 6 leak, 1.5 tiles/sec —
-        // invented tuning pinned in the data $comment).
+        // invented tuning pinned in the data $comment). M3-004 adds
+        // armor 3 + §6.1 sample pair (spit / rootlock).
         Assert.True(stats.ContainsKey("husk"), "husk stats missing");
-        Assert.Equal(new EnemyStats(90, 6, 1.5f, "ground"), stats["husk"]);
+        Assert.Equal(new EnemyStats(90, 6, 1.5f, "ground", false, 3, false, "spit", "rootlock"),
+            stats["husk"]);
         Assert.False(stats["husk"].SoilPoison);
 
         // Corruptor: 50 HP, 3 leak, 1.5 tiles/sec, walk-poison flag on.
         Assert.True(stats.ContainsKey("corruptor"), "corruptor stats missing");
-        Assert.Equal(new EnemyStats(50, 3, 1.5f, "ground", true), stats["corruptor"]);
+        Assert.Equal(new EnemyStats(50, 3, 1.5f, "ground", true, 0, false, "spit", "leech"),
+            stats["corruptor"]);
         Assert.True(stats["corruptor"].SoilPoison);
 
-        // Cinderling unchanged from M0-002 pins.
-        Assert.Equal(new EnemyStats(20, 2, 3.0f, "ground"), stats["cinderling"]);
+        // Cinderling unchanged from M0-002 pins (+ M3-004 sample keys).
+        Assert.Equal(new EnemyStats(20, 2, 3.0f, "ground", false, 0, false, "thorn", "lash"),
+            stats["cinderling"]);
         Assert.False(stats["cinderling"].SoilPoison);
     }
 
@@ -54,19 +59,23 @@ public class EnemyStatsDataTests
         IReadOnlyDictionary<string, EnemyStats> stats = run.Sim.EnemyStats;
 
         // Ash moth: fast flyer (3.5 tiles/sec — fastest in the roster),
-        // 25 HP / 3 leak.
+        // 25 HP / 3 leak. M3-004 adds §6.1 sample pair (hum / lure).
         Assert.True(stats.ContainsKey("ash_moth"), "ash_moth stats missing");
-        Assert.Equal(new EnemyStats(25, 3, 3.5f, "flying"), stats["ash_moth"]);
+        Assert.Equal(new EnemyStats(25, 3, 3.5f, "flying", false, 0, false, "hum", "lure"),
+            stats["ash_moth"]);
         Assert.False(stats["ash_moth"].SoilPoison);
 
         // Burrower: burrow movement, 40 HP / 4 leak / 2.0 tiles/sec.
         Assert.True(stats.ContainsKey("burrower"), "burrower stats missing");
-        Assert.Equal(new EnemyStats(40, 4, 2.0f, "burrower"), stats["burrower"]);
+        Assert.Equal(new EnemyStats(40, 4, 2.0f, "burrower", false, 0, false, "rootlock", "eye"),
+            stats["burrower"]);
         Assert.False(stats["burrower"].SoilPoison);
 
-        // Spore thief: fastest ground unit (4.0 tiles/sec), 30 HP / 2 leak.
+        // Spore thief: fastest ground unit (4.0 tiles/sec), 30 HP / 2 leak,
+        // organ-stealer flag on (M3-004).
         Assert.True(stats.ContainsKey("spore_thief"), "spore_thief stats missing");
-        Assert.Equal(new EnemyStats(30, 2, 4.0f, "ground"), stats["spore_thief"]);
+        Assert.Equal(new EnemyStats(30, 2, 4.0f, "ground", false, 0, true, "lure", "beacon"),
+            stats["spore_thief"]);
         Assert.False(stats["spore_thief"].SoilPoison);
 
         // Soloist: wave-12 boss — tankiest (300 HP), heaviest leak (25),
@@ -74,6 +83,81 @@ public class EnemyStatsDataTests
         Assert.True(stats.ContainsKey("soloist"), "soloist stats missing");
         Assert.Equal(new EnemyStats(300, 25, 1.0f, "ground"), stats["soloist"]);
         Assert.False(stats["soloist"].SoilPoison);
+    }
+
+    [Fact]
+    public void Run_LoadsAllSixMvpEnemies()
+    {
+        // M3-004 Cycle 1 (AC 1): the full GDD §10 roster loads with behavior
+        // keys (husk armor, corruptor soil_poison, spore_thief steal flag),
+        // §6.1 sample pairs, and the §6.1 sample_drops rules block wired to
+        // Sim.SampleDropRules + the run-start rack on RunState.Samples.
+        Run run = new(seed: 1234);
+        IReadOnlyDictionary<string, EnemyStats> stats = run.Sim.EnemyStats;
+
+        // §10 pins: hp / leak / speed / movement for all six MVP enemies.
+        Assert.Equal(new EnemyStats(20, 2, 3.0f, "ground", false, 0, false, "thorn", "lash"),
+            stats["cinderling"]);
+        Assert.Equal(new EnemyStats(90, 6, 1.5f, "ground", false, 3, false, "spit", "rootlock"),
+            stats["husk"]);
+        Assert.Equal(new EnemyStats(25, 3, 3.5f, "flying", false, 0, false, "hum", "lure"),
+            stats["ash_moth"]);
+        Assert.Equal(new EnemyStats(40, 4, 2.0f, "burrower", false, 0, false, "rootlock", "eye"),
+            stats["burrower"]);
+        Assert.Equal(new EnemyStats(50, 3, 1.5f, "ground", true, 0, false, "spit", "leech"),
+            stats["corruptor"]);
+        Assert.Equal(new EnemyStats(30, 2, 4.0f, "ground", false, 0, true, "lure", "beacon"),
+            stats["spore_thief"]);
+
+        // Behavior-key spot pins.
+        Assert.Equal(3, stats["husk"].Armor); // M3-004 tuning pin (impl-plan decision 1)
+        Assert.True(stats["corruptor"].SoilPoison);
+        Assert.True(stats["spore_thief"].StealsSlottedOrgan);
+
+        // Soloist stays a plain stat-block until M6 (no behavior keys, no
+        // sample pair in data → defaults).
+        Assert.Equal(new EnemyStats(300, 25, 1.0f, "ground"), stats["soloist"]);
+        Assert.False(stats["soloist"].StealsSlottedOrgan);
+        Assert.Equal("", stats["soloist"].PrimarySample);
+
+        // §6.1 sample_drops block: 0.25 repeat chance, rack cap 6,
+        // overflow → 5 compost, start rack thorn + lure on RunState.Samples.
+        Assert.Equal(0.25, run.Sim.SampleDropRules.RepeatKillSecondaryChance);
+        Assert.Equal(6, run.Sim.SampleDropRules.RackCap);
+        Assert.Equal(5, run.Sim.SampleDropRules.OverflowCompost);
+        Assert.Equal(new[] { "thorn", "lure" }, run.Sim.State.Samples.Items);
+        Assert.Empty(run.Sim.State.FirstKilledTypes);
+    }
+
+    [Fact]
+    public void Run_FailFastOnMalformedArmor()
+    {
+        // M3-004 Cycle 1: armor is validated fail-fast like the rest of the
+        // loader — present-but-non-integer → MapLoadException enemy_armor_invalid.
+        string root = Path.Combine(Path.GetTempPath(), "bloomfall-enemy-stats-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "maps"));
+        Directory.CreateDirectory(Path.Combine(root, "waves"));
+        File.Copy(Path.Combine(GoldenDataDir, "maps", "heartwood.json"),
+            Path.Combine(root, "maps", "heartwood.json"));
+        File.Copy(Path.Combine(GoldenDataDir, "waves", "heartwood.json"),
+            Path.Combine(root, "waves", "heartwood.json"));
+        File.WriteAllText(Path.Combine(root, "enemies.json"), """
+            {
+              "enemies": [
+                { "id": "cinderling", "hp": 20, "leak_damage": 2, "speed_tiles_per_sec": 3.0, "movement": "ground", "armor": "three" }
+              ],
+              "sample_drops": { "repeat_kill_secondary_chance": 0.25, "rack_cap": 6, "overflow_converts_to_compost": 5, "run_start_rack": ["thorn"] }
+            }
+            """);
+        try
+        {
+            MapLoadException e = Assert.Throws<MapLoadException>(() => new Run(seed: 1234, dataRoot: root));
+            Assert.Equal("enemy_armor_invalid", e.RuleId);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Fact]

@@ -1,7 +1,8 @@
 ---
 story-key: M3-004-enemy-roster-behaviors
-state: todo
+state: code review
 depends-on: [M3-002-wave-director-twelve-waves]
+branch: sdlc/M3-004-enemy-roster-behaviors
 ---
 
 # User Story: Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops

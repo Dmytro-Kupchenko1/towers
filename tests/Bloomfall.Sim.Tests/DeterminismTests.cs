@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
 using Xunit;
 using SimType = Bloomfall.Sim.Core.Sim;
@@ -22,6 +23,13 @@ public class DeterminismTests
     }
 
     private static string GoldenDataDir => Path.Combine(RepoRoot(), "data");
+
+    /// <summary>Advance one float-exact tick (EnemyMarchTests convention).</summary>
+    private static void AdvanceTicks(SimType sim, int ticks)
+    {
+        for (int i = 0; i < ticks; i++)
+            sim.Advance(TickClock.Dt);
+    }
 
     /// <summary>Leak-only run through the scripted waves: no planting, no
     /// deaths, no corpse piles → fertility stays at starting 0.2, bloom never
@@ -282,5 +290,37 @@ public class DeterminismTests
         // Final equality: full RunState JSON byte-identical.
         Assert.Equal(JsonSerializer.Serialize(run.Sim.State),
             JsonSerializer.Serialize(restored.Sim.State));
+    }
+
+    /// <summary>M3-004 Cycle 8 (AC 8): two runs, same seed, kills happen (wave-1
+    /// thorn kill + a direct repeat-kill drop draw) → byte-identical RunState
+    /// including the sample rack, and identical drops-stream positions.</summary>
+    [Fact]
+    public void Determinism_DropSequenceIdenticalSameSeed()
+    {
+        Bloomfall.Sim.Run MakeRun()
+        {
+            var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+            run.Sim.State.Phase = RunPhase.Combat;
+            run.Sim.SapTricklePerSecond = 0; // isolate from trickle
+            var outcome = run.Sim.PlantOrganism(
+                new GameCommandPlantOrganism(new Vec2i(12, 7), "bulb", new[] { "thorn" }));
+            Assert.True(outcome.Ok, outcome.Detail);
+            return run;
+        }
+
+        var a = MakeRun();
+        var b = MakeRun();
+        AdvanceTicks(a.Sim, 130); // enemy 1 dies ~tick 127 → first-kill guarantee
+        AdvanceTicks(b.Sim, 130);
+
+        // Direct repeat kill on both: same seed → identical drops draw.
+        a.Sim.ResolveDrops(new Enemy { Id = 999, TypeId = "cinderling", Hp = 0, Tile = new Vec2i(12, 4) });
+        b.Sim.ResolveDrops(new Enemy { Id = 999, TypeId = "cinderling", Hp = 0, Tile = new Vec2i(12, 4) });
+
+        Assert.Contains("cinderling", a.Sim.State.FirstKilledTypes);
+        Assert.Contains("thorn", a.Sim.State.Samples.Items); // run-start rack + guaranteed primary
+        Assert.Equal(JsonSerializer.Serialize(a.Sim.State), JsonSerializer.Serialize(b.Sim.State));
+        Assert.Equal(a.Sim.Streams.Get("drops").GetState(), b.Sim.Streams.Get("drops").GetState());
     }
 }

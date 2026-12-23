@@ -16,8 +16,24 @@ public sealed class Enemy
 
     public int Hp { get; set; }
 
+    /// <summary>
+    /// Flat damage reduction per hit (M3-004 Cycle 2, GDD §10 "90 (armored)"
+    /// husk): each projectile hit deals max(0, dmg − armor). Default 0 →
+    /// armor-0 identity for the rest of the roster.
+    /// </summary>
+    public int Armor { get; set; }
+
     /// <summary>Sap Level damage dealt on reaching the Heartwood (§7).</summary>
     public int LeakDamage { get; set; }
+
+    /// <summary>
+    /// M3-004 Cycle 4 (AC 4): burrower first-organism-line latch — flips true
+    /// when a burrower enters a tile occupied by an organism (list-scan hook in
+    /// the Sim movement step). While false the burrower tunnels ignoring
+    /// Blocked (beeline axis rule); once true it follows the normal
+    /// flow-field gradient. Always false for non-burrower types.
+    /// </summary>
+    public bool PassedFirstLine { get; set; }
 
     public float SpeedTilesPerSec { get; set; }
 
@@ -33,6 +49,26 @@ public sealed class Enemy
 
     /// <summary>Fractional progress toward the next tile (tiles, [0,1)).</summary>
     public float Progress { get; set; }
+
+    /// <summary>
+    /// M3-004 Cycle 5 (AC 5): §6.1 sample carried by a spore thief — set when
+    /// it steals the first slot-order organ from a Mature organism; resolves
+    /// on kill (rack) or is lost on leak. Null for every other enemy.
+    /// </summary>
+    public string? CarriedSample { get; set; }
+
+    /// <summary>
+    /// M3-004 Cycle 5 (AC 5): true while the thief is fleeing the Heartwood
+    /// (reverse flow-field step); clears once its distance strictly exceeds
+    /// the steal tile's distance, then the normal march resumes.
+    /// </summary>
+    public bool Fleeing { get; set; }
+
+    /// <summary>
+    /// M3-004 Cycle 5 (AC 5): the tile the thief stole from — the flee-clear
+    /// yardstick (<see cref="Fleeing"/> clears past this tile's distance).
+    /// </summary>
+    public Vec2i FleeFromTile { get; set; }
 }
 
 /// <summary>
@@ -42,6 +78,12 @@ public sealed class Enemy
 /// "ground") — additive so existing inline constructions stay source-compatible.
 /// M2-003 adds the trailing optional `SoilPoison` (data `soil_poison` key,
 /// default false): corruptor walk-poison lays rot on traversed tiles.
+/// M3-004 Cycle 1 adds trailing optionals `Armor` (data `armor`, husk pin 3),
+/// `StealsSlottedOrgan` (data `steals_slotted_organ`, spore_thief), and the
+/// §6.1 sample pair `PrimarySample`/`SecondarySample` (data
+/// `primary_sample`/`secondary_sample`) — additive so inline constructions
+/// stay source-compatible.
 /// </summary>
 public sealed record EnemyStats(int Hp, int LeakDamage, float SpeedTilesPerSec,
-    string Movement = "ground", bool SoilPoison = false);
+    string Movement = "ground", bool SoilPoison = false, int Armor = 0,
+    bool StealsSlottedOrgan = false, string PrimarySample = "", string SecondarySample = "");

@@ -24,7 +24,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3-001-phase-state-machine | Phase state machine — Scouting → Combat → Tending | done | M2-002 | sdlc/M3-001-phase-state-machine | https://github.com/Dmytro-Kupchenko1/towers/pull/13 |
 | M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | done | M3-001 | sdlc/M3-002-wave-director-twelve-waves | — |
 | M3-003-runstate-snapshot-restore | RunState snapshot/restore — bit-identical mercy checkpoints | done | M3-002 | sdlc/M3-003-runstate-snapshot-restore | https://github.com/Dmytro-Kupchenko1/towers/pull/15 |
-| M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | todo | M3-002 | — | — |
+| M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | code review | M3-002 | sdlc/M3-004-enemy-roster-behaviors | — |
 | M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | todo | M3-002 | — | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |

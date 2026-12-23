@@ -1,0 +1,9 @@
+=== TC-03: dotnet test --filter M3004WaveProbe (shared probe file; full log TC-03-06.log) ===
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_DropsKillDeterminism [87 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave5_FlyingMothsCrossSealedCorridor [8 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_CheckpointCarryRestore [24 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave8_ThiefStealFleeLeak [7 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.RackCapOverflow_DirectResolveDrops [1 ms]
+  Passed Bloomfall.Sim.Tests.M3004WaveProbe.Wave7_BurrowerLatchesAndSurfaces [8 ms]
+Total tests: 6
+     Passed: 6

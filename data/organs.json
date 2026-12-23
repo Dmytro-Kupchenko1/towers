@@ -4,7 +4,7 @@
     { "id": "thorn",    "name": "Thorn",    "kind": "physical_projectile", "dmg": 12, "rate": 1.0, "rng": 4, "projectile_speed": 10 },
     { "id": "lash",     "name": "Lash",     "kind": "melee_sweep_ground_adjacent" },
     { "id": "spit",     "name": "Spit",     "kind": "acid_dot_armor_melt" },
-    { "id": "hum",      "name": "Hum",      "kind": "sonic_pulse_hits_air_stuns" },
+    { "id": "hum",      "name": "Hum",      "kind": "sonic_pulse_hits_air_stuns", "hits_air": true },
     { "id": "leech",    "name": "Leech",    "kind": "drain_hp_to_sap" },
     { "id": "lure",     "name": "Lure",     "kind": "taunt_slow_path_control" },
     { "id": "beacon",   "name": "Beacon",   "kind": "buff_adjacent_attack_speed" },

@@ -3,9 +3,10 @@
   "$comment_m0_tuning": "M0-002 pins cinderling at 3.0 tiles/sec (GDD §10 only says 'Fast'), hp 20, leak_damage 2 — invented tuning target; balance passes may retune without code changes.",
   "$comment_m2_003_tuning": "M2-003 pins husk {hp 90, leak_damage 6} and corruptor {hp 50, leak_damage 3} at 1.5 tiles/sec — GDD §10 gives only qualitative roles ('slow tanky brute' / 'poisons the soil as it walks'), speeds are invented tuning; balance passes may retune without code changes.",
   "$comment_m3_002_tuning": "M3-002 pins the waves 5–12 roster: ash_moth {hp 25, leak 3, 3.5 t/s flying}, burrower {hp 40, leak 4, 2.0 t/s}, spore_thief {hp 30, leak 2, 4.0 t/s ground}, soloist {hp 300, leak 25, 1.0 t/s ground, boss}. GDD §10/Appendix B give qualitative roles only; speeds/HP are invented tuning (story-plan Risk: soloist stays a plain stat-block until M6 behaviors).",
+  "$comment_m3_004_tuning": "M3-004 pins husk armor at 3 — GDD §10 says only '90 (armored)'; the flat value is invented tuning (target arithmetic: Thorn 12 DMG − armor 3 = 9 per hit). Balance passes may retune without code changes.",
   "enemies": [
     { "id": "cinderling",   "primary_sample": "thorn",    "secondary_sample": "lash", "hp": 20, "leak_damage": 2, "speed_tiles_per_sec": 3.0, "movement": "ground" },
-    { "id": "husk",         "primary_sample": "spit",     "secondary_sample": "rootlock", "hp": 90, "leak_damage": 6, "speed_tiles_per_sec": 1.5, "movement": "ground" },
+    { "id": "husk",         "armor": 3,                    "primary_sample": "spit",     "secondary_sample": "rootlock", "hp": 90, "leak_damage": 6, "speed_tiles_per_sec": 1.5, "movement": "ground" },
     { "id": "ash_moth",     "primary_sample": "hum",      "secondary_sample": "lure", "hp": 25, "leak_damage": 3, "speed_tiles_per_sec": 3.5, "movement": "flying" },
     { "id": "burrower",     "primary_sample": "rootlock", "secondary_sample": "eye",  "hp": 40, "leak_damage": 4, "speed_tiles_per_sec": 2.0, "movement": "burrower" },
     { "id": "corruptor",    "primary_sample": "spit",     "secondary_sample": "leech", "hp": 50, "leak_damage": 3, "speed_tiles_per_sec": 1.5, "movement": "ground", "soil_poison": true },
