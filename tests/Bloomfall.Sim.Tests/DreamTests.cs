@@ -1,7 +1,10 @@
+using System.Collections;
 using System.Reflection;
 using System.Text.Json;
+using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Grid;
 using Xunit;
+using SimType = Bloomfall.Sim.Core.Sim;
 
 namespace Bloomfall.Sim.Tests;
 
@@ -23,6 +26,17 @@ namespace Bloomfall.Sim.Tests;
 /// RunModifiers/DreamScript are resolved reflectively (they do not exist yet in
 /// Cycle 1's RED state), so every test is runtime-red, not compile-red; GREEN's
 /// types (names pinned by D8/D9) make them pass without test edits.
+///
+/// Cycle 2 (AC 2/AC 3): pending-dream consumption (D10) + the ChooseDream
+/// command seam (D7) + the ReadyCommand DreamPending gate (D1). The same
+/// reflection trick keeps these runtime-red while the Cycle-2 surface is
+/// absent: <c>GameCommandChooseDream</c>/<c>DreamRejection</c>/<c>DreamOutcome</c>
+/// (Bloomfall.Sim.Core, GameCommandDream.cs), <c>Sim.ChooseDream</c>,
+/// <c>RunState.PendingDreamId</c>/<c>DreamChoices</c>, and the new
+/// <c>ReadyRejection.DreamPending</c> member (compared via its name). The
+/// wave-driving harness mirrors WaveDirectorTests (golden-map data root,
+/// seed 1234, SapTricklePerSecond = 0, leak-only parks, ArmSapLevel on
+/// waves 5+) and drives with the ungated internal <c>sim.Ready()</c> (D1).
 /// </summary>
 public class DreamTests
 {
@@ -284,5 +298,309 @@ public class DreamTests
         {
             throw e.InnerException; // surface the loader's real exception
         }
+    }
+
+    // ---------- Cycle 2 (AC 2/AC 3): pending consumption + ChooseDream ----------
+
+    private static string GoldenDataDir => Path.Combine(RepoRoot(), "data");
+
+    /// <summary>WaveDirectorTests harness pattern: arm wave-1 SapLevel for
+    /// waves 5+ at reward + 10 (waves 5–11 arm at reward + 10, wave 12 at
+    /// 100) so every scripted completion lands below the old sap gate.</summary>
+    private static void ArmSapLevel(SimType sim)
+    {
+        int armed = sim.State.Wave;
+        if (armed >= 5)
+            sim.State.SapLevel = armed == 12 ? 100 : sim.WaveSapRewards[armed] + 10;
+    }
+
+    /// <summary>Advance (60 Hz) until the armed wave parks Tending — the
+    /// leak-only park WaveDirectorTests relies on.</summary>
+    private static void AdvanceUntilPark(SimType sim)
+    {
+        int guard = 0;
+        while (sim.State.Phase == RunPhase.Combat && guard++ < 20000)
+            sim.Advance(TickClock.Dt);
+        Assert.True(guard <= 20000, "wave never parked");
+        Assert.Equal(RunPhase.Tending, sim.State.Phase);
+    }
+
+    /// <summary>Leak-only drive from a Combat run to <paramref name="targetWave"/>'s
+    /// Tending park. Between waves uses the ungated internal sim.Ready() (D1 —
+    /// every existing multi-wave harness does the same); waves 5+ arm via
+    /// ArmSapLevel on the park.</summary>
+    private static void DriveToWavePark(SimType sim, int targetWave)
+    {
+        int hops = 0;
+        while (sim.State.Wave < targetWave && hops++ < 20)
+        {
+            AdvanceUntilPark(sim);
+            sim.Ready();
+            ArmSapLevel(sim);
+        }
+        Assert.Equal(targetWave, sim.State.Wave);
+        AdvanceUntilPark(sim);
+    }
+
+    /// <summary>D10 pending state — RunState.PendingDreamId ("" = none).
+    /// Cycle 2 RED: the member does not exist yet.</summary>
+    private static string PendingDreamId(SimType sim)
+    {
+        object? value = GetMember(sim.State.GetType(), sim.State, "PendingDreamId");
+        Assert.NotNull(value); // Cycle 2 RED: RunState.PendingDreamId missing (D10)
+        return (string)value!;
+    }
+
+    /// <summary>D10 pending state — RunState.DreamChoices. Cycle 2 RED: missing.</summary>
+    private static IDictionary DreamChoices(SimType sim)
+    {
+        object? value = GetMember(sim.State.GetType(), sim.State, "DreamChoices");
+        Assert.NotNull(value); // Cycle 2 RED: RunState.DreamChoices missing (D10)
+        return (IDictionary)value!;
+    }
+
+    /// <summary>Invoke Sim.ChooseDream(GameCommandChooseDream) reflectively —
+    /// the command record, rejection enum, outcome record, and handler are all
+    /// Cycle-2 GREEN surface (GameCommandDream.cs + Sim.cs). Returns the
+    /// DreamOutcome as object; read it with <see cref="OutcomeOk"/>/
+    /// <see cref="OutcomeRejection"/>.</summary>
+    private static object ChooseDream(SimType sim, string dreamId, string optionId)
+    {
+        Type? cmdType = ResolveSimType("Bloomfall.Sim.Core.GameCommandChooseDream");
+        Assert.NotNull(cmdType); // Cycle 2 RED: GameCommandDream.cs does not exist yet
+        object cmd = Activator.CreateInstance(cmdType!, new object[] { dreamId, optionId })!;
+        MethodInfo? method = typeof(SimType).GetMethod("ChooseDream",
+            BindingFlags.Public | BindingFlags.Instance, binder: null,
+            types: new[] { cmdType }, modifiers: null);
+        Assert.NotNull(method); // Cycle 2 RED: Sim.ChooseDream does not exist yet
+        return method!.Invoke(sim, new object[] { cmd })!;
+    }
+
+    private static bool OutcomeOk(object outcome) =>
+        (bool)GetMember(outcome.GetType(), outcome, "Ok")!;
+
+    /// <summary>First-failure rejection reason, by enum member name — works for
+    /// both the reflected DreamOutcome (DreamRejection) and the typed
+    /// ReadyOutcome (ReadyRejection, incl. the Cycle-2 DreamPending member).</summary>
+    private static string OutcomeRejection(object outcome) =>
+        GetMember(outcome.GetType(), outcome, "Rejected")!.ToString()!;
+
+    [Fact]
+    public void PendingWiring_Waves2610_InOrder()
+    {
+        // AC 2 (D10): wave completion consumes the DreamScript catalog into
+        // PendingDreamId — wave-2 park → "ash_snow", wave-6 → "backwards_voice",
+        // wave-10 → "do_you_remember", in that order; each choice clears pending
+        // and records the choice (D7 step 5). Co-existence pin: DreamEvents is
+        // unchanged — still exactly [2,6,10] (M3-002 AC 4). No effects in Cycle 2,
+        // so the leak arithmetic matches WaveDirectorTests (no divergence).
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        // Wave-1 park: no dream (NoPending_OnNonDreamWaves pins this strictly).
+        AdvanceUntilPark(sim);
+        sim.Ready();
+
+        // Wave-2 park → pending ash_snow (D6: after_wave 2).
+        AdvanceUntilPark(sim);
+        Assert.Equal(2, sim.State.Wave);
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+
+        var first = ChooseDream(sim, "ash_snow", "A");
+        Assert.True(OutcomeOk(first), OutcomeRejection(first));
+        Assert.Equal("", PendingDreamId(sim)); // D7 step 5: choice clears pending
+        sim.Ready();
+        ArmSapLevel(sim);
+
+        AdvanceUntilPark(sim); // wave 3 park
+        sim.Ready(); ArmSapLevel(sim);
+        AdvanceUntilPark(sim); // wave 4 park
+        sim.Ready(); ArmSapLevel(sim);
+        AdvanceUntilPark(sim); // wave 5 park
+        sim.Ready(); ArmSapLevel(sim);
+
+        // Wave-6 park → pending backwards_voice.
+        AdvanceUntilPark(sim);
+        Assert.Equal(6, sim.State.Wave);
+        Assert.Equal("backwards_voice", PendingDreamId(sim));
+        var second = ChooseDream(sim, "backwards_voice", "A");
+        Assert.True(OutcomeOk(second), OutcomeRejection(second));
+        Assert.Equal("", PendingDreamId(sim));
+        sim.Ready(); ArmSapLevel(sim);
+
+        AdvanceUntilPark(sim); // wave 7 park
+        sim.Ready(); ArmSapLevel(sim);
+        AdvanceUntilPark(sim); // wave 8 park
+        sim.Ready(); ArmSapLevel(sim);
+        AdvanceUntilPark(sim); // wave 9 park
+        sim.Ready(); ArmSapLevel(sim);
+
+        // Wave-10 park → pending do_you_remember.
+        AdvanceUntilPark(sim);
+        Assert.Equal(10, sim.State.Wave);
+        Assert.Equal("do_you_remember", PendingDreamId(sim));
+        var third = ChooseDream(sim, "do_you_remember", "A");
+        Assert.True(OutcomeOk(third), OutcomeRejection(third));
+        Assert.Equal("", PendingDreamId(sim));
+
+        // AC 2 co-existence: the M3-002 DreamEvents list is untouched —
+        // exactly [2,6,10] (transient list, D10).
+        Assert.Equal(new[] { 2, 6, 10 }, sim.DreamEvents.Select(d => d.AfterWave).ToArray());
+
+        // D7 step 5: every choice recorded, in order, one entry per dream.
+        IDictionary choices = DreamChoices(sim);
+        Assert.Equal(3, choices.Count);
+        Assert.Equal("A", choices["ash_snow"]);
+        Assert.Equal("A", choices["backwards_voice"]);
+        Assert.Equal("A", choices["do_you_remember"]);
+    }
+
+    [Fact]
+    public void NoPending_OnNonDreamWaves()
+    {
+        // AC 2: a non-dream wave carries no pending dream — wave-1 park leaves
+        // PendingDreamId == "" (D10) and DreamChoices empty.
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        AdvanceUntilPark(sim); // wave-1 leak-only park
+        Assert.Equal(RunPhase.Tending, sim.State.Phase);
+        Assert.Equal(1, sim.State.Wave);
+        Assert.Equal("", PendingDreamId(sim));
+        Assert.Empty(DreamChoices(sim));
+    }
+
+    [Fact]
+    public void ChooseDream_PhaseGating_ScoutingCombat()
+    {
+        // AC 3 (D7 step 1): ChooseDream is legal in Tending only — Scouting
+        // (fresh-run default) and mid-wave Combat both reject PhaseIllegal,
+        // phase unchanged.
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        Assert.Equal(RunPhase.Scouting, sim.State.Phase); // fresh-run default
+
+        var scouting = ChooseDream(sim, "ash_snow", "A");
+        Assert.False(OutcomeOk(scouting));
+        Assert.Equal("PhaseIllegal", OutcomeRejection(scouting));
+        Assert.Equal(RunPhase.Scouting, sim.State.Phase); // no transition
+
+        // Mid-wave (Combat): also PhaseIllegal (first-failure order: phase wins).
+        sim.BeginWave();
+        sim.Advance(TickClock.Dt);
+        Assert.Equal(RunPhase.Combat, sim.State.Phase);
+        var combat = ChooseDream(sim, "ash_snow", "A");
+        Assert.False(OutcomeOk(combat));
+        Assert.Equal("PhaseIllegal", OutcomeRejection(combat));
+        Assert.Equal(RunPhase.Combat, sim.State.Phase); // no transition
+    }
+
+    [Fact]
+    public void ChooseDream_RejectsUnknownDreamOption()
+    {
+        // AC 3 (D7 steps 2–4), deterministic first-failure: no pending +
+        // unchosen id → NoPendingDream; dream id != pending → UnknownDream;
+        // option not among the pending dream's options → UnknownOption.
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        // Wave-1 park: Tending, no pending, nothing chosen → NoPendingDream.
+        AdvanceUntilPark(sim);
+        Assert.Equal(RunPhase.Tending, sim.State.Phase);
+        var noPending = ChooseDream(sim, "not_a_dream", "A");
+        Assert.False(OutcomeOk(noPending));
+        Assert.Equal("NoPendingDream", OutcomeRejection(noPending));
+        Assert.Equal(RunPhase.Tending, sim.State.Phase); // validation failure: no mutation
+
+        sim.Ready();
+        AdvanceUntilPark(sim); // wave-2 park → pending ash_snow
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+
+        // D7 step 3: wrong dream id → UnknownDream, pending unchanged.
+        var unknownDream = ChooseDream(sim, "not_a_dream", "A");
+        Assert.False(OutcomeOk(unknownDream));
+        Assert.Equal("UnknownDream", OutcomeRejection(unknownDream));
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+
+        // D7 step 4: unknown option id → UnknownOption, pending unchanged.
+        var unknownOption = ChooseDream(sim, "ash_snow", "Z");
+        Assert.False(OutcomeOk(unknownOption));
+        Assert.Equal("UnknownOption", OutcomeRejection(unknownOption));
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+    }
+
+    [Fact]
+    public void ChooseDream_RejectsSecondChoice()
+    {
+        // AC 3 (D7 step 2): pending cleared but the dream already chosen →
+        // AlreadyChosen (checked before NoPendingDream); exactly one recorded
+        // choice remains.
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        AdvanceUntilPark(sim); // wave-1 park
+        sim.Ready();
+        AdvanceUntilPark(sim); // wave-2 park → pending ash_snow
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+
+        var first = ChooseDream(sim, "ash_snow", "A");
+        Assert.True(OutcomeOk(first), OutcomeRejection(first));
+        Assert.Equal("", PendingDreamId(sim)); // D7 step 5 clears pending
+
+        var second = ChooseDream(sim, "ash_snow", "A");
+        Assert.False(OutcomeOk(second));
+        Assert.Equal("AlreadyChosen", OutcomeRejection(second));
+
+        IDictionary choices = DreamChoices(sim);
+        Assert.Equal(1, choices.Count); // exactly one entry
+        Assert.Equal("A", choices["ash_snow"]);
+    }
+
+    [Fact]
+    public void Ready_BlockedWhilePending_UnblockedAfterChoice()
+    {
+        // AC 3 (D1): the ReadyCommand seam blocks while a dream is pending —
+        // ReadyRejection.DreamPending, phase stays Tending, Wave unchanged;
+        // after ChooseDream the seam accepts (Combat, Wave + 1, re-anchored).
+        // The internal sim.Ready() stays ungated (D1) — the drive above uses it.
+        var run = new Bloomfall.Sim.Run(seed: 1234, dataRoot: GoldenDataDir);
+        SimType sim = run.Sim;
+        sim.SapTricklePerSecond = 0;
+        sim.BeginWave();
+
+        AdvanceUntilPark(sim); // wave-1 park
+        sim.Ready();
+        AdvanceUntilPark(sim); // wave-2 park → pending ash_snow
+        Assert.Equal(RunPhase.Tending, sim.State.Phase);
+        Assert.Equal(2, sim.State.Wave);
+        Assert.Equal("ash_snow", PendingDreamId(sim));
+
+        // Blocked at the command seam (D1): DreamPending, frozen Tending park.
+        long parkTick = sim.Tick;
+        var blocked = sim.ReadyCommand(new GameCommandReady());
+        Assert.False(blocked.Ok, blocked.Detail);
+        Assert.Equal("DreamPending", blocked.Rejected.ToString()); // ReadyRejection.DreamPending (D1)
+        Assert.Equal(RunPhase.Tending, sim.State.Phase); // phase stays Tending
+        Assert.Equal(2, sim.State.Wave);                  // Wave unchanged
+        Assert.Equal(parkTick, sim.Tick);                 // frozen clock, no advance
+
+        // Choose (D7 step 5 clears pending) → the seam unblocks.
+        var chosen = ChooseDream(sim, "ash_snow", "A");
+        Assert.True(OutcomeOk(chosen), OutcomeRejection(chosen));
+        Assert.Equal("", PendingDreamId(sim));
+
+        var accepted = sim.ReadyCommand(new GameCommandReady());
+        Assert.True(accepted.Ok, accepted.Detail);
+        Assert.Equal(RunPhase.Combat, sim.State.Phase);
+        Assert.Equal(3, sim.State.Wave);
+        Assert.Equal(parkTick, sim.State.WaveActiveSinceTick); // re-anchored at the resume tick
     }
 }

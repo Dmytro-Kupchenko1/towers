@@ -78,3 +78,58 @@
   RunDataRootTests partial roots (stop before tools) unaffected.
 - SyncData run (data/ changed → src/Bloomfall.Game/res/data synced).
 - next: cycle 2.
+
+## 2026-12-24 — step 5 orchestrator (cycle 1 verified)
+
+- done: cycle 1 green (split) — RED fd780c8 (4 runtime-red tests, reflection-resolved
+  types), GREEN 13d1a49 (data populated, RunModifiers/DreamScript new, RunState.Modifiers,
+  Run.cs optional-catalog wiring). DreamTests 4/4, Sim.Tests 266/266, Game.Tests 34/34.
+- gotchas for later cycles:
+  - `RunModifiers` members are **static** (forced by the fixed reflective tests).
+    Statics leak across tests in-process: every effect test (cycles 3/4) MUST reset
+    the defaults first (FeralCap=3, SoloistRewriteCount=3, SoloistSeedPayout=3, rest
+    zero/false) before driving a fresh Run; `FeralCap_Default3_Enraged4` explicitly
+    resets before the fresh-run assert.
+  - `RunState.Modifiers` serializes as `{}` (no instance state) — checkpoint
+    "Modifiers identical" round-trip is trivially true; pin the rest (PendingDreamId,
+    DreamChoices) strictly.
+  - Run.cs treats `dreams/heartwood.json` as OPTIONAL at wiring level (missing →
+    sim.Dreams null) — EconomyTests/ToolBeltTests temp roots have no dreams/ dir.
+  - Exact type names pinned by tests: `Bloomfall.Sim.Waves.RunModifiers`,
+    `Bloomfall.Sim.Waves.DreamScript` (static `Load(string)`); loader rules
+    `dream_file_missing` / `json_parse` / `dream_field_missing`.
+- next: cycle 2.
+
+## 2026-12-24 — step 5 Cycle 2 RED (sdlc-test-implementer)
+
+- done: cycle 2 red (assertion-red, tests/Bloomfall.Sim.Tests/DreamTests.cs).
+- Provenance: subject PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-plan.md;
+  subject-revision 7d2af0c + 732584e3. Branch sdlc/M3-005-dream-framework-three-dreams.
+- Files: EXTEND tests/Bloomfall.Sim.Tests/DreamTests.cs (+6 tests, +reflection
+  helpers PendingDreamId/DreamChoices/ChooseDream/OutcomeOk/OutcomeRejection +
+  WaveDirectorTests-pattern harness ArmSapLevel/AdvanceUntilPark/DriveToWavePark).
+  Kept runtime-red via reflection (cycle-1 pattern) — compiles 0 errors against
+  the current surface; GREEN's GameCommandDream.cs / RunState fields / Sim.ChooseDream
+  / ReadyRejection.DreamPending make them pass without test edits.
+- Verify: `dotnet test tests/Bloomfall.Sim.Tests --filter "FullyQualifiedName~DreamTests"`
+  → Failed: 6, Passed: 4 (cycle 1's four stay green). All six new tests fail on
+  Assert.NotNull(value is null) — the exact missing cycle-2 surface:
+  - NoPending_OnNonDreamWaves / Ready_BlockedWhilePending_UnblockedAfterChoice /
+    PendingWiring_Waves2610_InOrder: RunState.PendingDreamId member missing (D10).
+  - ChooseDream_PhaseGating_ScoutingCombat / ChooseDream_RejectsUnknownDreamOption /
+    ChooseDream_RejectsSecondChoice: Bloomfall.Sim.Core.GameCommandChooseDream type
+    missing (GameCommandDream.cs). Harness sanity: waves 1/2 park leak-only as pinned
+    (PendingWiring reaches the wave-2 park in 27 ms before the missing-member red).
+- GREEN targets (per plan): src/Bloomfall.Sim/Core/GameCommandDream.cs (GameCommandChooseDream
+  record struct + DreamRejection { None, PhaseIllegal, NoPendingDream, UnknownDream,
+  UnknownOption, AlreadyChosen } + DreamOutcome); ReadyRejection.DreamPending;
+  RunState.PendingDreamId ("" default) + DreamChoices; Sim.ChooseDream with D7 order
+  (validate steps 1–4, record choice, clear pending — no effects/codex until cycles 3/4);
+  D10 consumption at step 5b right after DreamEvents.Add (Sim.cs ~line 1002); ReadyCommand
+  gate Tending + pending != "" → DreamPending (internal Ready() stays ungated, D1).
+- gotchas: tests drive waves via ungated sim.Ready() (D1) + ArmSapLevel on waves 5+;
+  DreamEvents co-existence pin [2,6,10] in PendingWiring; rejection comparisons go
+  through enum-name strings ("DreamPending" etc.) so the not-yet-existing enum member
+  stays runtime-red; choices in tests are all "A" (no effects in cycle 2 → no divergence
+  from the M3-002 determinism pin).
+- next: cycle 2 green.
