@@ -36,3 +36,24 @@
   checkpoint round-trip test captures at a Tending park (avoids the Combat capture
   assert); tscn uid fallback if headless boot complains; RunState grows 19 → 22 props
   (additive, no count pin).
+## 2026-12-23 23:56 — step 5 Cycle 1 RED (sdlc-test-implementer)
+
+- done: cycle 1 red (assertion-red, tests/Bloomfall.Sim.Tests/DreamTests.cs).
+- Provenance: subject PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-plan.md;
+  subject-revision 7d2af0c + 732584e3. Branch sdlc/M3-005-dream-framework-three-dreams.
+- Files: NEW tests/Bloomfall.Sim.Tests/DreamTests.cs (4 tests); ArchitectureTests.cs
+  + shape-guard entry `["dreams/heartwood.json"] = ["dreams"]` (passes immediately —
+  stub has the key; the content red lives in DreamTests).
+- Verify: `dotnet test tests/Bloomfall.Sim.Tests --filter "FullyQualifiedName~DreamTests"`
+  → Failed: 4, Passed: 0. All runtime assertion-red (file compiles — RunModifiers/
+  DreamScript resolved reflectively, so no compile-red needed):
+  - Data_ThreeDreamsTwoOptions_AppendixB: Expected 3 dreams, Actual 0 (stub `"dreams": []`).
+  - Data_EffectIdsResolveInRunModifiers: RunModifiers type null (does not exist yet).
+  - RunModifiers_Defaults: RunModifiers type null (does not exist yet).
+  - DreamScript_LoadFailsFast: DreamScript type null (does not exist yet).
+- ArchitectureTests filter: Passed 5/5 (shape-guard edit green with stub).
+- GREEN targets: populate data/dreams/heartwood.json (3 dreams, D6 ids/values);
+  src/Bloomfall.Sim/Waves/RunModifiers.cs + DreamScript.cs (D8/D9 names pinned by the
+  reflective tests — exact field/record names matter); RunState.Modifiers; Run.cs
+  loads dreams LAST, wires sim.Dreams.
+- next: cycle 1 green.

@@ -83,6 +83,9 @@ public class ArchitectureTests
             ["mood.json"] = ["bands"],
             ["organs.json"] = ["organs"],
             ["tools.json"] = ["tools"],
+            // M3-005 Cycle 1 (AC 9): dream script catalog (D9) — top-level shape
+            // pinned now; the 3-dreams content pin lives in DreamTests.
+            ["dreams/heartwood.json"] = ["dreams"],
         };
 
         int count = 0;
