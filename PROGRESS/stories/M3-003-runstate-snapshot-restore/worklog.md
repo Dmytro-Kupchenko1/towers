@@ -160,3 +160,28 @@
 - done: step 6b complete — 13/13 PASS, 1 deviation (TC-05 filter over-match,
   investigated, no count waiver); test-report.md written.
 - next: step 7 (review, commit, PR) on branch sdlc/M3-003-runstate-snapshot-restore.
+
+## 2026-12-23 17:30 — step 7 (review, commit, PR)
+- done: review.md written — VERDICT: APPROVED. Provenance header copied
+  verbatim from dispatch (9185076 + 6ef27e7a + 6cbc1304 + 3aeb7a24; subject
+  hashes re-verified at review time).
+- Review: diff 8e50fbf..HEAD matches impl-plan pinned decisions 1–10;
+  no BLOCKER/MAJOR; 3 NITs recorded (hardcoded heartwood.json map id,
+  stale sap-only comments [plan out-of-scope], Debug.Assert no-op in Release
+  [plan-conformant, tests pin the convention]). No scope creep; zero Godot
+  refs in Sim; no data/ changes; RunState stays serializable.
+- Verification re-run: build 0 errors; Sim 241 / Game 34 / Tool 57 tests pass
+  (counts match impl-report + test-report exactly); precautionary headless
+  smoke (background-kill per BACKLOG-004 — macOS has no timeout): exit 143,
+  0 SCRIPT ERROR, sim tick ×5. No .tscn in diff; no GUI cases (no "see X" ACs).
+- QA evidence: all 13 TC logs present, spot-checked TC-01/05/07/11/13 —
+  consistent with test-report.md; no bugs; TC-05 deviation accepted.
+- Commits: 18e4f7b (QA artifacts: test-plan.md, test-report.md, evidence/,
+  worklog, StoryBoard-generated pipeline.json/story.md/INDEX.md) + this
+  review/worklog commit. Pre-existing: 214f529, bb10b12, 9185076.
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/15 (base main).
+  `gh pr checks` once: build-test / data-sync / godot-boot all pending.
+- State: skill does not direct a state transition after PR creation; board
+  rules reserve state changes for the orchestrator — awaiting-CI `in test`
+  transition is the orchestrator's.
+- next: none (step 7 complete).
