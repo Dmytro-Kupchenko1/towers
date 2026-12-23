@@ -1,6 +1,6 @@
 ---
 story-key: M3-005-dream-framework-three-dreams
-state: todo
+state: in progress
 depends-on: [M3-002-wave-director-twelve-waves]
 ---
 
