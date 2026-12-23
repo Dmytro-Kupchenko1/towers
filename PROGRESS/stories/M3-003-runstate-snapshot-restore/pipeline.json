@@ -1,11 +1,11 @@
 {
   "story-key": "M3-003-runstate-snapshot-restore",
   "lane": "full",
-  "state": "code review",
+  "state": "in test",
   "branch": "sdlc/M3-003-runstate-snapshot-restore",
-  "head": "9185076",
-  "pr": null,
-  "updated-at": "2026-12-23 17:30",
+  "head": "9fb8d00",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/15",
+  "updated-at": "2026-12-23 17:35",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/story-plan.md", "subject-revision": "8e50fbf + 80134c49", "loops": 0, "at": "2026-12-23 14:20" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/story-evaluation.md", "subject-revision": "8e50fbf + 80134c49 + 563538bd", "loops": 0, "at": "2026-12-23 14:50" },
@@ -14,6 +14,6 @@
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/impl-report.md", "subject-revision": "8e50fbf + 6ef27e7a + 3d04305b", "loops": 0, "at": "2026-12-23T16:11:47Z" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/test-plan.md", "subject-revision": "9185076 + 563538bd + 6ef27e7a + 6cbc1304", "loops": 0, "at": "2026-12-23 17:15" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/test-report.md", "subject-revision": "9185076 + cf3a04d7 + 6cbc1304", "loops": 0, "at": "2026-12-23 17:22" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "9185076 + 6ef27e7a + 6cbc1304 + 3aeb7a24", "loops": 0, "at": null }
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/review.md", "subject-revision": "9185076 + 6ef27e7a + 6cbc1304 + 3aeb7a24", "loops": 0, "at": "2026-12-23 17:29" }
   }
 }

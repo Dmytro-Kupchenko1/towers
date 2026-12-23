@@ -1,8 +1,9 @@
 ---
 story-key: M3-003-runstate-snapshot-restore
-state: code review
+state: done
 depends-on: [M3-002-wave-director-twelve-waves]
 branch: sdlc/M3-003-runstate-snapshot-restore
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/15
 ---
 
 # User Story: RunState snapshot/restore — bit-identical mercy checkpoints
