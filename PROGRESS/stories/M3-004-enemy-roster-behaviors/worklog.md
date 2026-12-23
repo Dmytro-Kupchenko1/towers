@@ -215,7 +215,7 @@
   so planted bulbs don't fire; spawn tick 1 gives one progress increment,
   first crossing at tick 15k for 4.0 t/s.
 
-## 2026-12-23 21:35 — step 5 cycle 6 (drop resolution + sample rack, AC 6)
+## 2026-12-23 21:21 — step 5 cycle 6 (drop resolution + sample rack, AC 6)
 - done: cycle 6 green. RED: compile-red on `Sim.ResolveDrops`; new
   `DropTests.cs` — `FirstKill_GuaranteesPrimary_NoDraw`,
   `RepeatKill_DrawsFromDropsStream_ExactDrawCount`,
@@ -243,7 +243,7 @@
   Dictionary in fixtures; `Rng.SetState` takes four unpacked ulong args, not
   the tuple.
 
-## 2026-12-23 21:50 — step 5 cycle 7 (anti-air targeting, AC 7)
+## 2026-12-23 21:23 — step 5 cycle 7 (anti-air targeting, AC 7)
 - done: cycle 7 green. RED: 3 CombatTests failures (golden hum HitsAir,
   `SelectTarget` hitsAir overload, hum-kill integration). GREEN: CombatTests
   21/21 (incl. pre-existing `Targeting_IgnoresFlyingEnemy` — thorn stays
@@ -268,7 +268,7 @@
   golden thorn already carries rng 4 / projectile_speed 10 so it doubles as
   the integration fixture's ground organ.
 
-## 2026-12-23 22:05 — step 5 cycle 8 (checkpoint + determinism pins, AC 8)
+## 2026-12-23 21:26 — step 5 cycle 8 (checkpoint + determinism pins, AC 8)
 - done: cycle 8 green. RED: stale 17-property checkpoint pin (Samples/
   FirstKilledTypes uncovered), no carry-state restore coverage, wave-1
   `CombatPath_DrawsNoRng` form fragile once repeat-kill draws go seed-
@@ -299,3 +299,13 @@
   combat state — seeds derive different initial stream positions; first
   rewrite attempt compared across runs and failed. Forgot the plant in the
   first rewrite (enemy survived untouched, Hp 20 at 200 ticks).
+
+## 2026-12-23 21:27 — step 5 full verification + commit + report
+- done: build 0W/0E; Sim 262/262, Game 34/34, Tool 57/57. Godot smoke gate
+  PASS (SyncData → build Game → headless 15 s: exit 124 expected kill, zero
+  error patterns, `Bloomfall sim tick` ×5 to tick 300; log
+  /tmp/godot-smoke-5.log). Committed `74a49c9` (feat(sim), 28 files —
+  dispatch overrides the skill's no-commit rule; no push, step 7 owns the
+  PR). impl-report.md written with dispatch-time provenance header
+  (cc40fb9 + 8a27ea32).
+- next: step 6a (manual test plan) via orchestrator.
