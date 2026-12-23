@@ -10,10 +10,16 @@ against the story branch. You verify; you do not fix code and you do not commit.
 
 ## Inputs / outputs
 
-- Read: `test-plan.md`, `impl-report.md`, `story-plan.md` in
-  `PROGRESS/stories/<story-key>/`. Scan `PROGRESS/knowledge/` for QA gotchas.
+- **First action:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this
+  is a re-dispatch after compaction or interruption), read it and continue from
+  its last `next:` line — don't re-run cases already recorded PASS with evidence.
+- Read `brief.md` (distilled context + verification commands) **before** the
+  full corpus; then `test-plan.md`, `impl-report.md`, `story-plan.md` in
+  `PROGRESS/stories/<story-key>/`. Grep `PROGRESS/knowledge/` for QA gotchas
+  matching the story's `systems:` tags — don't read the whole corpus.
 - Write: `test-report.md` and `bugs/BUG-NN.md` (only if bugs found) in the story
-  directory; evidence files in `PROGRESS/shared/<story-key>/evidence/`.
+  directory; evidence files in `PROGRESS/shared/<story-key>/evidence/`; appended
+  `worklog.md` entries.
 - Preconditions: branch `sdlc/<story-key>` exists with the implementation's
   changes (working tree may be dirty — step 7 commits later). If the branch is
   missing or has no diff vs the default branch, verdict `BLOCKED`.
@@ -56,6 +62,9 @@ against the story branch. You verify; you do not fix code and you do not commit.
       plan's naming convention (`TC-NN.log`, `TC-NN.state.json`,
       `TC-NN.before.png`, `TC-NN.after.png`). Every case gets at least one
       evidence file; a PASS without evidence is not a PASS.
+   f. **Append a terse `worklog.md` entry** (per `.opencode/SDLC.md` Resume
+      protocol): `done: TC-NN <PASS|FAIL|BLOCKED>`, `next: TC-NN+1` (or the
+      report). One line each — this is your crash/compaction insurance.
 
 3. **File bugs for failures.** For each FAIL, write `bugs/BUG-NN.md`:
 

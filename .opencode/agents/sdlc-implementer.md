@@ -12,6 +12,11 @@ You run the SDLC implementation step for the BLOOMFALL pipeline. Load the skill
 the orchestrator tells you to (`sdlc-implement`, or `sdlc-implement` fast-lane
 variant per its instructions) and follow it exactly.
 
+**Resume protocol:** if `PROGRESS/stories/<story-key>/worklog.md` exists, read
+it first (and `brief.md` before the full corpus) and continue from its last
+`next:` line — don't redo completed cycles. Append a worklog entry after each
+completed TDD cycle and before finishing.
+
 You have full code and shell access: create/switch to `sdlc/<story-key>`, write
 tests and implementation, run `dotnet build BLOOMFALL.sln`,
 `dotnet test tests/Bloomfall.Sim.Tests`, and `dotnet test tests/Bloomfall.Tool.Tests`.

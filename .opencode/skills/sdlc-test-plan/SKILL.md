@@ -11,10 +11,15 @@ mechanically. No code edits.
 
 ## Inputs / outputs
 
-- Read: `story.md`, `story-plan.md`, `impl-plan.md`, `impl-report.md` in
-  `PROGRESS/stories/<story-key>/`. Also scan `PROGRESS/knowledge/` for prior QA
-  learnings (flaky captures, stale-assembly traps, GUI-vs-headless gotchas).
-- Write: `test-plan.md` in the story directory.
+- **First action:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this
+  is a re-dispatch after compaction or interruption), read it and continue from
+  its last `next:` line.
+- Read `brief.md` (distilled context incl. verification commands) **before**
+  the full corpus; then `story.md`, `story-plan.md`, `impl-plan.md`,
+  `impl-report.md` in `PROGRESS/stories/<story-key>/`. Grep `PROGRESS/knowledge/`
+  for QA learnings (flaky captures, stale-assembly traps, GUI-vs-headless
+  gotchas) matching the story's `systems:` tags — don't read the whole corpus.
+- Write: `test-plan.md` in the story directory; append a `worklog.md` entry.
 
 ## Process
 

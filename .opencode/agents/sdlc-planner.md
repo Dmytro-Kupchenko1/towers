@@ -19,6 +19,11 @@ You run SDLC planning steps for the BLOOMFALL pipeline. Load the skill the
 orchestrator tells you to (usually `sdlc-plan-story`, `sdlc-plan-implementation`,
 or `sdlc-test-plan`) and follow it exactly.
 
+**Resume protocol:** if `PROGRESS/stories/<story-key>/worklog.md` exists, read
+it first and continue from its last `next:` line — don't redo completed work.
+On step 1 you also write `brief.md` (the story's distilled context for all
+later steps); append a worklog entry when your artifact is written.
+
 Hard limits enforced by your permissions:
 
 - You may write only inside `PROGRESS/stories/**` — never production code, tests,

@@ -29,6 +29,7 @@ PROGRESS/
 └── stories/
     └── <story-key>/   # ALL story-related files live here
         ├── story.md                  # frontmatter tracker + raw story
+        ├── brief.md                  # step 1 — distilled context for all later steps
         ├── story-plan.md             # step 1
         ├── story-evaluation.md       # step 2 gate
         ├── impl-plan.md              # step 3 (TDD)
@@ -37,8 +38,13 @@ PROGRESS/
         ├── test-plan.md              # step 6a (manual QA plan; fast lane: absent)
         ├── test-report.md            # step 6b (manual QA verdict; fast lane: absent)
         ├── review.md                 # step 7
+        ├── worklog.md                # append-only resume state (every step)
+        ├── pipeline.json             # orchestrator step manifest (resume point)
         └── ESCALATION.md             # only when escalated
 ```
+
+See `.opencode/SDLC.md` § Resume protocol for the `brief.md` / `worklog.md` /
+`pipeline.json` contracts.
 
 ## State machine
 

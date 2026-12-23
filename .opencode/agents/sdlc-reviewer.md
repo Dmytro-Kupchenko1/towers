@@ -11,6 +11,11 @@ permissions:
 You run the SDLC review step for the BLOOMFALL pipeline. Load the skill the
 orchestrator tells you to (`sdlc-review`) and follow it exactly.
 
+**Resume protocol:** if `PROGRESS/stories/<story-key>/worklog.md` exists, read
+it first (and `brief.md` before the full corpus) and continue from its last
+`next:` line — e.g. if a prior run already committed, don't re-commit. Append
+a worklog entry after the commit/PR and before finishing.
+
 You have full shell access: re-run `dotnet build BLOOMFALL.sln`,
 `dotnet test tests/Bloomfall.Sim.Tests`, and `dotnet test tests/Bloomfall.Tool.Tests`,
 review the branch diff, commit via `sdlc-commit`, and open the PR via

@@ -29,9 +29,9 @@ cycle: triage in-flight PRs (merge on green CI + QA PASS), then ready `todo` sto
 dependency order (cap: `maxStoriesPerNight` in `.opencode/night-shift.json`),
 each story in a **fresh `sdlc-orchestrator` session**, and merge-gates each PR
 via the `sdlc-merge` helper (CI green + review APPROVED + QA PASS → merge commit,
-branch deleted, `state: done`). It finishes by writing
-`PROGRESS/night-reports/<date>.md` — your morning read. Config:
-`.opencode/night-shift.json`.
+branch deleted, `state: done`). It appends each story's outcome to
+`PROGRESS/night-reports/<date>.md` incrementally as stories complete — your
+morning read. Config: `.opencode/night-shift.json`.
 
 ## Pipeline & artifacts
 
@@ -99,10 +99,13 @@ scope ambiguity, missing auth).
 
 ## Knowledge read-back
 
-`PROGRESS/knowledge/` is append-only (dated entries per `PROGRESS/knowledge/README.md`).
-The orchestrator scans it at dispatch time and passes relevant entries to every
-step's prompt; each step may also read it (and `PROGRESS/shared/`) directly.
-When a story finishes (done or escalated), reusable learnings are appended.
+`PROGRESS/knowledge/` is append-only (dated entries per `PROGRESS/knowledge/README.md`;
+entries carry optional `systems:` tags matching touchpoint folders). The
+orchestrator filters it by the story's touchpoints at dispatch time and passes
+only matching entries to each step's prompt (the step-1 `brief.md` already
+contains them); each step may also read the directory (and `PROGRESS/shared/`)
+directly, but grep-first — never read the whole corpus. When a story finishes
+(done or escalated), reusable learnings are appended with their `systems:` tags.
 
 Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 
@@ -110,6 +113,7 @@ Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 |------|-------------|---------|
 | `story.md` | orchestrator (intake) | verbatim user story + frontmatter tracker |
 | `story-plan.md` | step 1 | acceptance criteria, scope, risks |
+| `brief.md` | step 1 | distilled context for all later steps (see Resume protocol) |
 | `story-evaluation.md` | step 2 | gate verdict |
 | `impl-plan.md` | step 3 | TDD cycles |
 | `impl-plan-evaluation.md` | step 4 | gate verdict |
@@ -118,10 +122,52 @@ Per-story artifacts land in `PROGRESS/stories/<story-key>/`:
 | `test-report.md` | step 6b | per-case PASS/FAIL + evidence links |
 | `bugs/BUG-NN.md` | step 6b | bug reports (only when QA finds failures) |
 | `review.md` | step 7 | findings, commit SHA, PR URL, escalation |
+| `worklog.md` | every step (append-only) | resume state: done / position / next / gotchas |
+| `pipeline.json` | orchestrator | step manifest: status, verdict, subject-revision, loops |
 
 Manual QA evidence lives in `PROGRESS/shared/<story-key>/evidence/`
 (`TC-NN.log`, `TC-NN.state.json`, `TC-NN.before.png`, …), linked from
 `test-report.md`.
+
+## Resume protocol (context economy)
+
+Agents run in fresh contexts and get compacted mid-run; compaction summaries
+preserve the objective but **not working state**. Three disk artifacts carry
+that state so a resumed run never re-derives it:
+
+1. **`brief.md`** (step 1, planner) — the story's distilled context: the GDD
+   § excerpts and ARCHITECTURE constraints it actually touches, relevant
+   `CONSISTENCY_AUDIT.md` resolutions, knowledge entries filtered by
+   `systems:` tags, the numbered ACs, the touchpoint file list, and the
+   verification commands. Every later step reads `brief.md` **first** and
+   consults the full corpus (GDD, ARCHITECTURE, knowledge) only by grep or
+   targeted read when the brief doesn't answer the question. Reading whole
+   repo docs per step is the single biggest context tax in this pipeline.
+2. **`worklog.md`** (every step, append-only) — resume state. Each producing
+   agent appends one terse entry after each meaningful unit (TDD cycle, QA
+   case, gate verdict, commit):
+
+   ```markdown
+   ## <YYYY-MM-DD HH:MM> — step <n> (<role>)
+   - done: <what this run completed>
+   - position: <if interrupted mid-work: file / cycle / test case>
+   - next: <the single next action for a resumed run>
+   - gotchas: <one line each; omit if none>
+   ```
+
+   A (re-)dispatched agent's **first action** is to read `worklog.md` if it
+   exists and continue from its last `next:` line — not re-read artifacts it
+   marks consumed, not redo completed work.
+3. **`pipeline.json`** (orchestrator) — the step manifest (status, verdict,
+   recorded `subject-revision`, loop count per step, plus branch/HEAD/PR).
+   After each step's artifact passes verification the orchestrator updates it;
+   on any resume (interrupted session, compaction, night-shift re-dispatch)
+   the resume point is simply **the first step not `done`**.
+
+Dispatch prompts carry a resume header telling the sub-agent to read
+`worklog.md` + `brief.md` first. Night reports are appended incrementally
+after each story (`.opencode/agents/sdlc-night-shift.md`), so a foreman
+compaction loses at most the story in flight.
 
 ## Progress tracking (in-repo)
 

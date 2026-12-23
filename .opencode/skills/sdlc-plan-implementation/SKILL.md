@@ -10,10 +10,16 @@ tests yet; only write the plan artifact.
 
 ## Inputs / outputs
 
-- Read: `story.md`, `story-plan.md`, `story-evaluation.md` in `PROGRESS/stories/<story-key>/`.
-  Also read relevant source/data files to ground the plan in real code, and scan
-  `PROGRESS/knowledge/` for prior learnings on the same touchpoints.
-- Write: `impl-plan.md` in the same directory.
+- **First action:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this
+  is a re-dispatch after compaction or interruption), read it and continue from
+  its last `next:` line.
+- Read `brief.md` (distilled GDD/ARCHITECTURE excerpts, ACs, touchpoints)
+  **before** the full corpus; then `story.md`, `story-plan.md`,
+  `story-evaluation.md` in `PROGRESS/stories/<story-key>/`. Read only the
+  source/data files the plan will reference, and grep `PROGRESS/knowledge/`
+  for entries matching the touchpoints' `systems:` tags — don't read whole
+  repo documents or the whole knowledge corpus.
+- Write: `impl-plan.md` in the same directory; append a `worklog.md` entry.
 
 ## Process
 

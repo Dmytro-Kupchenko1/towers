@@ -10,8 +10,13 @@ do not modify code or plans; only write the evaluation artifact.
 
 ## Inputs / outputs
 
-- Read: `story.md`, `story-plan.md` in `PROGRESS/stories/<story-key>/`. Also scan
-  `PROGRESS/knowledge/` for prior learnings that bear on this story's domain.
+- Read `brief.md` in `PROGRESS/stories/<story-key>/` **first** if it exists —
+  it carries the GDD/ARCHITECTURE excerpts, filtered knowledge, and ACs for
+  this story; consult the full corpus only by grep or targeted read when the
+  brief doesn't answer the question. Also read `story.md`, `story-plan.md` in
+  `PROGRESS/stories/<story-key>/`. If `worklog.md` exists, check it for
+  prior-run context. Grep `PROGRESS/knowledge/` for entries whose `systems:`
+  tags match the story's touchpoints — don't read the whole corpus.
 - Write: `story-evaluation.md` in the same directory.
 
 ## Checklist

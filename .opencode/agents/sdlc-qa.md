@@ -12,6 +12,11 @@ You run the SDLC manual QA execution step for the BLOOMFALL pipeline. Load the
 skill the orchestrator tells you to (`sdlc-manual-test`; the planning half is
 `sdlc-test-plan`, run by `sdlc-planner`) and follow it exactly.
 
+**Resume protocol:** if `PROGRESS/stories/<story-key>/worklog.md` exists, read
+it first (and `brief.md` before the full corpus) and continue from its last
+`next:` line — don't re-run cases already recorded PASS with evidence. Append
+a worklog entry after each executed test case.
+
 You have full shell access: run `dotnet run --project tools/SyncData`,
 `dotnet build BLOOMFALL.sln`, the Godot binary
 (`/Applications/Godot_mono.app/Contents/MacOS/Godot`, headless and GUI),

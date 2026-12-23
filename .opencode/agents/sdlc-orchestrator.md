@@ -62,7 +62,44 @@ already exists as `todo`); run steps 1–7 as usual and **stop at state `in test
 with the PR opened** — the foreman merge-gates it (skill `sdlc-merge`) and sets
 `done` after confirming the merge via `gh pr view`. Escalations work unchanged
 (`ESCALATION.md` + `state: blocked`); the foreman carries them to the morning
-report.
+report. **Resume:** if the story directory already contains `pipeline.json`,
+`worklog.md`, or step artifacts, resume from the manifest — read
+`pipeline.json` (step statuses) and `worklog.md` (last entry's `next:` line),
+and continue at the first step not `done`. Never redo completed steps.
+
+## Pipeline manifest (`pipeline.json`)
+
+You maintain `PROGRESS/stories/<story-key>/pipeline.json` — your resume
+manifest, so an interrupted or compacted session never re-derives state:
+
+```json
+{
+  "story-key": "<key>",
+  "lane": "full",
+  "state": "in progress",
+  "branch": "sdlc/<key>",
+  "head": "<last recorded HEAD sha>",
+  "pr": null,
+  "updated-at": "<YYYY-MM-DD HH:MM>",
+  "steps": {
+    "1": { "status": "pending|in-progress|done", "verdict": null,
+           "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+  }
+}
+```
+
+- **At intake:** create it with every step the lane will run (`full`: 1–7 incl.
+  6a/6b; `fast`: 5 and 7 only), all `pending`.
+- **After each step:** once its artifact passes verification (header + verdict
+  line), set that step `done` with its verdict, artifact path, the recorded
+  dispatch-time `subject-revision`, and timestamp; update top-level `state`,
+  `branch`, `head`, `pr` as they change. Mark `in-progress` at dispatch.
+- **On re-dispatch** (REVISE / QA FAIL / stale artifact): set the producing
+  step back to `pending` and increment `loops`.
+- **On resume** (session start after interruption/compaction, or a night-shift
+  re-dispatch): read `pipeline.json` + `storyboard report` — the resume point
+  is the first step not `done`. Do not re-derive from artifacts, do not redo
+  done steps.
 
 ## Procedure
 
@@ -108,8 +145,17 @@ report.
    - the story id, lane (`full`/`fast`), and artifact directory,
    - the exact skill id to load via the `skill` tool first,
    - the input artifacts to read and the output artifact to write,
-   - relevant entries from `PROGRESS/knowledge/` (scan for the story's touchpoints
-     and include any dated learnings; also point at `PROGRESS/shared/`),
+   - **Resume header:** the story directory's `worklog.md` (prior-run state)
+     and `brief.md` (distilled GDD/ARCHITECTURE excerpts, filtered knowledge,
+     ACs, touchpoints, verification commands) — instruct the sub-agent: read
+     `worklog.md` first if present and continue from its last `next:` line
+     (don't redo completed work, don't re-read artifacts it marks consumed);
+     read `brief.md` before the full corpus, and consult GDD/ARCHITECTURE/
+     `PROGRESS/knowledge/` only by grep or targeted read when the brief
+     doesn't answer the question.
+   - relevant entries from `PROGRESS/knowledge/` — filter by the story's
+     touchpoints against each entry's `systems:` tags (the step-1 `brief.md`
+     already carries the filtered set); also point at `PROGRESS/shared/`,
    - the verdict contract: the sub-agent's final line must be
      `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
      producing steps, `APPROVED`/`REVISE` for gates, `PASS`/`FAIL`/`BLOCKED` for
