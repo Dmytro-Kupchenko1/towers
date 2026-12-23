@@ -173,3 +173,19 @@ next: step 7 (review, commit, PR) — orchestrator-owned.
   wave-1 enemy column; evidence TC-16.png + TC-16.log.
 - done: test-report.md written — Verdict PASS (16/16 cases, 0 bugs).
 - next: step 7 (review, commit, PR) — orchestrator-owned.
+
+## Step 7 — review, commit, PR (2026-12-23)
+
+- Re-verified: build 0/0; Sim 226/226, Game 34/34, Tool 57/57; headless smoke
+  gate re-run (boot line + 5 tick lines, 0 SCRIPT ERROR); data ↔ res/data synced.
+- Review: APPROVED — no BLOCKER/MAJOR; diff matches impl-plan cycles 1–9 and
+  AC 1–10; conventions clean (Sim net8.0 zero-Godot, data-only numbers, no RNG
+  draws, RunState untouched). review.md written.
+- done: state set to `in test` via `storyboard set` (frontmatter + INDEX regen).
+- done: commit 83e9f21 `feat(sim): wave director 12-wave Heartwood table
+  (M3-002-wave-director-twelve-waves)` — 48 files incl. all story artifacts and
+  QA evidence.
+- done: PR https://github.com/Dmytro-Kupchenko1/towers/pull/14 opened (base
+  main); CI green at review time (build-test/data-sync/godot-boot all pass).
+- Not merged — night-shift foreman owns the merge.
+- next: none (step 7 complete).
