@@ -298,3 +298,28 @@
   class without keeping CodexLog-resolvable DreamId/OptionId/Lore members.
 - Commit: feat(M3-005): cycle 4 GREEN — Codex stub + DreamModal + checkpoint doc.
 - next: finish.
+
+## 2026-12-24 — step 5 orchestrator (cycle 4 verified)
+
+- done: cycle 4 green (split) — RED 075f992 (5 tests; 2 Codex red, 3 green-at-RED
+  noted), GREEN 8c7c327 (CodexLog.cs with forced record-inheritance shape, Sim.Codex,
+  Run.cs wiring, RunCheckpoint doc, DreamModal.cs/.tscn + Boot.cs). DreamTests 22/22,
+  Sim.Tests 284/284, Game.Tests 34/34, build 0 errors.
+- All 4 cycles done → finish dispatch (full verification + Godot smoke gate — ACTIVE,
+  diff touches src/Bloomfall.Game — + impl-report.md).
+- next: finish.
+
+## 2026-12-24 00:54 — step 5 finish (sdlc-code-implementer)
+
+- done: full verification + impl-report.md.
+- Evidence: build 0 errors (15 pre-existing warnings); Sim.Tests 284/284; Game.Tests
+  34/34; Tool.Tests 57/57 (project exists). SyncData → build → Godot headless smoke
+  PASS: exit 143 (pid-kill of still-running engine, macOS pattern), log clean (no
+  SCRIPT ERROR / null instance / instantiate canary), five `Bloomfall sim tick` lines
+  + boot line; Boot.cs GD.Load null-check fallback verified non-fatal (Risk 3).
+- Report: PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-report.md —
+  verdict PASS; 4-cycle RED/GREEN table (fd780c8→13d1a49, 64427f3→87581be,
+  73ef13a→4de1b5e, 075f992→8c7c327); AC 1–9 map; D1–D12 honored; 4 deviations
+  (optional-catalog wiring, static RunModifiers, CodexLog record inheritance,
+  cycle-4 green-at-RED noted).
+- next: step 6 (test plan) via orchestrator.
