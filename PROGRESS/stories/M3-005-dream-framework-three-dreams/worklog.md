@@ -214,3 +214,21 @@
   arming + leak damage); FeralCap_Default3_Enraged4's fresh-run assert passes at RED by design
   (static default is 3) — its red is the after-choice == 4.
 - next: cycle 3 green.
+
+## Cycle 3 GREEN (2026-12-24)
+- done: cycle 3 green — Sim.ChooseDream applies the chosen option's effects in data
+  order (D11) via new private Sim.ApplyDreamEffects: sap_grant → State.Sap.Grant
+  (int cast); fertility_start_shift → State.Fertility.Add (clamped) +
+  Modifiers.FertilityStartShift; sap_level_bonus → State.SapLevel += + Modifiers.
+  HeartwoodSapLevelBonus +=; growth_stage_bonus/reveal_wave_7_plus/spore_thief_
+  extra_samples/soloist_*/feral_cap → matching static RunModifiers members; any
+  soloist effect sets EnragedSoloist = true. Unknown effect type → fail-fast
+  InvalidOperationException (data pins all ten ids). Choice record + pending clear
+  (cycle-2 D7 step 5) unchanged; option lookup now keeps the chosen DreamOption.
+- Evidence: `dotnet test tests/Bloomfall.Sim.Tests --filter "FullyQualifiedName~DreamTests"`
+  → 17/17 passed (was 10/17 at RED). Full: `dotnet build BLOOMFALL.sln` 0 errors;
+  `dotnet test tests/Bloomfall.Sim.Tests` → 279/279 passed; `dotnet test
+  tests/Bloomfall.Game.Tests` → 34/34 passed. WaveDirectorTests leak arithmetic
+  untouched (its harness never chooses). No data/ changes → no SyncData needed.
+- Commit: feat(M3-005): cycle 3 GREEN — dream effect application (D11) + feral cap pin.
+- next: cycle 4.

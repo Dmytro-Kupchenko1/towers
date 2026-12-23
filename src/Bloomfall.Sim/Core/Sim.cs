@@ -347,9 +347,10 @@ public sealed class Sim
     /// validation order: (1) Tending only → PhaseIllegal; (2) no pending →
     /// AlreadyChosen if the dream was chosen before, else NoPendingDream;
     /// (3) dream id != pending → UnknownDream; (4) option not among the
-    /// pending dream's options → UnknownOption. Success (D7 step 5, Cycle-2
-    /// scope): record <c>DreamChoices[dreamId] = optionId</c> and clear the
-    /// pending id — effect application lands Cycle 3, Codex entry Cycle 4.
+    /// pending dream's options → UnknownOption. Success (D7 step 5): record
+    /// <c>DreamChoices[dreamId] = optionId</c> and clear the pending id, then
+    /// apply the chosen option's effects in data order (D11, Cycle 3 —
+    /// <see cref="ApplyDreamEffects"/>); Codex entry lands Cycle 4.
     /// </summary>
     public DreamOutcome ChooseDream(GameCommandChooseDream cmd)
     {
@@ -382,22 +383,81 @@ public sealed class Sim
             return new DreamOutcome(false, DreamRejection.UnknownDream,
                 $"dream '{cmd.DreamId}' has no catalog definition");
 
-        bool optionKnown = false;
+        DreamOption? chosen = null;
         foreach (DreamOption option in pending.Options)
         {
             if (option.Id == cmd.OptionId)
             {
-                optionKnown = true;
+                chosen = option;
                 break;
             }
         }
-        if (!optionKnown)
+        if (chosen is null)
             return new DreamOutcome(false, DreamRejection.UnknownOption,
                 $"option '{cmd.OptionId}' is not an option of dream '{cmd.DreamId}'");
 
         State.DreamChoices[cmd.DreamId] = cmd.OptionId; // D7 step 5
         State.PendingDreamId = "";                      // D7 step 5: clears pending
+        ApplyDreamEffects(chosen);                      // D11 (Cycle 3)
         return new DreamOutcome(true, DreamRejection.None, null);
+    }
+
+    /// <summary>
+    /// M3-005 (AC 4, D11): apply the chosen dream option's effects in data
+    /// order. Immediate mutations (D11): <c>sap_grant</c> → <c>State.Sap.Grant</c>
+    /// (wallet only, never SapLevel); <c>fertility_start_shift</c> →
+    /// <c>State.Fertility.Add</c> (clamped 0–1) + <c>RunModifiers.FertilityStartShift</c>;
+    /// <c>sap_level_bonus</c> → <c>State.SapLevel</c> + <c>RunModifiers.HeartwoodSapLevelBonus</c>.
+    /// The rest are modifier-only (D4 queryable catalog); any soloist effect
+    /// sets <c>RunModifiers.EnragedSoloist</c>. Pure arithmetic/table lookup —
+    /// no RNG, no transcendentals (ARCHITECTURE §1).
+    /// </summary>
+    private void ApplyDreamEffects(DreamOption option)
+    {
+        foreach (DreamEffect effect in option.Effects)
+        {
+            switch (effect.Type)
+            {
+                case "sap_grant":
+                    State.Sap.Grant((int)effect.Value);
+                    break;
+                case "growth_stage_bonus":
+                    RunModifiers.GrowthStageBonus = (int)effect.Value;
+                    break;
+                case "fertility_start_shift":
+                    State.Fertility.Add(effect.Value);
+                    RunModifiers.FertilityStartShift = effect.Value;
+                    break;
+                case "reveal_wave_7_plus":
+                    RunModifiers.RevealWave7PlusCompositions = true;
+                    break;
+                case "spore_thief_extra_samples":
+                    RunModifiers.SporeThiefExtraSamples = (int)effect.Value;
+                    break;
+                case "sap_level_bonus":
+                    State.SapLevel += (int)effect.Value;
+                    RunModifiers.HeartwoodSapLevelBonus += (int)effect.Value;
+                    break;
+                case "soloist_start_hp_fraction":
+                    RunModifiers.SoloistStartHpFraction = effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "soloist_rewrite_count":
+                    RunModifiers.SoloistRewriteCount = (int)effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "soloist_seed_payout":
+                    RunModifiers.SoloistSeedPayout = (int)effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "feral_cap":
+                    RunModifiers.FeralCap = (int)effect.Value;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"unknown dream effect type '{effect.Type}' (option '{option.Id}')");
+            }
+        }
     }
 
     /// <summary>
