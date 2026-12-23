@@ -1,0 +1,38 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Sim.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.04]   Discovering: Bloomfall.Sim.Tests
+[xUnit.net 00:00:00.08]   Discovered:  Bloomfall.Sim.Tests
+[xUnit.net 00:00:00.09]   Starting:    Bloomfall.Sim.Tests
+  Passed Bloomfall.Sim.Tests.CombatTests.DamagePipeline_StubHooksAreNoOps [39 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Projectile_FizzlesOnDeadTarget [1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Projectile_PoolReuseObservable [1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_FiresAtGroundEnemyInRange [2 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Determinism_IdenticalStateSameSeed [36 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_TieBreaksLowestId [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.ThornJson_LoadsGoldenCombatKeys [3 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.BulbThorn_KillsCinderlingWithin150Ticks [1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.CombatPath_DrawsNoRng [3 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.DamagePipeline_ArmorReducesFlat [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.HumKillsAshMoth_Integration [9 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_IgnoresFlyingEnemy [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.OrganCombatKeys_Invalid_FailFast [5 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_NearestEnemyChosen [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.RestoredState_PoolEmpty_FreshAllocation [8 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_AirEligibility_DataDriven [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.RunState_RoundTripsCombatState [2 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.DamagePipeline_HpClampsAtZero [< 1 ms]
+[xUnit.net 00:00:00.23]   Finished:    Bloomfall.Sim.Tests
+  Passed Bloomfall.Sim.Tests.CombatTests.Targeting_OutOfRange_NoFire [2 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.Projectile_HitsAndDamages [< 1 ms]
+  Passed Bloomfall.Sim.Tests.CombatTests.DamagePipeline_AppliesExactlyTwelveDamage [< 1 ms]
+
+Test Run Successful.
+Total tests: 21
+     Passed: 21
+ Total time: 0,5705 Seconds

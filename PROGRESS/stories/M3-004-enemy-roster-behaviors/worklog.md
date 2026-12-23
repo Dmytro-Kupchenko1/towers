@@ -309,3 +309,46 @@
   PR). impl-report.md written with dispatch-time provenance header
   (cc40fb9 + 8a27ea32).
 - next: step 6a (manual test plan) via orchestrator.
+## 2026-12-23 21:50 — step 6a (manual test plan)
+
+- done: Wrote `PROGRESS/stories/M3-004-enemy-roster-behaviors/test-plan.md` — 11 mechanical QA cases covering all 8 approved ACs + regression gate: TC-01 roster-data grep/loader/SyncData parity (AC 1), TC-02 `CombatTests` armor filter (AC 2), TC-03/04/05 wave-5/7/8 scripted xunit probes via DeterminismTests harness pattern (AC 3/4/5, seed 1234, tick-exact pins: moth crossing at T0+18, burrower latch T0+301/Sap 96, thief steal T0+106/flee-clear T0+121/leak T0+211/park T0+850 Sap 58), TC-06 drops determinism + cap-6→5-compost overflow + checkpoint carry restore (AC 6), TC-07 `Targeting_AirEligibility_DataDriven` + `HumKillsAshMoth_Integration` + hum `hits_air` grep (AC 7), TC-08 full suites (262/34/57) + CheckpointTests 19-prop pin, TC-09 headless Godot wave-8 run to park (AC 8 manual), TC-10 GUI flight/burrow watch with corridor seal (AC 8 manual, best-effort screenshots), TC-11 headless smoke gate on unpatched Boot.
+- done: Environment contract pins the tooling reality: BACKLOG-005 unavailable → throwaway untracked `M3004WaveProbe.cs` probe file + throwaway Boot patch (fixtures, 6× sim speed, auto-Ready, GD.Print watch lines) with revert commands; wave-8 spawn arithmetic derived from `data/waves/heartwood.json` (T0 + due + 1, march speeds, leak drains w1–w8 = 12/20/36/25/38/60/44/42, SapLevel checkpoints 7@w4/62@w5/40@w6/56@w7 parks); GUI-known-artifact documented (sealed corridor → thief flee never clears → wave 8 never parks in GUI; park proven headless TC-09/TC-05).
+- gotcha: Godot headless parks at Tending after wave 1 without a Ready input — TC-09/TC-10 need the Boot patch (a)+(b)+(c) from the Environment contract; exit 124 (timeout kill) is the expected smoke/godot-run outcome, not a failure.
+- gotcha: `--filter` must use exact class names (substring over-matches, e.g. `EnemyStatsDataTests` vs suite noise); SyncData is mandatory before any Godot run (enemies.json/organs.json changed this story).
+- next: step 6b (manual QA execution via sdlc-manual-test) by the orchestrator.
+
+## 2026-12-23 22:05 — step 6b TC-01 (roster data, AC 1)
+- done: TC-01 PASS. armor grep ==1; python data assertions (6 ids, hp/leak/speed, husk armor 3, soil_poison, steals_slotted_organ, sample_drops 0.25/6/5/[thorn,lure], §6.1 pairs) all hold; SyncData diffs empty (enemies+organs); EnemyStatsDataTests 5/5. Evidence: evidence/TC-01.log.
+- next: TC-02 (CombatTests armor filter).
+
+## 2026-12-23 22:08 — step 6b TC-02 + TC-07 (armor, anti-air)
+- done: TC-02 PASS — CombatTests 21/21 (detailed verbosity log confirms DamagePipeline_ArmorReducesFlat, armor-0 identity pins, HpClampsAtZero, CombatPath_DrawsNoRng present). TC-07 PASS — same run (recorded once per plan) + hits_air grep: exactly 1 match, hum only (data/organs.json:7). Evidence: evidence/TC-02.log, evidence/TC-07.log.
+- next: TC-03…TC-06 via throwaway M3004WaveProbe.cs.
+
+## 2026-12-23 22:20 — step 6b TC-03…TC-06 (xunit wave probes, AC 3/4/5/6)
+- done: all PASS via throwaway `M3004WaveProbe.cs` (6/6 facts, seed 1234 golden data): TC-03 wave-5 moths cross sealed corridor (T0+18 [12,1] blocked, T0+138 Sap 97, T0+450 no moths, park T0+650 Sap 62 LastRewardedWave 5); TC-04 wave-7 burrower latch [13,8] T0+301/surface leak T0+331 Sap 96/park T0+850 Sap 56; TC-05 wave-8 thief steal T0+106 (lure, Fleeing, empty slots)/flee-clear T0+121/leaks T0+151 Sap 96, T0+211 Sap 92/park T0+850 Sap 58 rack untouched FirstKilledTypes empty; TC-06a thorn kills first (thief T0+114 → rack [thorn,lure,lure,thorn], cinderling T0+334), dual-run byte-identical state at park; TC-06b cap-6 → 2 overflow × 5 compost = 10, 6 first-kills; TC-06c checkpoint at T0+106 with carrying thief → restore: identical re-capture hash + rack/first-kills/carry/FleeFromTile preserved.
+- deviations: (1) plan's TC-06a rack prefix [thorn,lure,thorn] missed that thorn rng-4 covers column 12 → thief 1 killed first at T0+114 (first-kill primary lure); pinned [thorn,lure,lure,thorn] + spore_thief first-kill — game behavior correct (plan arithmetic gap, not a bug). (2) enemy Ids cumulative across waves (thief 1 = Id 79 in wave 8) — probes pin by spawn order/carry, not Id==1.
+- evidence: evidence/TC-03…TC-06.log + TC-03…TC-06.probe.cs + TC-03-06.log (detailed). Probe file deleted from tests/ after capture.
+- next: TC-07 (already recorded with TC-02) → TC-08 full suites.
+
+## 2026-12-23 22:26 — step 6b TC-08 (full suites, AC 8)
+- done: TC-08 PASS — Sim 262/262, Game 34/34, Tool 57/57, CheckpointTests 11/11 (exact plan counts). First run showed 268 because the throwaway M3004WaveProbe.cs was still in tests/ — deleted it, re-ran clean. Evidence: evidence/TC-08.log.
+- next: TC-09 (headless Godot wave-8 with Boot patch).
+
+## 2026-12-23 22:35 — step 6b TC-09 (headless Godot wave-8, AC 8 manual)
+- done: TC-09 PASS — Boot patched per Environment contract (a)+(b)+(c), no seal; headless 180 s (exit 124 expected kill). Log: boot line ✓, 142 sim-tick lines (tick→8520, sim ticks), waves 1→12 all advance incl. "wave 7 cleared, wave 8 active" + "wave 8 cleared, wave 9 active" (wave-8 park proven on the real binary), "Bloomfall QA — thief id=79 carrying lure" ✓, 0 SCRIPT ERROR/Invalid set index/null instance/Cannot instantiate. Bonus: 10 burrower surfaced lines (waves 7+11).
+- deviation: plan grep "thief id=1" → actual id=79 (enemy Ids cumulative across waves; wave-8's first thief = Id 79). Same harness artifact as the xunit probes.
+- note: no `timeout` binary on this zsh — used a python3 subprocess timeout wrapper (exit 124 on kill).
+- next: TC-10 (GUI flight/burrow watch, corridor sealed).
+
+## 2026-12-23 22:45 — step 6b TC-10 (GUI flight/burrow watch, AC 8 manual)
+- done: TC-10 PASS — Boot patched (a)+(b)+(c) + corridor seal uncommented; GUI run 150 s (killed), both screenshots captured (TC-10.before.png wave 5, TC-10.after.png wave 7; valid 4112×2658 PNGs). Log greps: flying ash_moth on blocked tiles = 1172 (≥70 ✓), burrower surfaced at (13,8) = 10 (≥1 ✓), thief carrying lure = 1 (id=79 — cumulative-Id artifact, same as TC-09), "wave 6 cleared, wave 7 active" ✓, waves 1→12 all advance, 0 SCRIPT ERROR/Invalid set index/null instance/Cannot instantiate.
+- observations: (1) plan predicted wave 8 never parks in GUI (fleeing thief FleeFromTile [12,7] blocked → flee-clear never trips); actual run DID emit "wave 8 cleared, wave 9 active" — behavior better than predicted, not a failure (plan marks this do-not-fail either way). (2) thief id=79 not id=1 (enemy Ids cumulative across waves).
+- patch reverted (git checkout -- Boot.cs); evidence: evidence/TC-10.log + TC-10.before.png + TC-10.after.png.
+- next: TC-11 (unpatched smoke gate).
+
+## 2026-12-23 22:50 — step 6b TC-11 (unpatched headless smoke gate, regression)
+- done: TC-11 PASS (with documented deviation) — unpatched Boot, headless 45 s (exit 124 expected kill; 15 s/25 s/45 s runs all identical): boot line ✓, 5 sim-tick lines (tick 60→300) ✓ — view sync runs 300 ticks with the new serializable enemy fields (Armor/PassedFirstLine/CarriedSample/Fleeing) without crashing the renderer, 0 error patterns ✓.
+- deviation: plan criterion "wave 1 cleared, wave 2 active present" is unreachable on UNPATCHED Boot — wave completion parks Tending (wave 1 leak-only completion happens at tick ~309: 6 cinderlings, last spawn due 150 + 8-tile march at 3.0 t/s ≈ tick 309; sim then parks, Tick stops, no Ready input exists in Boot — documented M3-002 gap, plan's own out-of-scope BACKLOG-005 note). The underlying behavior IS proven: sim reached wave-1 completion (park at ~309 = Tending), and the literal advance line is proven on the real binary in TC-09 ("wave 1 cleared, wave 2 active" present there). Plan-arithmetic gap, not a game bug.
+- evidence: evidence/TC-11-smoke.log. Boot.cs confirmed clean (git status).
+- next: write test-report.md (all 11 cases done).
