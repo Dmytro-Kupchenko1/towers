@@ -116,3 +116,47 @@
 - done: step 5 verification — build 0 errors; Sim 241 / Game 34 / Tool 57 tests pass; headless smoke clean (0 SCRIPT ERROR, sim ticking).
 - done: commits 214f529 (steps 1–4 artifacts) + bb10b12633b8308756ec3b2d51bb22b56f623876 (implementation); impl-report.md written.
 - next: step 6 (manual test plan + QA) on branch sdlc/M3-003-runstate-snapshot-restore.
+
+## 2026-12-23 17:15 — step 6a (draft manual test plan)
+- done: test-plan.md written — 13 cases (TC-01..TC-13), all headless:
+  10 per-AC probes via `dotnet test --filter` (exact test names verified
+  against CheckpointTests.cs / RngTests.cs / DeterminismTests.cs /
+  ArchitectureTests.cs on disk), full Sim suite (241) + Game suite (34)
+  regression, headless smoke with SCRIPT ERROR / sim-tick greps.
+- Negative/boundary coverage: bogus schema_version (TC-03), Sap+1 hash
+  inequality (TC-06), different-seed stream derivation (TC-05), elapsed-0
+  capture convention noted in coverage map (pinned inside TC-07's test).
+- All 8 ACs mapped; no GUI cases (no "see X" ACs — all outcomes sim-observable);
+  BACKLOG-005 harness absent → cases use current tooling only, stated in env
+  contract. macOS no-timeout smoke pattern per BACKLOG-004 knowledge.
+- Env contract: branch sdlc/M3-003-runstate-snapshot-restore @ 9185076 (verified
+  via git), SyncData → build → fresh-run checklist, seeds pinned in tests (1234).
+- Provenance header copied verbatim from dispatch:
+  9185076 + 563538bd + 6ef27e7a + 6cbc1304.
+- next: step 6b (execute manual QA) on branch sdlc/M3-003-runstate-snapshot-restore.
+
+## 2026-12-23 17:20 — step 6b (execute manual QA)
+- Env contract verified: branch sdlc/M3-003-runstate-snapshot-restore @ 9185076;
+  SyncData synced (no data/ diff); dotnet build BLOOMFALL.sln + src/Bloomfall.Game
+  both exit 0 (0 errors, 12 pre-existing warnings); subject hashes match dispatch
+  (test-plan cf3a04d7, impl-report 6cbc1304).
+- done: TC-01 PASS (Restore_MutatesEveryField_RestoresEveryField, Passed: 1)
+- done: TC-02 PASS (Serialize_Deserialize_Reserialize_ByteIdentical, Passed: 1)
+- done: TC-03 PASS (BogusSchemaVersion_ThrowsLoudly, Passed: 1)
+- done: TC-04 PASS (Streams_NextDrawIdentical_AfterRestore, Passed: 1)
+- done: TC-05 PASS (filter ~Rng matched 7 not the planned 6 — drift investigated:
+  substring filter also catches CombatTests.CombatPath_DrawsNoRng; all 6 planned
+  RngTests tests ran+passed per detailed-verbosity log; deviation recorded)
+- next: TC-06
+- done: TC-06 PASS (Hash_RoundTripEqual_SingleFieldMutationDifferent, Passed: 1)
+- done: TC-07 PASS (Determinism_Wave11Checkpoint_RestoreBitIdentical, Passed: 1, 139 ms)
+- done: TC-08 PASS (MidCombatRestore_ProjectilesInFlight_DualRunIdentical, Passed: 1)
+- done: TC-09 PASS (Api_CallableWithoutInternals, Passed: 1)
+- done: TC-10 PASS (ArchitectureTests, Passed: 5 as planned)
+- done: TC-11 PASS (full Sim suite, Passed: 241 = planned count exactly)
+- done: TC-12 PASS (Game suite, Passed: 34 = planned count exactly)
+- done: TC-13 PASS (headless smoke: exit=143 harness SIGTERM, 0 SCRIPT ERROR,
+  "Bloomfall sim tick" ×5; Godot 4.8.stable.mono.official.6b1d9928d)
+- done: step 6b complete — 13/13 PASS, 1 deviation (TC-05 filter over-match,
+  investigated, no count waiver); test-report.md written.
+- next: step 7 (review, commit, PR) on branch sdlc/M3-003-runstate-snapshot-restore.
