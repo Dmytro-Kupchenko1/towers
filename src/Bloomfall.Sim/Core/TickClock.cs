@@ -23,6 +23,18 @@ public sealed class TickClock
     /// ticks (PhaseStateMachineTests pins anchor+30 releases through it).</summary>
     private const float Epsilon = 1e-6f;
 
+    /// <summary>
+    /// Rehydrate the tick after a checkpoint restore (M3-003): sets Tick and
+    /// resets the accumulator/Alpha to 0, so both runs advance identically
+    /// (impl-plan pinned decision 10).
+    /// </summary>
+    public void SetTick(long tick)
+    {
+        Tick = tick;
+        _accumulator = 0f;
+        Alpha = 0f;
+    }
+
     /// <summary>Feed real delta seconds; returns how many fixed ticks to step.</summary>
     public int Consume(float deltaSeconds)
     {

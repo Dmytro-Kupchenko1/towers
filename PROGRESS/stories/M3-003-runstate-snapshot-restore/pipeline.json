@@ -1,19 +1,19 @@
 {
   "story-key": "M3-003-runstate-snapshot-restore",
   "lane": "full",
-  "state": "in progress",
-  "branch": null,
-  "head": "8e50fbf",
+  "state": "code review",
+  "branch": "sdlc/M3-003-runstate-snapshot-restore",
+  "head": "9185076",
   "pr": null,
-  "updated-at": "2026-12-23 14:20",
+  "updated-at": "2026-12-23 17:30",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/story-plan.md", "subject-revision": "8e50fbf + 80134c49", "loops": 0, "at": "2026-12-23 14:20" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/story-evaluation.md", "subject-revision": "8e50fbf + 80134c49 + 563538bd", "loops": 0, "at": "2026-12-23 14:50" },
-    "3": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "8e50fbf + 80134c49 + 563538bd + 29c06a82", "loops": 0, "at": null },
-    "4": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "5": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/impl-plan.md", "subject-revision": "8e50fbf + 80134c49 + 563538bd + 29c06a82", "loops": 1, "at": "2026-12-23 16:32" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/impl-plan-evaluation.md", "subject-revision": "8e50fbf + 6ef27e7a", "loops": 0, "at": "2026-12-23 17:10" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/impl-report.md", "subject-revision": "8e50fbf + 6ef27e7a + 3d04305b", "loops": 0, "at": "2026-12-23T16:11:47Z" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/test-plan.md", "subject-revision": "9185076 + 563538bd + 6ef27e7a + 6cbc1304", "loops": 0, "at": "2026-12-23 17:15" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3-003-runstate-snapshot-restore/test-report.md", "subject-revision": "9185076 + cf3a04d7 + 6cbc1304", "loops": 0, "at": "2026-12-23 17:22" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "9185076 + 6ef27e7a + 6cbc1304 + 3aeb7a24", "loops": 0, "at": null }
   }
 }

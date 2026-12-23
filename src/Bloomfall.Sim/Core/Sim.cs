@@ -55,6 +55,12 @@ public sealed class Sim
     /// §3.14). Read-only accessor for Run wiring.</summary>
     public Rng Rng => _rng;
 
+    /// <summary>The five named §3.14 streams (M3-003, impl-plan pinned
+    /// decision 8), derived from the run seed. Wired from day one, captured
+    /// in the checkpoint envelope from day one — unused until the stochastic
+    /// systems (M3-004+) draw from them.</summary>
+    public RngStreams Streams { get; }
+
     /// <summary>Cumulative guard drip for the armed wave (M3-002 AC 8 cap
     /// bookkeeping): transient Sim state, NOT RunState (plan Cycle 7: survives
     /// checkpoints from M3-003). Reset on Ready (wave arm).</summary>
@@ -157,6 +163,47 @@ public sealed class Sim
     private int _nextEnemyId;
     private int _nextProjectileId;
     private double _trickleAccum;
+
+    /// <summary>Id counter exposure for checkpoint capture (M3-003, impl-plan
+    /// pinned decision 7): divergence would shift all subsequent enemy/
+    /// projectile ids.</summary>
+    public int NextEnemyId => _nextEnemyId;
+    public int NextProjectileId => _nextProjectileId;
+
+    /// <summary>Fractional Sap trickle accumulator exposure (checkpoint
+    /// capture — gates integer Sap grants).</summary>
+    public double TrickleAccum => _trickleAccum;
+
+    /// <summary>Cumulative guard drip exposure (checkpoint capture — the
+    /// M3-002 AC 8 cap bookkeeping that "survives checkpoints from M3-003").</summary>
+    public int GuardDripThisWave => _guardDripThisWave;
+
+    /// <summary>Projectile free-list pool ids (checkpoint capture — id
+    /// continuity of pooled instances is observable: CombatTests pins pooled
+    /// reuse keeps Id 1 instead of allocating Id 2). The pool instances are
+    /// shells whose fields are overwritten at fire time.</summary>
+    public IReadOnlyList<int> ProjectilePoolIds =>
+        _projectilePool.ConvertAll(p => p.Id);
+
+    /// <summary>
+    /// Checkpoint rehydration seam (M3-003, impl-plan pinned decision 10):
+    /// assigns the Sim-owned transient state (tick via the clock, id counters,
+    /// trickle accumulator, guard drip) and rebuilds the projectile free-list
+    /// pool as id shells. Called by <see cref="RunCheckpoint.Restore"/> on the
+    /// freshly constructed Run.
+    /// </summary>
+    public void ApplyTransientState(long tick, int nextEnemyId, int nextProjectileId,
+        double trickleAccum, int guardDripThisWave, IReadOnlyList<int> projectilePoolIds)
+    {
+        _clock.SetTick(tick);
+        _nextEnemyId = nextEnemyId;
+        _nextProjectileId = nextProjectileId;
+        _trickleAccum = trickleAccum;
+        _guardDripThisWave = guardDripThisWave;
+        _projectilePool.Clear();
+        foreach (int id in projectilePoolIds)
+            _projectilePool.Add(new Projectile { Id = id });
+    }
 
     /// <summary>
     /// Projectile free-list pool (M1-003, ARCHITECTURE §3.4): Sim-side only,
@@ -670,6 +717,7 @@ public sealed class Sim
     public Sim(int seed, MapGrid? grid = null)
     {
         _rng = new Rng(seed);
+        Streams = new RngStreams(seed);
         Grid = grid ?? new MapGrid();
         State = new RunState();
         if (Grid.Heartwood is not null)

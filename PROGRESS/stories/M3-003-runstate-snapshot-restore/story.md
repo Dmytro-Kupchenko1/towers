@@ -1,7 +1,8 @@
 ---
 story-key: M3-003-runstate-snapshot-restore
-state: in progress
+state: code review
 depends-on: [M3-002-wave-director-twelve-waves]
+branch: sdlc/M3-003-runstate-snapshot-restore
 ---
 
 # User Story: RunState snapshot/restore — bit-identical mercy checkpoints

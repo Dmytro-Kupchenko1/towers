@@ -44,6 +44,23 @@ public sealed class Rng
         return result;
     }
 
+    /// <summary>
+    /// Full internal state export (M3-003, AC 3 — checkpoint RNG-position
+    /// identity): the four xoshiro256** words. Captured for the main Rng and
+    /// every named stream in the versioned envelope (ARCHITECTURE §5).
+    /// </summary>
+    public (ulong S0, ulong S1, ulong S2, ulong S3) GetState() => (_s0, _s1, _s2, _s3);
+
+    /// <summary>Restore a state exported by <see cref="GetState"/> — the next
+    /// draws continue the original sequence exactly.</summary>
+    public void SetState(ulong s0, ulong s1, ulong s2, ulong s3)
+    {
+        _s0 = s0;
+        _s1 = s1;
+        _s2 = s2;
+        _s3 = s3;
+    }
+
     /// <summary>Uniform int in [0, maxExclusive).</summary>
     public int NextInt(int maxExclusive) =>
         (int)(NextUInt64() % (ulong)maxExclusive);
