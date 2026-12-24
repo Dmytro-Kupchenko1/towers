@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Bloomfall.Game.Input;
 using Bloomfall.Game.Ui;
 using Bloomfall.Game.View;
 using Bloomfall.Sim;
@@ -22,10 +26,27 @@ public partial class Boot : Node2D
     private Hud _hud = null!;
     private Camera2D _camera = null!;
     private DreamModal _dreamModal = null!;
+    private InputMapper _mapper = null!; // M3a-001 Cycle 5: pure click/selection mapper.
     private bool _fitPending = true;
     // AC 6 / CI godot-boot: log one line per 60-tick crossing so the headless
     // boot job can prove the sim actually ticks. Reads Sim.Tick (long) only.
     private long _lastLoggedTick;
+    // M3a-001 Cycle 6 (--scripted-loop): the headless CI/smoke hook. Detects
+    // the user arg in _Ready (custom args follow `--` on the Godot command
+    // line); the plant step runs there, the fast-forward/Ready/wave-2 watch
+    // runs from _Process. Deterministic: fixed-delta Advance (TickClock.Dt
+    // per tick, epsilon 1e-6 tolerance), no RNG, no frame-count dependence.
+    private bool _scriptedLoop;
+    private bool _scriptReadyIssued;
+    private bool _scriptDone;
+    // Risk-2 hedge: wave-1 clear duration is unpinned; wave-5 completion pins
+    // tick 2677 (M3-002 knowledge), so 4000 ticks comfortably covers a
+    // wave-1 clear (worst case: last spawn tick 151 + ~160 ticks of march).
+    private const long ScriptTickBudget = 4000;
+    // Fixed ticks driven per _Process frame while scripting — deterministic
+    // regardless of the host frame rate (headless frames run far faster than
+    // real time; a frame-count cap would elapse before the sim ticks).
+    private const int ScriptTicksPerFrame = 10;
     // M2-003 Cycle 9 (Risk 4 pin): the M1-004 WaveRewardGate is retired —
     // the sim's WaveScript completion owns reward → wave-advance (Sim.cs step
     // 5b). Boot only watches State.Wave changes for the log/hint beat.
@@ -43,6 +64,19 @@ public partial class Boot : Node2D
         _run = File.Exists(Path.Combine(resData, "maps", "heartwood.json"))
             ? new Run(seed: 1234, dataRoot: resData)
             : new Run(seed: 1234);
+
+        // M3a-001 Cycle 5 (AC 1, AC 3-selection): construct the InputMapper
+        // after grid load — belt order from data/tools.json array order,
+        // frame order from data/frames.json array order (the ordered array;
+        // FrameCatalog.All is an unordered dictionary), feed amount from
+        // data/fertility.json feeding.compost_per_growth_stage, planting scope
+        // from the grid's root nodes. All three JSONs load from the SAME
+        // resolved data root the run uses (_run.DataDir).
+        _mapper = new InputMapper(
+            LoadToolIds(_run.DataDir),
+            LoadFrameIds(_run.DataDir),
+            _run.Sim.Grid.RootNodes.Select(node => node.Tile),
+            LoadCompostPerGrowthStage(_run.DataDir));
 
         // Children in code: static grid, pooled enemy views, minimal HUD,
         // camera centered on the 24×16 grid at 64 px/tile → (768, 512) px.
@@ -78,12 +112,29 @@ public partial class Boot : Node2D
 
         // M3-001 Cycle 3 (AC 1): the sim owns the kickoff — BeginWave flips
         // Scouting → Combat (the Run ctor already armed wave 1: Wave = 1,
-        // WaveActiveSinceTick = 0). No WaveDirector until M3-002; wave completion
-        // parks Tending and waits for the player's Ready (no auto-resume input
-        // in Boot yet — M3-002).
+        // WaveActiveSinceTick = 0). M3-002 shipped wave completion (parks
+        // Tending, banks the reward); M3a-001 owns the player-paced resume
+        // from Tending — Space/Enter Ready is wired in _UnhandledInput (AC 4).
         _run.Sim.BeginWave();
 
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
+
+        // M3a-001 Cycle 6 (--scripted-loop): the headless CI/smoke hook. User
+        // args follow `--` on the Godot command line (OS.GetCmdlineUserArgs,
+        // SDK-verified for GodotSharp 4.8). Step (1) of the scripted sequence
+        // runs through the SAME mapper path as real input: ResolveClick on the
+        // (11,8) root node → Plant, then the matching sim seam — the identical
+        // call _UnhandledInput makes for a left click. The fast-forward /
+        // Ready / wave-2 watch lives in _Process → ScriptedStep.
+        _scriptedLoop = OS.GetCmdlineUserArgs().Contains("--scripted-loop");
+        if (_scriptedLoop)
+        {
+            ResolvedClick plantClick = _mapper.ResolveClick(
+                new Vec2i(11, 8), _run.Sim.State, InputButton.Left);
+            PlantOutcome plant = _run.Sim.PlantOrganism(
+                new GameCommandPlantOrganism(plantClick.Tile, plantClick.FrameId!, new[] { "thorn" }));
+            GD.Print($"Bloomfall scripted loop — planted (11,8) ok={plant.Ok}");
+        }
     }
 
     public override void _Process(double delta)
@@ -100,7 +151,20 @@ public partial class Boot : Node2D
             }
         }
 
-        _run.Sim.Advance((float)delta);
+        // M3a-001 Cycle 6: the scripted loop drives the sim with a FIXED
+        // delta (deterministic, frame-rate independent). Once the scripted
+        // sequence reaches its terminal (wave 2 active, or a FAILED line),
+        // advancing stops entirely per the plan's step (4). The normal
+        // (non-scripted) path keeps the real-time delta.
+        if (_scriptedLoop)
+        {
+            if (!_scriptDone)
+                ScriptedStep();
+        }
+        else
+        {
+            _run.Sim.Advance((float)delta);
+        }
 
         // M2-003 Cycle 9 (Risk 4 pin): wave completion + reward grant are owned
         // by the sim (WaveScript completion, Sim.cs step 5b). Boot watches
@@ -125,22 +189,182 @@ public partial class Boot : Node2D
     }
 
     /// <summary>
-    /// M1-004 Cycle 9 (AC 1): click-to-plant. Left click maps the global mouse
-    /// position to a tile (ViewMath.TileFromWorld, Cycle 2) and plants a Bulb
-    /// with the Thorn organ via the sim's deterministic validation chain;
-    /// rejections surface the sim's own detail string in the HUD hint line.
+    /// M3a-001 Cycle 6 (--scripted-loop): the scripted playable-loop sequence,
+    /// driven from _Process with a fixed delta (TickClock.Dt per tick — the
+    /// clock's 1e-6 epsilon absorbs float drift; no RNG, no frame-count
+    /// dependence). Sequence per the approved plan:
+    /// (2) fast-forward wave 1 (Combat) until it parks Tending or the tick
+    /// budget exhausts; (3) issue Ready through the mapper — the identical
+    /// call the Space/Enter handler makes (Ready re-arms Combat immediately:
+    /// Wave++ + phase flip, so wave 2 is checked right after the call);
+    /// (4) log "wave 2 active" and stop advancing. Budget exhaustion (4000
+    /// ticks — the Risk-2 hedge; wave-1 clear is unpinned) logs
+    /// FAILED (budget) and stops.
+    /// </summary>
+    private void ScriptedStep()
+    {
+        int ticksThisFrame = ScriptTicksPerFrame;
+        while (ticksThisFrame > 0
+               && _run.Sim.Phase == RunPhase.Combat
+               && _run.Sim.Tick < ScriptTickBudget)
+        {
+            _run.Sim.Advance(TickClock.Dt);
+            ticksThisFrame--;
+        }
+
+        if (_run.Sim.Phase == RunPhase.Tending && !_scriptReadyIssued)
+        {
+            _scriptReadyIssued = true;
+            ReadyOutcome ready = _run.Sim.ReadyCommand(_mapper.Ready());
+            GD.Print($"Bloomfall scripted loop — Ready issued (ok={ready.Ok})");
+            if (ready.Ok && _run.Sim.State.Wave == 2 && _run.Sim.Phase == RunPhase.Combat)
+            {
+                GD.Print("Bloomfall scripted loop — wave 2 active");
+                _scriptDone = true;
+            }
+            else
+            {
+                GD.Print($"Bloomfall scripted loop — FAILED (ready rejected: " +
+                         $"phase={_run.Sim.Phase}, wave={_run.Sim.State.Wave})");
+                _scriptDone = true;
+            }
+        }
+        else if (_run.Sim.Tick >= ScriptTickBudget)
+        {
+            GD.Print($"Bloomfall scripted loop — FAILED (budget) — wave-1 clear not " +
+                     $"reached within {ScriptTickBudget} ticks (phase={_run.Sim.Phase}, " +
+                     $"wave={_run.Sim.State.Wave})");
+            _scriptDone = true;
+        }
+        else if (_run.Sim.Phase is RunPhase.Defeat or RunPhase.Victory)
+        {
+            GD.Print($"Bloomfall scripted loop — FAILED (phase={_run.Sim.Phase}, " +
+                     $"wave={_run.Sim.State.Wave})");
+            _scriptDone = true;
+        }
+    }
+
+    /// <summary>
+    /// M3a-001 Cycle 5 (AC 1–4, AC 9): full input wiring. Godot event
+    /// translation stays in Boot (plan Risk 1) — key presses become neutral
+    /// mapper commands and mouse clicks resolve through
+    /// <see cref="InputMapper.ResolveClick"/> into a <see cref="ClickAction"/>,
+    /// then the matching sim seam is invoked. The sim stays the sole
+    /// validator; rejections surface the sim's own detail string in the HUD
+    /// hint line (AC 9), successes clear it. No RNG here; commands apply in
+    /// issue order.
     /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        if (@event is InputEventKey { Pressed: true } key)
+        {
+            switch (key.Keycode)
+            {
+                case Key.Space:
+                case Key.Enter:
+                    // AC 4: player-paced resume from Tending (sim gates phase
+                    // + pending dream; rejection detail lands in the hint).
+                    ReadyOutcome ready = _run.Sim.ReadyCommand(_mapper.Ready());
+                    Report(ready.Ok, ready.Detail, "ready rejected");
+                    break;
+                case Key.F:
+                    // AC 3: cycle the selected frame (bulb → stalk → maw →
+                    // bloom → spire → wrap, data/frames.json order).
+                    _mapper.CycleFrame();
+                    _hud.ShowHint($"Frame: {_mapper.SelectedFrameId}");
+                    break;
+                case Key.Key1:
+                case Key.Key2:
+                case Key.Key3:
+                case Key.Key4:
+                case Key.Key5:
+                case Key.Key6:
+                case Key.Key7:
+                    // AC 3: 1-based tool belt hotkeys (data/tools.json order).
+                    // (Godot's Key enum is long-based — cast the arithmetic.)
+                    int slot = (int)(key.Keycode - Key.Key1) + 1;
+                    if (_mapper.SelectToolSlot(slot))
+                        _hud.ShowHint($"Tool: {_mapper.SelectedToolId}");
+                    break;
+            }
+            return;
+        }
+
+        if (@event is InputEventMouseButton { Pressed: true } mouse
+            && mouse.ButtonIndex is MouseButton.Left or MouseButton.Right)
         {
             Vec2i tile = ViewMath.TileFromWorld(GetGlobalMousePosition());
-            PlantOutcome outcome = _run.Sim.PlantOrganism(
-                new GameCommandPlantOrganism(tile, "bulb", new[] { "thorn" }));
-            if (outcome.Ok)
-                _hud.ClearHint();
-            else
-                _hud.ShowHint(outcome.Detail ?? "planting rejected");
+            ResolvedClick click = _mapper.ResolveClick(
+                tile,
+                _run.Sim.State,
+                mouse.ButtonIndex == MouseButton.Left ? InputButton.Left : InputButton.Right);
+            switch (click.Action)
+            {
+                case ClickAction.Prune:
+                    PruneOutcome prune = _run.Sim.PruneOrganism(new GameCommandPruneOrganism(tile));
+                    Report(prune.Ok, prune.Detail, "prune rejected");
+                    break;
+                case ClickAction.UseTool:
+                    // ResolveClick only yields UseTool when a tool is selected.
+                    ToolOutcome tool = _run.Sim.UseTool(new GameCommandUseTool(click.ToolId!, tile));
+                    Report(tool.Ok, tool.Detail, "tool rejected");
+                    break;
+                case ClickAction.Harvest:
+                    HarvestOutcome harvest = _run.Sim.HarvestCorpsePile(tile);
+                    Report(harvest.Ok, harvest.Detail, "harvest rejected");
+                    break;
+                case ClickAction.Plant:
+                    // M1-004 default preserved: selected frame + thorn organ.
+                    PlantOutcome plant = _run.Sim.PlantOrganism(
+                        new GameCommandPlantOrganism(tile, click.FrameId!, new[] { "thorn" }));
+                    Report(plant.Ok, plant.Detail, "planting rejected");
+                    break;
+                case ClickAction.Feed:
+                    // AC 8 (M3a-001 Cycle 5): right click feeds the organism at
+                    // the tile, compost amount = fertility.json
+                    // compost_per_growth_stage via the mapper.
+                    FeedOutcome feed = _run.Sim.FeedOrganism(
+                        new GameCommandFeedOrganism(tile, click.FeedAmount));
+                    Report(feed.Ok, feed.Detail, "feeding rejected");
+                    break;
+            }
         }
+    }
+
+    /// <summary>AC 9 hint convention: success clears the hint line; rejection
+    /// surfaces the sim's detail string (fallback for a null detail).</summary>
+    private void Report(bool ok, string? detail, string fallback)
+    {
+        if (ok)
+            _hud.ClearHint();
+        else
+            _hud.ShowHint(detail ?? fallback);
+    }
+
+    /// <summary>Tool belt ids in data/tools.json array order (hotkey slot i+1).</summary>
+    private static List<string> LoadToolIds(string dataDir) =>
+        LoadIds(Path.Combine(dataDir, "tools.json"), "tools");
+
+    /// <summary>Frame ids in data/frames.json array order (frames[].id, ordered).</summary>
+    private static List<string> LoadFrameIds(string dataDir) =>
+        LoadIds(Path.Combine(dataDir, "frames.json"), "frames");
+
+    private static List<string> LoadIds(string path, string section)
+    {
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+        List<string> ids = [];
+        foreach (JsonElement entry in doc.RootElement.GetProperty(section).EnumerateArray())
+            ids.Add(entry.GetProperty("id").GetString()!);
+        return ids;
+    }
+
+    /// <summary>Compost per growth stage (data/fertility.json
+    /// feeding.compost_per_growth_stage) — nothing hardcoded.</summary>
+    private static int LoadCompostPerGrowthStage(string dataDir)
+    {
+        using JsonDocument doc = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(dataDir, "fertility.json")));
+        return doc.RootElement.GetProperty("feeding")
+            .GetProperty("compost_per_growth_stage").GetInt32();
     }
 }

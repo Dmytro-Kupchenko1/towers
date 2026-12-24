@@ -111,3 +111,27 @@ jobs:
             echo "missing 'Bloomfall sim tick' line — sim did not tick"
             exit 1
           fi
+
+      # M3a-001 Cycle 6: the --scripted-loop hook drives the full playable
+      # loop headless — plant at root node (11,8) through the input mapper,
+      # fast-forward wave 1 to its Tending park (fixed-delta, deterministic),
+      # issue Ready through the mapper, and stop at wave 2 combat. Wall-clock
+      # cap like the boot step (the engine keeps running after the hook stops
+      # advancing; timeout's 124 kill is the expected outcome).
+      - name: Headless scripted loop (60s wall clock)
+        run: |
+          set -o pipefail
+          cd src/Bloomfall.Game
+          timeout 60 "$GODOT_BIN" --headless . -- --scripted-loop 2>&1 | tee godot-scripted.log || [ $? -eq 124 ]
+          if grep -q "SCRIPT ERROR" godot-scripted.log; then
+            echo "SCRIPT ERROR in scripted-loop log"
+            exit 1
+          fi
+          if grep -q "Bloomfall scripted loop — FAILED" godot-scripted.log; then
+            echo "scripted loop reported a FAILED terminal (budget/ready/phase) — see godot-scripted.log"
+            exit 1
+          fi
+          if ! grep -q "Bloomfall scripted loop — wave 2 active" godot-scripted.log; then
+            echo "missing 'Bloomfall scripted loop — wave 2 active' line — scripted loop did not reach wave 2"
+            exit 1
+          fi

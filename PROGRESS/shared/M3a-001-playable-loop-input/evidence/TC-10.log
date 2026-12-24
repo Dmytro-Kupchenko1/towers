@@ -1,0 +1,19 @@
+== dotnet test --filter (Scouting/Tending contract pins) ==
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 45 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== grep -rnE 'Phase|Cooldown' src/Bloomfall.Game/Input/ → 0 matches (exit 1) ==
+
+== plain boot health (15s cap) ==
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+SCRIPT ERROR count: 0
+sim tick count: 5

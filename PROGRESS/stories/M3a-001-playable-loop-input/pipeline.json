@@ -1,0 +1,19 @@
+{
+  "story-key": "M3a-001-playable-loop-input",
+  "lane": "full",
+  "state": "in progress",
+  "head": "e1d9d72",
+  "pr": null,
+  "updated-at": "2026-12-24 11:12",
+  "branch": "sdlc/M3a-001-playable-loop-input",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/story-plan.md", "subject-revision": "e1d9d72 + 81497491", "loops": 0, "at": "2026-12-24 09:00" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/story-evaluation.md", "subject-revision": "e1d9d72 + 81497491 + 6711f6bf", "loops": 0, "at": "2026-12-24 09:06" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/impl-plan.md", "subject-revision": "e1d9d72 + 81497491 + 6711f6bf + 9073824c", "loops": 0, "at": "2026-12-24 09:13" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/impl-plan-evaluation.md", "subject-revision": "e1d9d72 + cbfeabce", "loops": 0, "at": "2026-12-24 09:20" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/impl-report.md", "subject-revision": "e1d9d72 + cbfeabce", "loops": 0, "at": "2026-12-24 10:20" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/test-plan.md", "subject-revision": "e1d9d72 + 6711f6bf + cbfeabce + 0bed316e", "loops": 0, "at": "2026-12-24 10:32" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3a-001-playable-loop-input/test-report.md", "subject-revision": "e1d9d72 + a01af4a3", "loops": 0, "at": "2026-12-24 11:11" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "e1d9d72 + cbfeabce + 0bed316e + 63622275", "loops": 0, "at": null }
+  }
+}

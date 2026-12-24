@@ -1,0 +1,22 @@
+102:          # sim tick ever crosses 60 (the tick log line Boot.cs emits). Cap by
+103:          # wall clock instead: 15s guarantees tick >= 900. timeout exits 124
+105:          timeout 15 "$GODOT_BIN" --headless . 2>&1 | tee godot-boot.log || [ $? -eq 124 ]
+106:          if grep -q "SCRIPT ERROR" godot-boot.log; then
+107:            echo "SCRIPT ERROR in boot log"
+110:          if ! grep -q "Bloomfall sim tick" godot-boot.log; then
+111:            echo "missing 'Bloomfall sim tick' line — sim did not tick"
+115:      # M3a-001 Cycle 6: the --scripted-loop hook drives the full playable
+120:      # advancing; timeout's 124 kill is the expected outcome).
+125:          timeout 60 "$GODOT_BIN" --headless . -- --scripted-loop 2>&1 | tee godot-scripted.log || [ $? -eq 124 ]
+126:          if grep -q "SCRIPT ERROR" godot-scripted.log; then
+127:            echo "SCRIPT ERROR in scripted-loop log"
+134:          if ! grep -q "Bloomfall scripted loop — wave 2 active" godot-scripted.log; then
+135:            echo "missing 'Bloomfall scripted loop — wave 2 active' line — scripted loop did not reach wave 2"
+
+== FAILED-absence grep (ci.yml:130) ==
+          if grep -q "Bloomfall scripted loop — FAILED" godot-scripted.log; then
+            echo "scripted loop reported a FAILED terminal (budget/ready/phase) — see godot-scripted.log"
+            exit 1
+          fi
+
+== original boot step intact (ci.yml:96-113): timeout 15, SCRIPT ERROR absent, 'Bloomfall sim tick' present ==

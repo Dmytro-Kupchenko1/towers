@@ -8,11 +8,11 @@ Source of truth for AI-driven SDLC progress. Committed to the repo (not gitignor
 
 | Part | Rule | Example |
 |------|------|---------|
-| milestone | `M0`–`M7` (ARCHITECTURE §8), or `BACKLOG` if unmapped | `M3` |
+| milestone | `M0`–`M7` (ARCHITECTURE §8), optionally suffixed with a letter for patch milestones (e.g. `M3a` = post-M3 repair slice), or `BACKLOG` if unmapped | `M3`, `M3a` |
 | NNN | zero-padded 3-digit sequence **within the milestone**; orchestrator assigns the next free number at intake | `004` |
 | slug | kebab-case, lowercase, 3–6 words describing the story | `tickclock-night-phase` |
 
-- Regex: `^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$`
+- Regex: `^(M[0-7][a-z]?|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$`
 - Full key example: `M3-004-tickclock-night-phase`
 - Directory: `PROGRESS/stories/<story-key>/`
 - Branch: `sdlc/<story-key>`

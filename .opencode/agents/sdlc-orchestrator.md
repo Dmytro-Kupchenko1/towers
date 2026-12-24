@@ -107,6 +107,11 @@ manifest, so an interrupted or compacted session never re-derives state:
   line), set that step `done` with its verdict, artifact path, the recorded
   dispatch-time `subject-revision`, and timestamp; update top-level `state`,
   `branch`, `head`, `pr` as they change. Mark `in-progress` at dispatch.
+  **`at` = completion time:** when you flip a step to `done`, refresh that
+  step's `at` to the current time — never leave the dispatch-time timestamp
+  from `in-progress` behind (M3-005's step 5 did; the manifest then read as
+  if the step finished the minute it started). Also refresh top-level
+  `updated-at` on every write.
 - **On re-dispatch** (REVISE / QA FAIL / stale artifact): set the producing
   step back to `pending` and increment `loops`.
 - **On resume** (session start after interruption/compaction, or a night-shift

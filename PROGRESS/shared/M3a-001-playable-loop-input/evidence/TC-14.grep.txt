@@ -1,0 +1,2 @@
+== TC-14 mechanical checks ==
+SCRIPT ERROR count: 0

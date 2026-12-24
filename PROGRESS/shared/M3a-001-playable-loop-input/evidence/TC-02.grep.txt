@@ -1,0 +1,12 @@
+== required lines ==
+[1] Bloomfall scripted loop — planted (11,8) ok=True
+[1] Bloomfall scripted loop — Ready issued (ok=True)
+[1] Bloomfall scripted loop — wave 2 active
+[1] Bloomfall wave advance — wave 1 cleared, wave 2 active
+sim tick count: 5
+== forbidden lines ==
+[0] SCRIPT ERROR
+[0] FAILED
+[0] Invalid set index
+[0] null instance
+[0] Cannot instantiate C# script

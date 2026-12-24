@@ -18,7 +18,7 @@ public static class SetCommand
     };
 
     private static readonly Regex KeyRegex =
-        new(@"^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
+        new(@"^(M[0-7][a-z]?|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
     /// <summary>Returns the process exit code (0 = success).</summary>
     public static int Set(string repoRoot, string key, string state, string? branch, string? pr)

@@ -1,0 +1,45 @@
+== ls src/Bloomfall.Game/Input/ ==
+GameCommand.cs
+InputMapper.cs
+
+== grep -i godot src/Bloomfall.Game/Input/*.cs ==
+src/Bloomfall.Game/Input/InputMapper.cs:10:/// Godot types in the API (M0-003: Node2D crashes headless xunit). Holds
+grep exit: 0
+== grep -n 'using Godot' src/Bloomfall.Game/Input/*.cs ==
+exit: 1
+
+== Godot type usage check (Node2D/Control/Vector2/Color/Texture2D/InputEvent/Key/OS/etc as code) ==
+src/Bloomfall.Game/Input/InputMapper.cs:10:/// Godot types in the API (M0-003: Node2D crashes headless xunit). Holds
+exit: 0
+
+== full InputMapper.cs header+usings ==
+using System.Collections.Generic;
+using System.Linq;
+using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
+
+namespace Bloomfall.Game.Input;
+
+/// <summary>
+/// Pure view-side input mapper (M3a-001 Cycle 1; AC 1, AC 3-selection). Zero
+/// Godot types in the API (M0-003: Node2D crashes headless xunit). Holds
+/// selection state and resolves input into <see cref="ResolvedClick"/>s;
+/// Cycle 1 wires the 1-based tool belt hotkeys, Cycle 2 adds the Ready
+/// command seam and frame cycling, Cycle 3 adds click resolution
+/// (<see cref="ResolveClick"/>).
+/// Belt order = data/tools.json array order; frame order = data/frames.json
+/// array order; feed amount = fertility.json compost_per_growth_stage, passed
+/// in via ctor — nothing hardcoded.
+/// </summary>
+public sealed class InputMapper
+{
+    private readonly IReadOnlyList<string> _toolOrder;
+    private readonly IReadOnlyList<string> _frameOrder;
+    private readonly HashSet<Vec2i> _rootNodeTiles; // M1-002 planting scope (M3a-001 Cycle 3).
+    private int _frameIndex; // position in _frameOrder; 0 = default ("bulb").
+
+    /// <summary>Compost per growth stage (fertility.json compost_per_growth_stage).</summary>
+    public int FeedAmountPerStage { get; }
+
+    /// <param name="toolOrder">Tool belt ids in data/tools.json array order (hotkey slot i+1).</param>
+    /// <param name="frameOrder">Frame ids in data/frames.json array order; frameOrder[0] is the default selection.</param>

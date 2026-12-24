@@ -26,6 +26,12 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3-003-runstate-snapshot-restore | RunState snapshot/restore — bit-identical mercy checkpoints | done | M3-002 | sdlc/M3-003-runstate-snapshot-restore | https://github.com/Dmytro-Kupchenko1/towers/pull/15 |
 | M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | done | M3-002 | sdlc/M3-004-enemy-roster-behaviors | https://github.com/Dmytro-Kupchenko1/towers/pull/16 |
 | M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | done | M3-002 | sdlc/M3-005-dream-framework-three-dreams | https://github.com/Dmytro-Kupchenko1/towers/pull/17 |
+| M3a-001-playable-loop-input | Playable loop input — the full action matrix wired to the view | code review | M3-001, M3-002 | sdlc/M3a-001-playable-loop-input | — |
+| M3a-002-hud-fertility-soil | Complete HUD + fertility soil rendering — the readable game face | todo | M3a-001, M2-002 | — | — |
+| M3a-003-25d-view-conversion | 2.5D view conversion — angled camera over a 3D tile grid | todo | M1-004 | — | — |
+| M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | todo | M3-002, M3-004 | — | — |
+| M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | todo | M3a-003 | — | — |
+| M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | todo | — | — | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |
 | M4-003-bench-codex-socket-ui | Graft bench + Codex + socket UI | todo | M4-002 | — | — |
