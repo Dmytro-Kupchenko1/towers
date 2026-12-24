@@ -1,0 +1,17 @@
+=== TC-01: AC 1 knowledge entry (D1-D4) ===
+--- file exists:
+EXISTS
+--- D1 grep '64 px':
+8:- **D1 tile footprint:** 64 px per tile (`ViewMath.TileSizePx`), 1 world unit = 1 legacy
+--- D2 grep 'orthographic' + '60':
+11:- **D2 camera:** orthographic `Camera3D`, pitch 60° **from vertical (nadir)** = camera
+11:- **D2 camera:** orthographic `Camera3D`, pitch 60° **from vertical (nadir)** = camera
+--- D3 grep YBillboard|FixedY + 96 + bottom:
+21:- **D3 sprites:** `Sprite3D` children with `Billboard = BaseMaterial3D.BillboardModeEnum.FixedY`
+22:  (== YBillboard), `PixelSize = ViewMath.SpriteCellPx = 96` (float, not Vector2I), child
+58:  (Disabled/Enabled/FixedY/Particles; FixedY == YBillboard), `Sprite3D.Axis` typed
+22:  (== YBillboard), `PixelSize = ViewMath.SpriteCellPx = 96` (float, not Vector2I), child
+23:  `Position = ViewMath.SpriteQuadOffset = (0, 48, 0)` for the bottom-center anchor at the
+--- D4 grep forward_plus:
+30:  `renderer/rendering_method.mobile` set to `forward_plus` (the mobile key was easy to
+31:  miss — step 2 gotcha 2). forward_plus is renderer-neutral headless (dummy rasterizer):

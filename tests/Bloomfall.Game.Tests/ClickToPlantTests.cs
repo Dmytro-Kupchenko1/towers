@@ -8,11 +8,12 @@ using Xunit;
 namespace Bloomfall.Game.Tests;
 
 /// <summary>
-/// M1-004 Cycle 10 regression pin: the exact click→plant chain Boot wires —
-/// world px → <see cref="ViewMath.TileFromWorld"/> →
-/// <see cref="Sim.PlantOrganism"/> with Bulb + Thorn (AC 1). Contract-pinning
-/// (green immediately; M1-003 knowledge #6 precedent — the shapes are forced
-/// by Cycles 2/9 and the golden map).
+/// M1-004 Cycle 10 regression pin, updated by M3a-003-25d Cycle 2 (AC 6):
+/// the exact click→plant chain Boot wires — screen px (GetViewport().
+/// GetMousePosition) → <see cref="ViewMath.TileFromScreen"/> →
+/// <see cref="Sim.PlantOrganism"/> with Bulb + Thorn. Golden fit: 24×16 grid,
+/// viewport (1152, 648). Same sim assertions as the 2D chain (sap 80 = 120 − 40,
+/// single organism, NotRootNode/Occupied rejections with detail).
 /// </summary>
 public class ClickToPlantTests
 {
@@ -35,14 +36,19 @@ public class ClickToPlantTests
         return run;
     }
 
+    /// <summary>Golden fit per impl-plan Cycle 2: 24×16 grid (64 px tiles), viewport (1152, 648).</summary>
+    private static ViewMath.OrthoFit GoldenFit() =>
+        ViewMath.FitCamera(24 * 64, 16 * 64, new Vector2(1152, 648));
+
     [Fact]
-    public void Click_OnRootNode_PlantsBulbWithThorn()
+    public void ClickScreenPx_RootNode_PlantsBulbWithThorn()
     {
         Run run = BootedRun();
-        // A click at the center of root node (11,8): world px = (tile + ½) × 64.
-        Vector2 world = ViewMath.TileCenter(new Vec2i(11, 8));
-        Vec2i tile = ViewMath.TileFromWorld(world);
-        Assert.Equal(new Vec2i(11, 8), tile);
+        ViewMath.OrthoFit fit = GoldenFit();
+        // Screen px of root node (11,8) center; round-trip must land on (11,8).
+        Vec2i tile = new(11, 8);
+        Vector2 screenPx = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(tile), fit);
+        Assert.Equal(new Vec2i(11, 8), ViewMath.TileFromScreen(screenPx, fit));
 
         PlantOutcome outcome = run.Sim.PlantOrganism(
             new GameCommandPlantOrganism(tile, "bulb", new[] { "thorn" }));
@@ -54,10 +60,14 @@ public class ClickToPlantTests
     }
 
     [Fact]
-    public void Click_OnOccupiedTile_RejectsWithDetail()
+    public void ClickScreenPx_OccupiedTile_RejectsWithDetail()
     {
         Run run = BootedRun();
+        ViewMath.OrthoFit fit = GoldenFit();
         Vec2i tile = new(13, 8); // another root node
+        Vector2 screenPx = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(tile), fit);
+        Assert.Equal(new Vec2i(13, 8), ViewMath.TileFromScreen(screenPx, fit));
+
         Assert.True(run.Sim.PlantOrganism(
             new GameCommandPlantOrganism(tile, "bulb", new[] { "thorn" })).Ok);
 
@@ -69,12 +79,14 @@ public class ClickToPlantTests
     }
 
     [Fact]
-    public void Click_OffRootNode_RejectsWithDetail()
+    public void ClickScreenPx_OffRootNode_RejectsWithDetail()
     {
         Run run = BootedRun();
-        // World px inside tile (10,8) — adjacent to the root ring, not a node.
-        Vec2i tile = ViewMath.TileFromWorld(new Vector2(10.3f * 64f, 8.6f * 64f));
-        Assert.Equal(new Vec2i(10, 8), tile);
+        ViewMath.OrthoFit fit = GoldenFit();
+        // Screen px of tile (10,8) center — adjacent to the root ring, not a node.
+        Vec2i tile = new(10, 8);
+        Vector2 screenPx = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(tile), fit);
+        Assert.Equal(new Vec2i(10, 8), ViewMath.TileFromScreen(screenPx, fit));
 
         PlantOutcome outcome = run.Sim.PlantOrganism(
             new GameCommandPlantOrganism(tile, "bulb", new[] { "thorn" }));

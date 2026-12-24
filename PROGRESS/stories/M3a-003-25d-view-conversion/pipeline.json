@@ -1,0 +1,19 @@
+{
+  "story-key": "M3a-003-25d-view-conversion",
+  "lane": "full",
+  "state": "in progress",
+  "branch": "sdlc/M3a-003-25d-view-conversion",
+  "head": "381be7a",
+  "pr": null,
+  "updated-at": "2026-12-24 20:54",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/story-plan.md", "subject-revision": "381be7a + 414ef2a9", "loops": 0, "at": "2026-12-24 15:05" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/story-evaluation.md", "subject-revision": "381be7a + 04c62166 + 40e714f2", "loops": 0, "at": "2026-12-24 15:09" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/impl-plan.md", "subject-revision": "381be7a + 47291b2c + 40e714f2 + 0288623c", "loops": 0, "at": "2026-12-24 15:26" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/impl-plan-evaluation.md", "subject-revision": "381be7a + 818e376e", "loops": 0, "at": "2026-12-24 15:36" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/impl-report.md", "subject-revision": "381be7a + 818e376e", "loops": 1, "at": "2026-12-24 20:43" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/test-plan.md", "subject-revision": "381be7a + 40e714f2 + 818e376e + 4e58d13e", "loops": 0, "at": "2026-12-24 18:52" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/test-report.md", "subject-revision": "381be7a + 51fd7f02 + cdbe1db9", "loops": 1, "at": "2026-12-24 20:54" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "381be7a + 818e376e + cdbe1db9 + e21c9eeb", "loops": 0, "at": null }
+  }
+}

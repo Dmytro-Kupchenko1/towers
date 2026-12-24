@@ -42,6 +42,24 @@ public class SceneBindingTests
         Assert.Contains("script = ExtResource(\"1_boot\")", boot);
     }
 
+    /// <summary>
+    /// M3a-003-25d Cycle 2 (AC 3): Boot.tscn root is Node3D and Boot.cs declares
+    /// `partial class Boot : Node3D`. Text parse only — no Godot instantiation.
+    /// The golden binding test above is unchanged: script binding + uid survive
+    /// the root-type swap.
+    /// </summary>
+    [Fact]
+    public void Boot_Tscn_Root_IsNode3D()
+    {
+        string boot = File.ReadAllText(Path.Combine(ScenesDir, "Boot.tscn"));
+        Assert.Contains("[node name=\"Boot\" type=\"Node3D\"]", boot);
+
+        string code = File.ReadAllText(Path.Combine(ProjectRoot, "Scenes", "Boot.cs"));
+        Match decl = Regex.Match(code, @"\bpartial\s+class\s+Boot\s*:\s*([A-Za-z_][\w.]*)");
+        Assert.True(decl.Success, "Boot.cs declares no 'partial class Boot : <Base>'");
+        Assert.Equal("Node3D", decl.Groups[1].Value);
+    }
+
     /// <summary>AC 4 item 1: every scene declares ≥1 Script ext_resource (zero script bindings is the da28b41 failure).</summary>
     [Fact]
     public void EveryScene_DeclaresAtLeastOneScriptExtResource()

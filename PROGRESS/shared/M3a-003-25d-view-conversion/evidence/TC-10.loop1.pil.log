@@ -1,0 +1,17 @@
+sizes: (1152, 648) (1152, 648) (1152, 648)
+bg pixel(5,5): (10, 13, 23)
+(2a) heartwood(598,335)=(174, 221, 106) vs bg diff=208 need>=10 -> PASS
+(2b) above-grid(598,100)=(10, 13, 23) vs bg diff=0 need<10 -> PASS
+(2c) south row(598,488)=(111, 85, 56) vs bg diff=101 need>=10 -> PASS
+(3a) heartwood(598,335)=(174, 221, 106) vs base(554,313)=(139, 151, 91) diff=70 need>=8 -> PASS
+(3b) lane(598,226)=(124, 94, 62) vs base(554,226)=(112, 86, 57) diff=12 need>=8 -> PASS
+(4) sprite band |a-ref|>=15: 5781 px need>=30 -> PASS
+(5) march band |b-a|>=10: 6905 px need>=10 -> PASS
+(6a) HUD labels R,G,B>=200 x[16,240] y[12,170]: 1348 px need>=15 -> PASS
+(6b) meter(432,26)=(67, 99, 47) green-dominant (G>R+10 and G>B+10) -> PASS
+(6c) fertility label R,G,B>=200 x[396,700] y[44,64]: 543 px need>=10 -> PASS
+extra vent_north(598,160)=(204, 106, 78) diff-bg=194; vent_east(1078,335)=(202, 105, 77) diff-bg=192
+extra corner (0,0) -> (74,160)=(112, 87, 58) diff-bg=102
+extra corner  (23,15) -> (1078,488)=(111, 86, 56) diff-bg=101
+extra corner  (0,15) -> (74,488)=(111, 86, 56) diff-bg=101
+extra corner  (23,0) -> (1078,160)=(112, 87, 58) diff-bg=102

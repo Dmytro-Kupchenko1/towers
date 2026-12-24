@@ -1,0 +1,23 @@
+=== TC-12: AC 10 no regressions ===
+--- (1a) git diff --stat -- src/Bloomfall.Sim (expect empty):
+(end)
+--- (1b) git diff 381be7a -- src/Bloomfall.Sim (expect empty):
+(end)
+--- (2) git diff --stat -- data (expect empty):
+(end)
+--- (3) git status --porcelain src/Bloomfall.Game/res/data (expect empty):
+(end)
+--- (4) dotnet build BLOOMFALL.sln:
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.06
+--- (5) Sim.Tests:
+
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 762 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- (6) Game.Tests:
+
+Passed!  - Failed:     0, Passed:   102, Skipped:     0, Total:   102, Duration: 94 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- (7) Tool.Tests:
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 48 ms - Bloomfall.Tool.Tests.dll (net8.0)

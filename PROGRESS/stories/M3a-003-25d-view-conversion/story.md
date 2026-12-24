@@ -1,7 +1,8 @@
 ---
 story-key: M3a-003-25d-view-conversion
-state: todo
+state: code review
 depends-on: [M1-004-wave-one-playable-loop]
+branch: sdlc/M3a-003-25d-view-conversion
 ---
 
 # User Story: 2.5D view conversion — angled camera over a 3D tile grid

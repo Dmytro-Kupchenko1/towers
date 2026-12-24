@@ -1,0 +1,46 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(554,335) tile=(11,8) action=Plant
+QA-PLANT tile=(11,8) ok=True orgs=1
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+exit=143
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(510,335) tile=(10,8) action=None
+QA-PLANT skipped action=None orgs=0
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+exit=143
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(74,160) tile=(0,0) action=None
+QA-PLANT skipped action=None orgs=0
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+exit=143
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(1078,488) tile=(23,15) action=None
+QA-PLANT skipped action=None orgs=0
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+exit=143
+=== TC-07 GUI run (real window server, synthesized pick hook) ===
+exit=143

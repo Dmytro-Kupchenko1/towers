@@ -1,0 +1,9 @@
+=== TC-11: AC 7 HUD + DreamModal ===
+--- (1) Hud* filter:
+
+Passed!  - Failed:     0, Passed:    23, Skipped:     0, Total:    23, Duration: 45 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- (2) HudSnapshotTests:
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 4 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- (3) git diff Hud.cs + DreamModal.cs (expect empty):
+(end of diff)

@@ -5,15 +5,25 @@ using Godot;
 namespace Bloomfall.Game.View;
 
 /// <summary>
-/// Node2D wrapper around the pure <see cref="ViewSync"/> core (ARCHITECTURE
-/// §2 View/ViewSync.cs): on first sync of a view, creates its Node2D once
-/// (AddChild); afterwards only sets Node.Position = RenderPosition. The
-/// steady-state path allocates nothing (dictionary iteration + position set;
-/// Node2D creation happens once per enemy spawn). M1-004 Cycle 9 extends the
-/// wrapper to organism / corpse-pile / projectile views.
+/// Node3D wrapper around the pure <see cref="ViewSync"/> core (ARCHITECTURE
+/// §2 View/ViewSync.cs): on first sync of a view, creates its Node3D once
+/// (AddChild); afterwards only sets Node.Position (Vector3, XZ ground plane).
+/// The steady-state path allocates nothing (dictionary iteration + position
+/// set; Node3D creation happens once per enemy spawn). M3a-003-25d Cycle 4
+/// (D3): entity views are 3D — enemies lift RenderPosition (tile-plane px,
+/// still Vector2 in the pure core) onto the ground plane via
+/// <see cref="ViewMath.WorldFromTilePx"/>, organisms/piles anchor at
+/// <see cref="ViewMath.TileCenterWorld"/>, and 1 world unit = 1 legacy px
+/// (<see cref="PixelsToUnits"/>).
 /// </summary>
-public partial class ViewSyncNode : Node2D
+public partial class ViewSyncNode : Node3D
 {
+    /// <summary>
+    /// D3 scale pin: 1 world unit = 1 legacy px (PixelsToUnits = 1) — the
+    /// 64 px tile footprint and 96 px sprite cells are unchanged in 3D.
+    /// </summary>
+    public const float PixelsToUnits = 1f;
+
     private readonly ViewSync _viewSync = new();
 
     /// <summary>The headless-testable sync core (tests drive this directly).</summary>
@@ -43,11 +53,14 @@ public partial class ViewSyncNode : Node2D
                 AddChild(node);
                 view.Node = node;
             }
-            view.Node.Position = view.RenderPosition;
+            // RenderPosition stays tile-plane px (pure core); lift to the
+            // 3D ground plane (1 unit = 1 px, D3).
+            view.Node.Position = ViewMath.WorldFromTilePx(view.RenderPosition);
         }
 
-        // M1-004 Cycle 9: organism views — bottom-center anchored at the tile
-        // center (96×96 sprite cells, story-plan D4).
+        // Organism views — bottom-center anchored at the tile center
+        // (96×96 sprite cells, story-plan D4; SpriteQuadOffset lifts the
+        // cell so its bottom edge sits on the ground plane).
         foreach (OrganismView released in _viewSync.ReleasedOrganisms)
         {
             if (released.Node is not null)
@@ -65,12 +78,12 @@ public partial class ViewSyncNode : Node2D
                 {
                     FrameId = view.FrameId,
                     GrowthStage = view.GrowthStage,
-                    Position = ViewMath.TileCenter(view.Tile),
+                    Position = ViewMath.TileCenterWorld(view.Tile),
                 };
                 AddChild(node);
                 view.Node = node;
             }
-            view.Node.Position = ViewMath.TileCenter(view.Tile);
+            view.Node.Position = ViewMath.TileCenterWorld(view.Tile);
         }
 
         // Corpse piles — placeholder mound scaled by merged member count.
@@ -87,17 +100,18 @@ public partial class ViewSyncNode : Node2D
             CorpsePileView view = pair.Value;
             if (view.Node is null)
             {
-                CorpsePileViewNode node = new() { Position = ViewMath.TileCenter(view.Tile) };
+                CorpsePileViewNode node = new() { Position = ViewMath.TileCenterWorld(view.Tile) };
                 AddChild(node);
                 view.Node = node;
             }
             CorpsePileViewNode pileNode = (CorpsePileViewNode)view.Node;
             pileNode.Members = view.Members;
-            view.Node.Position = ViewMath.TileCenter(view.Tile);
+            view.Node.Position = ViewMath.TileCenterWorld(view.Tile);
         }
 
         // Projectiles — dot advanced from the origin tile toward the target
-        // enemy's interpolated render position by Travelled (tiles).
+        // enemy's interpolated render position by Travelled (tiles), in
+        // Vector3 ground-plane space.
         foreach (ProjectileView released in _viewSync.ReleasedProjectiles)
         {
             if (released.Node is not null)
@@ -115,95 +129,187 @@ public partial class ViewSyncNode : Node2D
                 AddChild(node);
                 view.Node = node;
             }
-            Vector2 from = ViewMath.TileCenter(view.OriginTile);
-            Vector2 to = from;
+            Vector3 from = ViewMath.TileCenterWorld(view.OriginTile);
+            Vector3 to = from;
             if (_viewSync.Views.TryGetValue(view.TargetEnemyId, out EnemyView? target))
-                to = target.RenderPosition;
-            Vector2 dir = to - from;
+                to = ViewMath.WorldFromTilePx(target.RenderPosition);
+            Vector3 dir = to - from;
             float dist = dir.Length();
-            float travelledPx = (float)(view.Travelled * ViewMath.TileSizePx);
+            float travelledPx = (float)(view.Travelled * ViewMath.TileSizePx * PixelsToUnits);
             view.Node.Position = dist > 0f
                 ? from + dir / dist * System.MathF.Min(travelledPx, dist)
                 : from;
         }
     }
+
 }
 
 /// <summary>
-/// Visual for a pooled enemy view: the cut Cinderling sprite when present
-/// (M1-004 Cycle 7/9), falling back to the M0 ember dot with a dark outline
-/// (enemies.json carries no color field yet; guarded load per Risk 5).
+/// Shared placeholder-quad builder for the entity view nodes (M3a-003-25d
+/// Cycle 4): unshaded MeshInstance3D + QuadMesh with the node's fallback
+/// color (M0-003 bug-1 invisible-view trap: a missing texture must still
+/// draw). GodotSharp 4.8 QuadMesh default basis is vertical XY facing +Z —
+/// toward the pitched camera — so the quad keeps the default orientation;
+/// cull is disabled so it renders from either side. The bottom edge sits on
+/// the ground plane (y = 0).
 /// </summary>
-public partial class EnemyViewNode : Node2D
+internal static class ViewPlaceholders
+{
+    public static MeshInstance3D Quad(string name, float widthPx, float heightPx, Color color)
+    {
+        QuadMesh mesh = new() { Size = new Vector2(widthPx, heightPx) };
+        StandardMaterial3D material = new()
+        {
+            AlbedoColor = color,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        return new MeshInstance3D
+        {
+            Name = name,
+            Mesh = mesh,
+            MaterialOverride = material,
+            Position = new Vector3(0f, heightPx * 0.5f, 0f),
+        };
+    }
+}
+
+/// <summary>
+/// Visual for a pooled enemy view: the cut Cinderling sprite as a YBillboard
+/// Sprite3D when present (M3a-003-25d Cycle 4), falling back to the M0 ember
+/// dot as an unshaded placeholder quad (enemies.json carries no color field
+/// yet; guarded load per Risk 5).
+/// </summary>
+public partial class EnemyViewNode : Node3D
 {
     /// <summary>Enemy table id (data/enemies.json) for the texture lookup.</summary>
     public string SpriteKey = "";
 
-    public override void _Draw()
+    public override void _Ready()
     {
         Texture2D? texture = SpriteTextures.Get("enemy", SpriteKey, 0);
         if (texture is not null)
         {
             // 96×96 cell, bottom-center anchored at the node position.
-            DrawTexture(texture, new Vector2(-48f, -96f), Colors.White);
+            // BillboardMode.YBillboard semantics — the sprite quad faces the
+            // camera around the Y axis (GodotSharp 4.8 API name:
+            // BaseMaterial3D.BillboardModeEnum.FixedY on Sprite3D.Billboard);
+            // the cell is lifted by ViewMath.SpriteQuadOffset (0, 48, 0) so
+            // its bottom edge sits on the ground plane (D3).
+            // Sprite3D.PixelSize is WORLD UNITS PER TEXEL — a 96px cell over a
+            // 96px texture is PixelSize 1 (setting it to 96 made the sprite
+            // 9216 units wide: the cycle-6 screen-filling gray blob that hid
+            // the north map half).
+            Sprite3D sprite = new()
+            {
+                Texture = texture,
+                Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
+                PixelSize = ViewMath.SpriteCellPx / (float)texture.GetSize().X,
+                Position = ViewMath.SpriteQuadOffset,
+            };
+            AddChild(sprite);
             return;
         }
-        DrawRect(new Rect2(-8, -8, 16, 16), new Color(0.85f, 0.35f, 0.2f));
-        DrawRect(new Rect2(-8, -8, 16, 16), new Color(0.45f, 0.12f, 0.06f), false, 2f);
+        // M0-003 bug-1 trap: a Sprite3D with a missing texture renders
+        // nothing — the placeholder quad must draw (unshaded, vertical +Z
+        // basis facing the camera; M1-004 ember-dot colors kept).
+        AddChild(ViewPlaceholders.Quad("EnemyDot", 16f, 16f, new Color(0.85f, 0.35f, 0.2f)));
     }
 }
 
 /// <summary>
-/// Visual for a planted organism (M1-004 Cycle 4/9): the frame sprite from
-/// SpriteRegistry (e.g. bulb_s0), bottom-center anchored at the tile center;
-/// guarded fallback rect when the sprite is missing (Risk 5).
+/// Visual for a planted organism (M1-004 Cycle 4/9; M3a-003-25d Cycle 4):
+/// the frame sprite from SpriteRegistry (e.g. bulb_s0) as a YBillboard
+/// Sprite3D, bottom-center anchored at the tile center; guarded placeholder
+/// quad when the sprite is missing (Risk 5).
 /// </summary>
-public partial class OrganismViewNode : Node2D
+public partial class OrganismViewNode : Node3D
 {
     public string FrameId = "";
     public int GrowthStage;
 
-    public override void _Draw()
+    public override void _Ready()
     {
         Texture2D? texture = SpriteTextures.Get("frame", FrameId, GrowthStage);
         if (texture is not null)
         {
-            DrawTexture(texture, new Vector2(-48f, -96f), Colors.White);
+            // Same anchor as the enemy view: BillboardMode.YBillboard
+            // (4.8 API: BaseMaterial3D.BillboardModeEnum.FixedY), SpriteQuadOffset
+            // (0, 48, 0) lifts the 96×96 cell so its bottom edge sits on the
+            // ground plane (D3). PixelSize is world units per texel (see
+            // EnemyViewNode): 96 world units of cell over the texture width.
+            Sprite3D sprite = new()
+            {
+                Texture = texture,
+                Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
+                PixelSize = ViewMath.SpriteCellPx / (float)texture.GetSize().X,
+                Position = ViewMath.SpriteQuadOffset,
+            };
+            AddChild(sprite);
             return;
         }
-        DrawRect(new Rect2(-24, -48, 48, 48), new Color(0.35f, 0.6f, 0.3f));
-        DrawRect(new Rect2(-24, -48, 48, 48), new Color(0.15f, 0.35f, 0.15f), false, 2f);
+        // M0-003 bug-1 trap: placeholder quad must draw (unshaded, vertical
+        // +Z basis; M1-004 sprout colors kept).
+        AddChild(ViewPlaceholders.Quad("OrganismPlaceholder", 48f, 48f, new Color(0.35f, 0.6f, 0.3f)));
     }
 }
 
 /// <summary>
-/// Visual for a corpse pile (M1-004 Cycle 5/9): placeholder mound scaled by
-/// the merged member count (no pile sprite cut in Cycle 7 — frames + enemies
-/// only). Bottom-center anchored at the tile center.
+/// Visual for a corpse pile (M1-004 Cycle 5/9; M3a-003-25d Cycle 4):
+/// placeholder mound scaled by the merged member count (no pile sprite cut
+/// in M1 — M3a-005 boundary). Bottom-center anchored at the tile center.
 /// </summary>
-public partial class CorpsePileViewNode : Node2D
+public partial class CorpsePileViewNode : Node3D
 {
-    public int Members;
+    private const float MoundHeightPx = 24f;
 
-    public override void _Draw()
+    private MeshInstance3D? _mound;
+    private int _members;
+
+    /// <summary>Merged member count; the mound scales with it (set every sync).</summary>
+    public int Members
     {
-        // Mound grows with the merged count, capped so 6 members stay on-tile.
+        get => _members;
+        set
+        {
+            if (_members == value)
+                return;
+            _members = value;
+            ApplyMemberScale();
+        }
+    }
+
+    public override void _Ready()
+    {
+        // Placeholder mound: vertical quad, bottom edge on the ground plane.
+        _mound = ViewPlaceholders.Quad("Mound", 48f, MoundHeightPx, new Color(0.45f, 0.35f, 0.2f));
+        AddChild(_mound);
+        ApplyMemberScale();
+    }
+
+    /// <summary>Mound grows with the merged count, capped so 6 members stay on-tile.</summary>
+    private void ApplyMemberScale()
+    {
+        if (_mound is null)
+            return;
         float scale = System.MathF.Min(2f, 0.6f + 0.25f * Members);
-        float half = 24f * scale;
-        DrawRect(new Rect2(-half, -half, half * 2f, half), new Color(0.45f, 0.35f, 0.2f));
-        DrawRect(new Rect2(-half, -half, half * 2f, half), new Color(0.25f, 0.18f, 0.1f), false, 2f);
+        _mound.Scale = new Vector3(scale, scale, scale);
+        // Keep the mound bottom on the ground plane after scaling.
+        _mound.Position = new Vector3(0f, MoundHeightPx * 0.5f * scale, 0f);
     }
 }
 
 /// <summary>
-/// Visual for an in-flight projectile (M1-004 Cycle 6/9): a small thorn-green
-/// dot; position is advanced by the wrapper from Travelled toward the target.
+/// Visual for an in-flight projectile (M1-004 Cycle 6/9; M3a-003-25d
+/// Cycle 4): a small thorn-green 8 px dot (unshaded placeholder quad);
+/// position is advanced by the wrapper from Travelled toward the target.
 /// </summary>
-public partial class ProjectileViewNode : Node2D
+public partial class ProjectileViewNode : Node3D
 {
-    public override void _Draw()
+    public override void _Ready()
     {
-        DrawRect(new Rect2(-4, -4, 8, 8), new Color(0.6f, 0.75f, 0.3f));
-        DrawRect(new Rect2(-4, -4, 8, 8), new Color(0.3f, 0.4f, 0.12f), false, 1.5f);
+        // M0-003 bug-1 trap: the placeholder MeshInstance3D quad (8 px thorn
+        // dot) must draw — unshaded, vertical +Z basis facing the camera.
+        AddChild(ViewPlaceholders.Quad("ThornDot", 8f, 8f, new Color(0.6f, 0.75f, 0.3f)));
     }
 }

@@ -1,0 +1,11 @@
+=== TC-12 re-run (loop 1) ===
+--- sim diff vs HEAD ---
+--- data diff ---
+--- res/data status ---
+--- build ---
+
+Time Elapsed 00:00:01.89
+--- suites ---
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 266 ms - Bloomfall.Sim.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:   107, Skipped:     0, Total:   107, Duration: 80 ms - Bloomfall.Game.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 56 ms - Bloomfall.Tool.Tests.dll (net8.0)

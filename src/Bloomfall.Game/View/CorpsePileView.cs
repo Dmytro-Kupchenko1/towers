@@ -22,5 +22,5 @@ public sealed class CorpsePileView
     public double AgeSeconds;
 
     /// <summary>Scene-tree node, created once on first sync; null headless.</summary>
-    public Node2D? Node;
+    public Node3D? Node;
 }

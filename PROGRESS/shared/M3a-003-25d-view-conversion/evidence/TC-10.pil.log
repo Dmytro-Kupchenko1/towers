@@ -1,0 +1,13 @@
+sizes ref=(1152, 648) a=(1152, 648) b=(1152, 648)
+background (5,5) = (87, 60, 31)
+(2a) heartwood(598,335)=(119, 139, 60) vs bg diff=79 (need >=10)
+(2b) above-grid(598,100)=(93, 64, 33) vs bg diff=6 (need <10)
+(2c) south-row(598,488)=(87, 60, 31) vs bg diff=0 (need >=10)
+(3a) heartwood(598,335)=(119, 139, 60) vs base(554,313)=(100, 96, 51) diff=43 (need >=8)
+(3b) lane(598,226)=(93, 64, 33) vs base(554,226)=(87, 60, 31) diff=6 (need >=8)
+(4) sprite on/off diff pixels in band (a vs ref, >=15): 7039 (need >=30)
+(5) march motion pixels (b vs a, >=10): 11967 (need >=10)
+(6a) HUD label pixels >=200 in left column: 1380 (need >=15)
+(6b) meter fill (432,26)=(78, 107, 48) green-dominant: G>R+10=True G>B+10=True
+(6c) fertility label pixels >=200: 579 (need >=10)
+(7) step-5 capture size=(1152, 712) (reference only — visual equivalence assessed in report)
