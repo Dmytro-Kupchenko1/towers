@@ -908,3 +908,21 @@ next: step 7 (commit, PR, CI godot-boot → TC-13.log).
 gotchas: (1) headless --qa-pick runs never exit on their own — kill after sleep. (2) New
 night bg (10,13,23); base soil (111,85,56); heartwood (174,221,106); lane (124,94,62);
 vents orange (204,106,78). (3) Evidence: TC-*.loop1.log + TC-10.loop1.wave1.{ref,a,b}.png.
+
+## 2026-12-24 21:05 — step 7 (review), commit + PR — APPROVED
+done: Full diff review vs impl-plan/test-report/ACs — no BLOCKER/MAJOR. Re-verified:
+build 0/0; Sim 284/284, Game 107/107, Tool 57/57; sim/data/res-data diffs empty (AC 10);
+smoke gate PASS under forward_plus (headless boot: Bloomfall boot + 5 sim tick, 0 errors;
+--scripted-loop: planted (11,8) ok, Ready ok, wave 2 active, 0 FAILED); provenance hashes
+re-verified (818e376e / cdbe1db9 / e21c9eeb); QA hooks absent; .uid consistent (14 tracked,
+unchanged); Boot.tscn binding lines byte-identical. Review fixes committed: knowledge entry
+gained loop-1 corrections section (D2 full-height 950.4, D3 PixelSize = cell÷texel, per-kind
+MultiMeshes, WorldEnvironment/lighting, 107 tests); GridRenderer light-energy comment 1.0→1.25;
+Boot.cs unused using + stray blank lines. Committed 776c7b7 (77 files, +4524/−181); pushed;
+PR #20 opened (https://github.com/Dmytro-Kupchenko1/towers/pull/20). CI best-effort:
+build-test pass, data-sync pass, godot-boot (= TC-13) pending at review time. review.md
+written: Verdict APPROVED. BUG-01 disposition: FIXED + QA re-verified.
+next: none (step 7 complete)
+gotchas: (1) M3a-002 precedent — step 7 ships review.md/worklog/pipeline.json in a follow-up
+docs commit after the PR. (2) pipeline.json head field left at dispatch HEAD per precedent;
+orchestrator owns board state (frontmatter/INDEX) transitions.
