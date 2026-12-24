@@ -1,7 +1,9 @@
 ---
 story-key: M3a-003-25d-view-conversion
-state: todo
+state: in test
 depends-on: [M1-004-wave-one-playable-loop]
+branch: sdlc/M3a-003-25d-view-conversion
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/20
 ---
 
 # User Story: 2.5D view conversion — angled camera over a 3D tile grid

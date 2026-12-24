@@ -28,7 +28,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | done | M3-002 | sdlc/M3-005-dream-framework-three-dreams | https://github.com/Dmytro-Kupchenko1/towers/pull/17 |
 | M3a-001-playable-loop-input | Playable loop input — the full action matrix wired to the view | done | M3-001, M3-002 | sdlc/M3a-001-playable-loop-input | https://github.com/Dmytro-Kupchenko1/towers/pull/18 |
 | M3a-002-hud-fertility-soil | Complete HUD + fertility soil rendering — the readable game face | done | M3a-001, M2-002 | sdlc/M3a-002-hud-fertility-soil | https://github.com/Dmytro-Kupchenko1/towers/pull/19 |
-| M3a-003-25d-view-conversion | 2.5D view conversion — angled camera over a 3D tile grid | todo | M1-004 | — | — |
+| M3a-003-25d-view-conversion | 2.5D view conversion — angled camera over a 3D tile grid | in test | M1-004 | sdlc/M3a-003-25d-view-conversion | https://github.com/Dmytro-Kupchenko1/towers/pull/20 |
 | M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | todo | M3-002, M3-004 | — | — |
 | M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | todo | M3a-003 | — | — |
 | M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | todo | — | — | — |
