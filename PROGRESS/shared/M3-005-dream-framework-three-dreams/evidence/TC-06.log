@@ -1,0 +1,34 @@
+== TC-06 ==
+--- Codex_EntriesRecordedPerChoice ---
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 54 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Codex_SaveStubFileShape ---
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 88 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Checkpoint_DreamStateRoundTrip ---
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 81 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- M3005CodexProbe ---
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 59 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- TC-06.codex.json ---
+{
+  "codex": [
+    {
+      "dream_id": "ash_snow",
+      "option_id": "B",
+      "lore": "I dreamt of ash falling like snow. Feed the roots what falls."
+    },
+    {
+      "dream_id": "backwards_voice",
+      "option_id": "A",
+      "lore": "I dreamt of a voice singing my name backwards. See what comes before it sings."
+    },
+    {
+      "dream_id": "do_you_remember",
+      "option_id": "A",
+      "lore": "I dreamt I was afraid. Do you remember that? Remember the light before the fear."
+    }
+  ]
+}--- dream_id count ---
+3

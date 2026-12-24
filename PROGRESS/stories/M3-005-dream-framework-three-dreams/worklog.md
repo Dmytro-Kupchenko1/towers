@@ -347,3 +347,21 @@
   (ArmSapLevel pattern, wave 12 → 100); macOS pid-kill pattern (no timeout), exit 143 =
   expected kill; evidence dir PROGRESS/shared/M3-005-dream-framework-three-dreams/evidence/
   is created by step 6b.
+
+## 2026-12-24 — step 6b (sdlc-qa) — fresh execution
+
+- done: TC-01 PASS (python data assertions OK, SyncData diff empty, 4 xunit filters Failed:0 incl. ArchitectureTests 5/5 shape guard).
+- done: TC-02 PASS (PendingWiring_Waves2610_InOrder, NoPending_OnNonDreamWaves, DreamEvents_OnlyAfterWaves2610 all Failed:0).
+- done: TC-03 PASS (phase gating + 3 rejection pins + Ready DreamPending gate, 4 filters Failed:0).
+- next: TC-04.
+- done: TC-04 PASS (DreamTests class 22/22 Failed:0).
+- done: TC-05 PASS (FeralCap_Default3_Enraged4 Failed:0).
+- done: TC-06 PASS (3 Codex/checkpoint filters Failed:0; M3005CodexProbe passed; TC-06.codex.json = ash_snow/B, backwards_voice/A, do_you_remember/A in order, 3 dream_id keys, snake_case lore; probe deleted).
+- done: TC-07 PASS (DreamChoice_IdenticalStateHash + DreamChoice_RngPositionsUnchanged Failed:0).
+- next: TC-08.
+- done: TC-08 PASS (build 0 errors; Sim.Tests 284/284, Game.Tests 34/34, Tool.Tests 57/57 Failed:0; unpatched headless smoke exit 143, boot+tick lines present, zero error greps).
+- done: TC-09 PASS (patched Boot headless, natural exit 0 on Victory; gated-Ready DreamPending gate, modal visible=True with GDD texts, chose ash_snow/A wallet_delta=20, backwards_voice/B extra_samples=2, do_you_remember/A saplevel_delta=15, ReadyCommand after choice ok, phase=Victory wave=12 codex_entries=3, 11 wave-advance lines, zero error greps).
+- done: TC-10 PASS (GUI natural exit 0 on Victory; all dream-trio + Victory greps hold; screenshots TC-10.modal.png/.modal-w6.png/.modal-w10.png captured via screencapture loop after waking a slept display with caffeinate; deviations: display sleep + 90-frame latch extension recorded in TC-10.log; patch reverted after capture).
+- done: TC-11 PASS (CheckpointTests 11/11, WaveDirectorTests 4/4, PhaseStateMachineTests 11/11, DeterminismTests 4/4 — all Passed! Failed:0).
+- next: write test-report.md.
+- done: test-report.md written (verdict PASS, 11/11 TCs, no bugs, 6 deviations recorded).

@@ -1,0 +1,23 @@
+== TC-08 step 1: build ==
+    0 Error(s)
+
+Time Elapsed 00:00:02.44
+== TC-08 step 2: Sim.Tests ==
+
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 301 ms - Bloomfall.Sim.Tests.dll (net8.0)
+== TC-08 step 3: Game.Tests ==
+
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 49 ms - Bloomfall.Game.Tests.dll (net10.0)
+== TC-08 step 4: Tool.Tests ==
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 69 ms - Bloomfall.Tool.Tests.dll (net8.0)
+== TC-08 step 5: unpatched headless smoke (exit 143 = expected pid-kill) ==
+boot lines:
+1
+tick lines:
+5
+error greps (all must be 0):
+0
+0
+0
+0
