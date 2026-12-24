@@ -1,0 +1,5 @@
+=== TC-02 re-run (loop 1) ===
+1
+1
+0
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 7 ms - Bloomfall.Game.Tests.dll (net10.0)

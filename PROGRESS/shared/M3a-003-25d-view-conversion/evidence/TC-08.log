@@ -1,0 +1,7 @@
+=== TC-08: AC 4 GridMeshLayout + pure cores keep-green ===
+--- (1) GridMeshLayoutTests:
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 35 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- (2) GridFeatureLayout + SoilTint + RotDecal keep-green:
+
+Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 29 ms - Bloomfall.Game.Tests.dll (net10.0)

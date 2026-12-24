@@ -13,12 +13,12 @@ using Godot;
 namespace Bloomfall.Game.Scenes;
 
 /// <summary>
-/// Boot scene (M0-003 wiring, impl-plan Cycle 7): constructs the seeded run,
-/// builds the view layer children in code (Boot.tscn stays a bare Node2D),
-/// and drives sim → view sync → HUD from _Process. The view never steps the
-/// sim; it only projects RunState.
+/// Boot scene (M0-003 wiring, impl-plan Cycle 7; M3a-003 Cycle 2: Node3D
+/// root): constructs the seeded run, builds the view layer children in code
+/// (Boot.tscn stays a bare Node3D), and drives sim → view sync → HUD from
+/// _Process. The view never steps the sim; it only projects RunState.
 /// </summary>
-public partial class Boot : Node2D
+public partial class Boot : Node3D
 {
     private Run _run = null!;
     private GridRenderer _grid = null!;
@@ -26,7 +26,8 @@ public partial class Boot : Node2D
     private RotTileView _rotTiles = null!;  // M3a-002 Cycle 7 (AC 6): rot tile decals.
     private ViewSyncNode _viewSync = null!;
     private Hud _hud = null!;
-    private Camera2D _camera = null!;
+    private Camera3D _camera = null!;      // M3a-003 Cycle 2: ortho camera fit.
+    private ViewMath.OrthoFit _fit = null!; // M3a-003 Cycle 2: deferred fit, stored for picking.
     private DreamModal _dreamModal = null!;
     private InputMapper _mapper = null!; // M3a-001 Cycle 5: pure click/selection mapper.
     private bool _fitPending = true;
@@ -113,12 +114,64 @@ public partial class Boot : Node2D
         _hud.Setup(toolIds, toolNames);
         AddChild(_hud);
 
-        _camera = new Camera2D { Name = "Camera2D", Position = new Vector2(768, 512) };
-        // Fit the whole grid into the viewport so vents (map edges) are not
-        // cropped. Deferred to the first frame with a laid-out viewport: the
-        // editor's embedded run reports a zero-size viewport in _Ready, which
-        // would collapse the camera zoom to 0 (grey screen).
+        // M3a-003 Cycle 2 (AC 3): ortho camera — pitch 60° from vertical →
+        // rotation X = −(90 − PitchDegreesFromVertical) = −30°. Size/Position
+        // are set by the deferred fit in _Process (M0-003 bug 3: the editor's
+        // embedded run reports a zero-size viewport in _Ready). Child order
+        // keeps the original slot (after Hud, before DreamModal).
+        _camera = new Camera3D
+        {
+            Name = "Camera3D",
+            Projection = Camera3D.ProjectionType.Orthogonal,
+            RotationDegrees = new Vector3(-(90f - ViewMath.PitchDegreesFromVertical), 0f, 0f),
+            // Cycle 6 GUI fix: default far plane clips the pitched ortho frustum
+            // mid-map (north half culled); the grid spans ~2600 view-depth units.
+            Near = 1f,
+            Far = 6000f,
+        };
         AddChild(_camera);
+
+        // M3a-003-25d loop-1 L1-B (BUG-01 part 2): explicit environment —
+        // before this, NO WorldEnvironment existed anywhere (project.godot
+        // has no environment section, Boot.tscn is a bare Node3D), and the
+        // lit Ground_Base albedo rendered pixel-identical to the engine
+        // default clear color (QA TC-10: south-row diff 0 < 10). Solid
+        // dark-night background (~ (10, 13, 23)) contrasts the soil tones;
+        // ambient uses the Color source (there is no sky to sample); the
+        // straight-down DirectionalLight below makes the +Y-facing ground
+        // quads read at full albedo under the ≤ 1.5× baked
+        // AmbientCompensation (GridRenderer). Godot 4.8 API names
+        // (BGMode.Color / AmbientSource.Color — nested enums are NOT
+        // *Enum-suffixed in GodotSharp 4.8) verified by compiling.
+        Godot.Environment environment = new()
+        {
+            BackgroundMode = Godot.Environment.BGMode.Color,
+            BackgroundColor = new Color(0.04f, 0.05f, 0.09f), // dark night ≈ (10, 13, 23)
+            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightEnergy = 1.0f,
+            AmbientLightColor = new Color(0.35f, 0.38f, 0.45f), // cool night fill
+        };
+        WorldEnvironment worldEnvironment = new()
+        {
+            Name = "WorldEnvironment",
+            Environment = environment,
+        };
+        AddChild(worldEnvironment);
+
+        // Ambient alone leaves the lane-vs-base albedo delta below the QA
+        // threshold; a DirectionalLight pointing straight down (forward
+        // (0,0,−1) rotated −90° about X → (0,−1,0)) hits the +Y-facing
+        // ground quads at N·L = 1 (energy 1.25 — tuned up from 1.0 so the
+        // lane-vs-base tint delta clears the QA ≥ 8 bar with margin; no
+        // shadows — the ground is the light receiver, markers lift only
+        // 1 unit above it).
+        DirectionalLight3D nightLight = new()
+        {
+            Name = "NightLight",
+            RotationDegrees = new Vector3(-90f, 0f, 0f),
+            LightEnergy = 1.25f,
+        };
+        AddChild(nightLight);
 
         // M3-005 D12 (build-verify only): the dream choice modal — shown
         // while a dream is pending (PendingDreamId != ""), option buttons
@@ -167,9 +220,15 @@ public partial class Boot : Node2D
             Vector2 vp = GetViewport().GetVisibleRect().Size;
             if (vp.X > 0f && vp.Y > 0f)
             {
-                float zoom = MathF.Min(vp.X / (_run.Sim.Grid.Width * ViewMath.TileSizePx),
-                                       vp.Y / (_run.Sim.Grid.Height * ViewMath.TileSizePx));
-                _camera.Zoom = new Vector2(zoom, zoom);
+                // M3a-003 Cycle 2: ortho fit for the whole grid — Size/Position
+                // come from the shared ViewMath math (same source as picking);
+                // deferred so a zero-size editor viewport can't collapse it.
+                _fit = ViewMath.FitCamera(
+                    (int)(_run.Sim.Grid.Width * ViewMath.TileSizePx),
+                    (int)(_run.Sim.Grid.Height * ViewMath.TileSizePx),
+                    vp);
+                _camera.Size = _fit.Size;
+                _camera.Position = _fit.CameraPosition;
                 _fitPending = false;
             }
         }
@@ -321,7 +380,10 @@ public partial class Boot : Node2D
         if (@event is InputEventMouseButton { Pressed: true } mouse
             && mouse.ButtonIndex is MouseButton.Left or MouseButton.Right)
         {
-            Vec2i tile = ViewMath.TileFromWorld(GetGlobalMousePosition());
+            // M3a-003 Cycle 2 (AC 6): screen px → tile via pure ortho
+            // unprojection (not GetGlobalMousePosition — that is 2D view
+            // space; the fit's viewport size is the projection basis).
+            Vec2i tile = ViewMath.TileFromScreen(GetViewport().GetMousePosition(), _fit);
             ResolvedClick click = _mapper.ResolveClick(
                 tile,
                 _run.Sim.State,

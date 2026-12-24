@@ -1,0 +1,17 @@
+=== TC-07 loop-1 headless re-run (full-height ortho) ===
+--- qa-pick=554,335 ---
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(554,335) tile=(11,8) action=Plant
+QA-PLANT tile=(11,8) ok=True orgs=1
+--- qa-pick=510,335 ---
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(510,335) tile=(10,8) action=None
+QA-PLANT skipped action=None orgs=0
+--- qa-pick=74,160 ---
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(74,160) tile=(0,0) action=None
+QA-PLANT skipped action=None orgs=0
+--- qa-pick=1078,488 ---
+QA-VIEWPORT w=1152 h=648 win=(1152, 648)
+QA-PICK screen=(1078,488) tile=(23,15) action=None
+QA-PLANT skipped action=None orgs=0

@@ -28,5 +28,5 @@ public sealed class ProjectileView
     public double Speed;
 
     /// <summary>Scene-tree node, created once on first sync; null headless.</summary>
-    public Node2D? Node;
+    public Node3D? Node;
 }
