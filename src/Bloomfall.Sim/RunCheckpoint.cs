@@ -90,6 +90,13 @@ public sealed class CheckpointRngSection
 /// envelope stays extensible via schema_version for later dream-content state
 /// (M3-005). SpawnQueue position is absent: derived on restore (pinned
 /// decision 3).
+///
+/// M3-005 (D3, AC 6/AC 8): the dream state rides schema v1 — no bump. The
+/// dream RunState members (Modifiers — the STATIC RunModifiers catalog, so it
+/// serializes as {}; PendingDreamId; DreamChoices) are embedded wholesale via
+/// the RunState section; CodexLog stays Sim-level transient (out of the
+/// envelope, like DreamEvents). Pinned by DreamTests.Checkpoint_DreamState
+/// RoundTrip (capture at a Tending park; schema_version stays 1).
 /// </summary>
 public sealed class CheckpointEnvelope
 {

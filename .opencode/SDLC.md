@@ -14,7 +14,8 @@ Run the SDLC for: "As a player, I want feral enemies to spawn at night so that..
 
 The orchestrator creates `PROGRESS/stories/<story-key>/story.md` and dispatches each step
 to a dedicated least-privilege sub-agent (`sdlc-planner`, `sdlc-evaluator`,
-`sdlc-implementer`, `sdlc-qa`, `sdlc-reviewer`; falls back to `general` if
+`sdlc-implement-orchestrator`/`sdlc-implementer`, `sdlc-qa`, `sdlc-reviewer`;
+falls back to `general` if
 unavailable). You can also run a single step manually by telling any agent:
 
 ```text
@@ -41,7 +42,10 @@ morning read. Config: `.opencode/night-shift.json`.
 │   ├── sdlc-orchestrator.md            # primary agent: dispatch + gates + escalation
 │   ├── sdlc-planner.md                 # subagent: steps 1, 3, 6a (writes only story dirs)
 │   ├── sdlc-evaluator.md               # subagent: steps 2, 4 (read-only gate, no shell)
-│   ├── sdlc-implementer.md             # subagent: step 5 (full code/shell)
+│   ├── sdlc-implement-orchestrator.md  # subagent: step 5 split mode (cycle loop, dispatches RED/GREEN workers)
+│   ├── sdlc-test-implementer.md        # subagent: step 5 worker — RED half (tests/** only)
+│   ├── sdlc-code-implementer.md        # subagent: step 5 worker — GREEN half + finish (src/ + data/, never tests)
+│   ├── sdlc-implementer.md             # subagent: step 5 solo mode — fast lane / ≤3 cycles (full code/shell)
 │   ├── sdlc-qa.md                      # subagent: step 6b (full shell: build + run Godot)
 │   ├── sdlc-reviewer.md                # subagent: step 7 (full code/shell + git/gh)
 │   └── sdlc-night-shift.md             # foreman: night batch loop + merge gate ("start night shift")
@@ -50,7 +54,8 @@ morning read. Config: `.opencode/night-shift.json`.
 │   ├── sdlc-evaluate-story/SKILL.md      # 2. gate:           → story-evaluation.md (APPROVED/REVISE)
 │   ├── sdlc-plan-implementation/SKILL.md # 3. TDD plan:       → impl-plan.md
 │   ├── sdlc-evaluate-plan/SKILL.md       # 4. gate:           → impl-plan-evaluation.md
-│   ├── sdlc-implement/SKILL.md           # 5. implement TDD:  → code + impl-report.md
+│   ├── sdlc-implement/SKILL.md           # 5. implement TDD orchestrator: cycle loop → impl-report.md
+│   ├── sdlc-implement-cycle/SKILL.md     # 5. cycle worker: RED / GREEN / FINISH / SOLO roles
 │   ├── sdlc-test-plan/SKILL.md           # 6a. manual QA plan: → test-plan.md
 │   ├── sdlc-manual-test/SKILL.md         # 6b. execute QA:    → test-report.md + evidence + bugs
 │   ├── sdlc-review/SKILL.md              # 7. review/commit/PR → review.md + PR
@@ -201,6 +206,9 @@ Every sub-agent's **final reply line** must be exactly:
 | 3 impl plan | `VERDICT: DONE — PROGRESS/stories/<key>/impl-plan.md` or `VERDICT: BLOCKED — <reason>` |
 | 4 evaluate plan | `VERDICT: APPROVED — <path>/impl-plan-evaluation.md` or `VERDICT: REVISE — <same>` |
 | 5 implement | `VERDICT: DONE — PROGRESS/stories/<key>/impl-report.md` or `VERDICT: BLOCKED — <reason>` |
+| 5 cycle RED (split) | `CYCLE: RED — <test file>` or `CYCLE: BLOCKED — <reason>` |
+| 5 cycle GREEN (split) | `CYCLE: GREEN — <suite summary>` or `CYCLE: BLOCKED — <reason>` |
+| 5 cycle finish (split) | `CYCLE: FINISH — <impl-report.md path>` or `CYCLE: BLOCKED — <reason>` |
 | 6a test plan | `VERDICT: DONE — PROGRESS/stories/<key>/test-plan.md` or `VERDICT: BLOCKED — <reason>` |
 | 6b manual test | `VERDICT: PASS — PROGRESS/stories/<key>/test-report.md` or `VERDICT: FAIL — <n> bugs (see test-report.md)` or `VERDICT: BLOCKED — <reason>` |
 | 7 review | `VERDICT: APPROVED — <path>/review.md` or `VERDICT: NEEDS_HUMAN — <reason>` (+ `PR: <url>` line if created) |
@@ -218,6 +226,10 @@ not replies.
 
 - Steps 2 and 4 are gates: `APPROVED` proceeds, `REVISE` re-dispatches the producing
   step (max 2 loops per gate), then escalates to the human.
+- Step 5 split mode (full lane, ≥4 cycles): `sdlc-implement-orchestrator` runs the
+  cycle loop — a `CYCLE: BLOCKED` from GREEN whose reason is the test re-dispatches
+  the RED worker (max 2 ping-pongs per cycle), then returns `VERDICT: BLOCKED`
+  upward; the step-5 verdict contract and `impl-report.md` are unchanged.
 - Step 6b is a QA verdict: `PASS` proceeds to step 7; `FAIL` re-dispatches step 5
   (implement) with the `bugs/BUG-NN.md` reports appended to the prompt — same
   max-2-loops-then-escalate rule as the plan gates. Unfixable bugs →

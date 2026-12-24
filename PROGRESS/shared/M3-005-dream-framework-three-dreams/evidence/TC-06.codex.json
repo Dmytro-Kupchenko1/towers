@@ -1,0 +1,19 @@
+{
+  "codex": [
+    {
+      "dream_id": "ash_snow",
+      "option_id": "B",
+      "lore": "I dreamt of ash falling like snow. Feed the roots what falls."
+    },
+    {
+      "dream_id": "backwards_voice",
+      "option_id": "A",
+      "lore": "I dreamt of a voice singing my name backwards. See what comes before it sings."
+    },
+    {
+      "dream_id": "do_you_remember",
+      "option_id": "A",
+      "lore": "I dreamt I was afraid. Do you remember that? Remember the light before the fear."
+    }
+  ]
+}

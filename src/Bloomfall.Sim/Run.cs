@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Tools;
 using Bloomfall.Sim.Waves;
@@ -299,6 +300,25 @@ public sealed class Run
         sim.Tools = ToolCatalog.Load(toolsPath);
         foreach (ToolDef tool in sim.Tools.Tools)
             sim.State.ToolCooldowns[tool.Id] = 0;
+
+        // M3-005 D9: the dream catalog (data/dreams/heartwood.json) loads
+        // LAST — order pinned map → enemies → waves → fertility → frames →
+        // organs → tools → dreams, so the RunDataRootTests/EconomyTests
+        // partial-root pins (which never reach the late files) stay intact.
+        // Deviation (cycle-1 GREEN, pinned by EconomyTests.Run_TrickleRate_
+        // ReadsFromData + ToolBeltTests): their temp roots carry every file
+        // through tools.json but no dreams/ dir, so the catalog is OPTIONAL at
+        // the Run wiring level — missing file → sim.Dreams stays null (same
+        // seam as Script/Director on hand-built Sims). DreamScript.Load itself
+        // keeps the fail-fast missing-file contract (DreamTests pin).
+        string dreamsPath = Path.Combine(dataDir, "dreams", "heartwood.json");
+        sim.Dreams = File.Exists(dreamsPath) ? DreamScript.Load(dreamsPath) : null;
+
+        // M3-005 D5 (AC 6): the codex stub — Sim-level transient (NOT
+        // RunState), memory-only by default (SavePath injectable; meta-Grove
+        // persistence lands M4-003/M7). Wired unconditionally: ChooseDream
+        // records one lore entry per resolved dream.
+        sim.Codex = new CodexLog();
 
         Sim = sim;
     }

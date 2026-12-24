@@ -31,7 +31,8 @@ Report the state of all stories. Make no writes anywhere.
      review.md`; `ESCALATION.md`
      present means the story is blocked/escalated. Every non-`done` story gets a
      concrete resume action, e.g. "M3-004: state 'in progress', last artifact
-     impl-plan-evaluation.md (APPROVED) → dispatch step 5 (`sdlc-implement`)".
+     impl-plan-evaluation.md (APPROVED) → dispatch step 5 (`sdlc-implement`
+     orchestrator, or `sdlc-implement-cycle` solo for fast lane / ≤3 cycles)".
    - `INDEX DRIFT:` — stories missing from INDEX or state mismatches between
      INDEX rows and frontmatter (none expected after `storyboard set`/`regen`).
    - `UNSATISFIED DEPENDENCIES:` — any `depends-on` story not `state: done`.

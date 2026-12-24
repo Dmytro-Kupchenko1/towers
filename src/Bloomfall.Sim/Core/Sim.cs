@@ -1,6 +1,7 @@
 using Bloomfall.Sim.Combat;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Pathing;
 using Bloomfall.Sim.Waves;
@@ -35,6 +36,22 @@ public sealed class Sim
     /// wired from the run's seeded Rng by Run.cs. Null on hand-built test Sims.
     /// </summary>
     public WaveDirector? Director { get; set; }
+
+    /// <summary>
+    /// The dream catalog (M3-005 D9): dream definitions loaded from
+    /// data/dreams/heartwood.json, wired by Run.cs (loads LAST, after tools).
+    /// Null on hand-built test Sims, like <see cref="Script"/>/<see cref="Director"/>.
+    /// </summary>
+    public DreamScript? Dreams { get; set; }
+
+    /// <summary>
+    /// The dream codex stub (M3-005 D5, AC 6): one lore entry per resolved
+    /// dream, recorded by <see cref="ChooseDream"/>. Sim-level transient —
+    /// NOT RunState; Run wires it (injectable save path, null default =
+    /// memory only). Null on hand-built test Sims, like
+    /// <see cref="Dreams"/>/<see cref="Script"/>/<see cref="Director"/>.
+    /// </summary>
+    public CodexLog? Codex { get; set; }
 
     /// <summary>Transient dream-trigger events (M3-002 AC 4, GDD Dreams table):
     /// appended by step (5b) when a `dream: true` scripted wave completes (waves
@@ -317,15 +334,145 @@ public sealed class Sim
     /// <summary>
     /// M3-001 (Cycle 4, story-plan command matrix): the Ready command seam.
     /// Legal in Tending only — Scouting (BeginWave owns the kickoff), Combat
-    /// (already fighting), Victory and Defeat reject PhaseIllegal.
+    /// (already fighting), Victory and Defeat reject PhaseIllegal. M3-005 (D1):
+    /// a pending dream blocks the seam (DreamPending) until ChooseDream
+    /// resolves it. The internal <see cref="Ready()"/> stays ungated — every
+    /// existing harness drives waves through it directly.
     /// </summary>
     public ReadyOutcome ReadyCommand(GameCommandReady cmd)
     {
         if (State.Phase != RunPhase.Tending)
             return new ReadyOutcome(false, ReadyRejection.PhaseIllegal,
                 $"Ready illegal in phase {State.Phase} (Tending only)");
+        if (State.PendingDreamId != "")
+            return new ReadyOutcome(false, ReadyRejection.DreamPending,
+                $"dream '{State.PendingDreamId}' is pending — choose an option before resuming");
         Ready();
         return new ReadyOutcome(true, ReadyRejection.None, null);
+    }
+
+    /// <summary>
+    /// M3-005 (AC 3, D7): the ChooseDream command seam — resolve the pending
+    /// dream by picking one of its options. Deterministic first-failure
+    /// validation order: (1) Tending only → PhaseIllegal; (2) no pending →
+    /// AlreadyChosen if the dream was chosen before, else NoPendingDream;
+    /// (3) dream id != pending → UnknownDream; (4) option not among the
+    /// pending dream's options → UnknownOption. Success (D7 step 5): record
+    /// <c>DreamChoices[dreamId] = optionId</c> and clear the pending id, then
+    /// apply the chosen option's effects in data order (D11, Cycle 3 —
+    /// <see cref="ApplyDreamEffects"/>), then record the codex lore entry
+    /// (D5, Cycle 4 — lore = dream text + option text).
+    /// </summary>
+    public DreamOutcome ChooseDream(GameCommandChooseDream cmd)
+    {
+        if (State.Phase != RunPhase.Tending)
+            return new DreamOutcome(false, DreamRejection.PhaseIllegal,
+                $"ChooseDream illegal in phase {State.Phase} (Tending only)");
+        if (State.PendingDreamId == "")
+            return State.DreamChoices.ContainsKey(cmd.DreamId)
+                ? new DreamOutcome(false, DreamRejection.AlreadyChosen,
+                    $"dream '{cmd.DreamId}' was already chosen")
+                : new DreamOutcome(false, DreamRejection.NoPendingDream,
+                    "no dream is pending");
+        if (cmd.DreamId != State.PendingDreamId)
+            return new DreamOutcome(false, DreamRejection.UnknownDream,
+                $"dream '{cmd.DreamId}' is not the pending dream '{State.PendingDreamId}'");
+
+        DreamDefinition? pending = null;
+        if (Dreams is not null)
+        {
+            foreach (DreamDefinition dream in Dreams.Dreams)
+            {
+                if (dream.Id == cmd.DreamId)
+                {
+                    pending = dream;
+                    break;
+                }
+            }
+        }
+        if (pending is null)
+            return new DreamOutcome(false, DreamRejection.UnknownDream,
+                $"dream '{cmd.DreamId}' has no catalog definition");
+
+        DreamOption? chosen = null;
+        foreach (DreamOption option in pending.Options)
+        {
+            if (option.Id == cmd.OptionId)
+            {
+                chosen = option;
+                break;
+            }
+        }
+        if (chosen is null)
+            return new DreamOutcome(false, DreamRejection.UnknownOption,
+                $"option '{cmd.OptionId}' is not an option of dream '{cmd.DreamId}'");
+
+        State.DreamChoices[cmd.DreamId] = cmd.OptionId; // D7 step 5
+        State.PendingDreamId = "";                      // D7 step 5: clears pending
+        ApplyDreamEffects(chosen);                      // D11 (Cycle 3)
+        // AC 6 (D5): one codex entry per resolved dream — lore = dream text
+        // + option text. Codex is null on hand-built test Sims (same seam as
+        // Dreams/Script/Director) → skip.
+        Codex?.Record(cmd.DreamId, cmd.OptionId, $"{pending.Text} {chosen.Text}");
+        return new DreamOutcome(true, DreamRejection.None, null);
+    }
+
+    /// <summary>
+    /// M3-005 (AC 4, D11): apply the chosen dream option's effects in data
+    /// order. Immediate mutations (D11): <c>sap_grant</c> → <c>State.Sap.Grant</c>
+    /// (wallet only, never SapLevel); <c>fertility_start_shift</c> →
+    /// <c>State.Fertility.Add</c> (clamped 0–1) + <c>RunModifiers.FertilityStartShift</c>;
+    /// <c>sap_level_bonus</c> → <c>State.SapLevel</c> + <c>RunModifiers.HeartwoodSapLevelBonus</c>.
+    /// The rest are modifier-only (D4 queryable catalog); any soloist effect
+    /// sets <c>RunModifiers.EnragedSoloist</c>. Pure arithmetic/table lookup —
+    /// no RNG, no transcendentals (ARCHITECTURE §1).
+    /// </summary>
+    private void ApplyDreamEffects(DreamOption option)
+    {
+        foreach (DreamEffect effect in option.Effects)
+        {
+            switch (effect.Type)
+            {
+                case "sap_grant":
+                    State.Sap.Grant((int)effect.Value);
+                    break;
+                case "growth_stage_bonus":
+                    RunModifiers.GrowthStageBonus = (int)effect.Value;
+                    break;
+                case "fertility_start_shift":
+                    State.Fertility.Add(effect.Value);
+                    RunModifiers.FertilityStartShift = effect.Value;
+                    break;
+                case "reveal_wave_7_plus":
+                    RunModifiers.RevealWave7PlusCompositions = true;
+                    break;
+                case "spore_thief_extra_samples":
+                    RunModifiers.SporeThiefExtraSamples = (int)effect.Value;
+                    break;
+                case "sap_level_bonus":
+                    State.SapLevel += (int)effect.Value;
+                    RunModifiers.HeartwoodSapLevelBonus += (int)effect.Value;
+                    break;
+                case "soloist_start_hp_fraction":
+                    RunModifiers.SoloistStartHpFraction = effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "soloist_rewrite_count":
+                    RunModifiers.SoloistRewriteCount = (int)effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "soloist_seed_payout":
+                    RunModifiers.SoloistSeedPayout = (int)effect.Value;
+                    RunModifiers.EnragedSoloist = true;
+                    break;
+                case "feral_cap":
+                    RunModifiers.FeralCap = (int)effect.Value;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"unknown dream effect type '{effect.Type}' (option '{option.Id}')");
+            }
+        }
     }
 
     /// <summary>
@@ -993,6 +1140,14 @@ public sealed class Sim
                     // append, no RNG (§3.14).
                     if (completingWave.Dream)
                         DreamEvents.Add(new DreamEvent(State.Wave));
+                    // M3-005 D10: consume the dream catalog into the pending
+                    // dream right after the DreamEvent emission — once-per-wave
+                    // is guaranteed by the Wave > LastRewardedWave gate above.
+                    // Dreams may be null on hand-built Sims (same seam as
+                    // Script/Director) → skip. Pure lookup, no RNG (§3.14).
+                    if (Dreams is not null
+                        && Dreams.TryGetAfterWave(State.Wave, out DreamDefinition pendingDream))
+                        State.PendingDreamId = pendingDream.Id;
                     // M3-002 AC 6: table-driven terminality — the last scripted
                     // wave (no wave + 1 in the table) lands Victory instead of
                     // the Tending park. GrantWaveReward is a safe no-op for

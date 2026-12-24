@@ -1,0 +1,15 @@
+PYTHON DATA ASSERTIONS: OK (3 dreams, ids/waves/texts/kinds/effects all verbatim Appendix B)
+--- SyncData diff (empty = parity) ---
+diff: empty
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 21 ms - Bloomfall.Sim.Tests.dll (net8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 10 ms - Bloomfall.Sim.Tests.dll (net8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 10 ms - Bloomfall.Sim.Tests.dll (net8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 34 ms - Bloomfall.Sim.Tests.dll (net8.0)
