@@ -323,3 +323,27 @@
   (optional-catalog wiring, static RunModifiers, CodexLog record inheritance,
   cycle-4 green-at-RED noted).
 - next: step 6 (test plan) via orchestrator.
+
+## 2026-12-24 01:05 — step 6a (sdlc-planner)
+
+- done: test-plan.md written (11 TCs: TC-01…TC-07 xunit-filter cases for AC 1–7 incl.
+  the throwaway M3005CodexProbe for the on-disk stub evidence; TC-08 build + full suites
+  + unpatched smoke; TC-09 patched headless 12-wave drive — gated-Ready DreamPending demo,
+  two-frame DreamModal latch, A/B/A auto-choice with wallet_delta=20 / extra_samples=2 /
+  saplevel_delta=15 / codex_entries=3 / Victory; TC-10 GUI screenshot best-effort; TC-11
+  targeted regressions Checkpoint/WaveDirector/PhaseStateMachine/Determinism).
+- Position: fresh step-6a run (worklog ended at step-5 finish). Grounded against
+  DreamTests.cs (22 test names verified verbatim), Boot.cs/DreamModal.cs (patch APIs:
+  ReadyCommand seam, _dreamModal field, WaveSapRewards, SapWallet.Amount is int),
+  RunModifiers static names, CodexLog shape, data/dreams/heartwood.json + wave table
+  (rewards 30…90 waves 1–11, wave 12 no reward → Victory; dream flags 2/6/10; wave 8
+  spore_thief×4). Provenance copied verbatim from dispatch (334577b + fea8f1ad +
+  732584e3 + cfac4ac9).
+- next: step 6b (sdlc-manual-test executes the plan on the branch).
+- gotchas: BACKLOG-005 unavailable — no scripted QA harness; GUI clicks never reach Godot
+  (M1-004 knowledge) so modal buttons are exercised via the patch's sim-API path; Boot
+  runs keep default sap trickle → wallet criteria use choice deltas, not absolutes;
+  SapLevel hits 7 at the wave-4 park → patch arms rewards[armed]+10 on Ready for waves 5+
+  (ArmSapLevel pattern, wave 12 → 100); macOS pid-kill pattern (no timeout), exit 143 =
+  expected kill; evidence dir PROGRESS/shared/M3-005-dream-framework-three-dreams/evidence/
+  is created by step 6b.
