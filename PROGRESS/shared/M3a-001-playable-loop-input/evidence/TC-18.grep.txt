@@ -1,0 +1,4 @@
+== TC-18 mechanical checks (run H log) ==
+SCRIPT ERROR count: 0
+boot line: 1
+sim tick lines: 5

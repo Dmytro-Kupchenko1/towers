@@ -1,0 +1,4 @@
+== TC-13 mechanical checks ==
+wave advance line: 1
+SCRIPT ERROR count: 0
+sim tick count: 12

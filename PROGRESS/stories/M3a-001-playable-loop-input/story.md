@@ -1,7 +1,8 @@
 ---
 story-key: M3a-001-playable-loop-input
-state: todo
+state: code review
 depends-on: [M3-001-phase-state-machine, M3-002-wave-director-twelve-waves]
+branch: sdlc/M3a-001-playable-loop-input
 ---
 
 # User Story: Playable loop input — the full action matrix wired to the view

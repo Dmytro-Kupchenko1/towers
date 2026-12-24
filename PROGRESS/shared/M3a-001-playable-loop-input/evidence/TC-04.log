@@ -1,0 +1,15 @@
+== dotnet test --filter (4 belt/cooldown tests) ==
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 45 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== data/tools.json ids (array order) ==
+  "mvp_hero": { "id": "maren", "attuned": ["sickle", "prune_shears"] },
+    { "id": "sickle",       "name": "Sickle",        "cooldown_seconds": 10, "radius": 2, "effect": "instant AoE harvest of corpses in radius; converts to Compost, clears rot risk" },
+    { "id": "prune_shears", "name": "Prune Shears",  "cooldown_seconds": 15, "effect": "cut a branch or organism instantly, refunding 50%" },
+    { "id": "graft_knife",  "name": "Graft Knife",   "cooldown_seconds": 30, "effect": "field-graft two organs without the bench; one combo per wave" },
+    { "id": "lantern",      "name": "Lantern",       "cooldown_seconds": 90, "effect": "placed light: slows, reveals, prevents Feral mutation in radius" },
+    { "id": "wheelbarrow",  "name": "Wheelbarrow",   "cooldown_seconds": 20, "effect": "drag a corpse anywhere (fertility bombs or feed a Maw)" },
+    { "id": "rain_calling", "name": "Rain Calling",  "cooldown_seconds": 45, "effect": "one-time season modifier override; on fixed-season maps (Heartwood tutorial) clears one active hazard effect for the wave" },
+    { "id": "seed_cache",   "name": "Seed Cache",    "cooldown_seconds": 30, "effect": "bank one organism seed to skip its next-wave cost" }

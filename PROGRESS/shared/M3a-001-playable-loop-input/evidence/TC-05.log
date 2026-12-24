@@ -1,0 +1,8 @@
+== dotnet test --filter (feed tests) ==
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 37 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== fertility.json feed pin ==
+26:    "compost_per_growth_stage": 10,

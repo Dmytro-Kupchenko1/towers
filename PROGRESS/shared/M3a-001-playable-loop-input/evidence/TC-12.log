@@ -1,0 +1,17 @@
+== dotnet test tests/Bloomfall.Sim.Tests ==
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 289 ms - Bloomfall.Sim.Tests.dll (net8.0)
+
+== dotnet test tests/Bloomfall.Game.Tests ==
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    56, Skipped:     0, Total:    56, Duration: 75 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== dotnet test tests/Bloomfall.Tool.Tests ==
+  Stack Trace:
+     at Bloomfall.Tool.Tests.IndexGeneratorTests.BoardStore_LiveRepo_LoadsAtLeastThirtyStoriesWithValidKeys() in /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Tool.Tests/IndexGeneratorTests.cs:line 136
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:    56, Skipped:     0, Total:    57, Duration: 88 ms - Bloomfall.Tool.Tests.dll (net8.0)

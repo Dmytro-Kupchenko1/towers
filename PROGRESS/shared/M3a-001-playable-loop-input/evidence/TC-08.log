@@ -1,0 +1,18 @@
+== dotnet test --filter (frame cycle + plant tests) ==
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 39 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== dotnet test --filter ClickToPlantTests (M1-004 regression pin) ==
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 42 ms - Bloomfall.Game.Tests.dll (net10.0)
+
+== frames.json order ==
+    { "id": "bulb",  "name": "Bulb",  "role": "standard",   "sockets": 2, "sap_cost": 40,  "notes": "Cheap, fast-growing baseline" },
+    { "id": "stalk", "name": "Stalk", "role": "long_range", "sockets": 3, "sap_cost": 60,  "notes": "Fragile, tall, hits air units" },
+    { "id": "maw",   "name": "Maw",   "role": "melee_aura", "sockets": 2, "sap_cost": 70,  "notes": "Only frame plantable on open lane tiles; blocks the tile (enemies reroute); eats corpse piles/rot tiles within 1 tile at 1.5x decay Compost rate; primary fertility sink" },
+    { "id": "bloom", "name": "Bloom", "role": "support",    "sockets": 3, "sap_cost": 80,  "notes": "No attack; buffs neighbors" },
+    { "id": "spire", "name": "Spire", "role": "elite",      "sockets": 4, "sap_cost": 100, "notes": "Late-run only; costs Compost to plant" }
