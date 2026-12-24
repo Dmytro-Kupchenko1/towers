@@ -363,3 +363,11 @@
   TC-10.rerun.log, TC-11.rerun.*. QA hooks kept in place — report recommends
   step 7 strip them before commit.
 - next: step 7 (sdlc-review) — commit/PR; hooks strip decision.
+
+## 2026-12-24 14:50 — step 7 (sdlc-review)
+- Provenance (copied verbatim from dispatch): subject `impl-plan.md + impl-report.md + test-report.md`, subject-revision `b38f8b2 + 5a76719a + 531ead51 + 202f7794` (hashes re-verified: 5a76719a/531ead51/202f7794 match).
+- done: full re-verification — build 0 err; Game.Tests 81/81, Sim.Tests 284/284, Tool.Tests 57/57; SyncData; headless boot (exit 143, boot + 5 sim-tick lines, 0 canaries); scripted-loop gate ("planted ok=True", "Ready ok=True", **"wave 2 active"**, 0 canaries). Zero sim/data/tools changes confirmed (git status clean).
+- done: QA-hooks decision — **STRIPPED** (test-plan marks them throwaway; QA report recommends): all `--qa-*` hooks removed from Boot.cs (fertility/rot/phase/tending/apply-count/screenshot + counters) and Hud.cs (hud-dump/back + QaApplyCount/_qaBackButton/_qaBackFired); unused `using System.Linq` dropped from Hud.cs. Kept: pure seam `HudModel.MeterMarkerXs`, BandMarkerTests, all feature code + 8 test files. Re-verified post-strip (block above).
+- done: review.md written — verdict APPROVED. Findings: all 10 ACs shipped; BUG-01 FIXED+closed (QA 11/11, evidence dir spot-checked); MINOR Hud.cs missing trailing newline (left as-is); NITs documented (Scouting preview visibility per Q3, placeholder rot sprites M7-002, pre-existing Sim.cs warnings).
+- done: committed `ed93213` feat(M3a-002-hud-fertility-soil) — 107 files (src ×6, tests ×8, story artifacts + evidence, INDEX.md + story.md frontmatter); pushed; PR #19 opened: https://github.com/Dmytro-Kupchenko1/towers/pull/19. CI best-effort: build-test/data-sync/godot-boot pending (not blocking). NOT merged.
+- next: none (step 7 complete) — docs commit (review.md SHA/PR fill + this worklog) follows immediately; orchestrator takes over (CI merge gate via sdlc-merge / night-shift).

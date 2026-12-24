@@ -106,12 +106,19 @@ Fresh runs at this review (post-strip):
 
 ## Commit
 
-- SHA: (filled below after commit)
-- Message: `feat(M3a-002-hud-fertility-soil): complete HUD + fertility soil rendering — the readable game face`
+- SHA: `ed93213` — `feat(M3a-002-hud-fertility-soil): complete HUD + fertility soil rendering — the readable game face`
+  (107 files: src/Bloomfall.Game ×6, tests/Bloomfall.Game.Tests ×8, all story
+  artifacts + PROGRESS/shared evidence, PROGRESS/INDEX.md + story.md frontmatter).
+  Review.md/worklog finalization follows as a docs commit (M3a-001 pattern).
 
 ## PR
 
-- URL: (filled below after PR creation)
+- URL: https://github.com/Dmytro-Kupchenko1/towers/pull/19 (base `main`, head
+  `sdlc/M3a-002-hud-fertility-soil`). Not merged — human/night-shift merges on
+  green CI.
+- CI (best-effort, `gh pr checks` at 2026-12-24 ~14:50): `build-test`,
+  `data-sync`, `godot-boot` all **pending** — not blocking; the `in test` state
+  covers awaiting CI/human verification.
 
 ## Escalation
 
