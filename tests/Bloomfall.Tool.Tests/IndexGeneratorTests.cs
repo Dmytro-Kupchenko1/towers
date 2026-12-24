@@ -131,7 +131,9 @@ public class IndexGeneratorTests : IDisposable
         // Floor, not pin: 30 = story count at BACKLOG-003 merge; intake commits
         // (e.g. f983111 adding BACKLOG-004) must not re-stale this smoke.
         Assert.True(records.Count >= 30, $"Expected at least 30 stories in PROGRESS/stories, found {records.Count}");
-        Regex keyRegex = new(@"^(M[0-7]|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$");
+        // Aligned with tools/StoryBoard/SetCommand.cs:21 and PROGRESS/README.md
+        // (letter-suffixed milestones, e.g. M3a-*): the board itself accepts them.
+        Regex keyRegex = new(@"^(M[0-7][a-z]?|BACKLOG)-[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$");
         foreach (var r in records)
             Assert.Matches(keyRegex, r.Key);
         Assert.All(records, r => Assert.False(string.IsNullOrWhiteSpace(r.State)));
