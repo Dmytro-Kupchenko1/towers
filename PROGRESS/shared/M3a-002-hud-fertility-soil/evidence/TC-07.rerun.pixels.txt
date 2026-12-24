@@ -1,0 +1,3 @@
+viewport 1152x648; rot tile(11,8)(555,344)=(97, 81, 35); neighbor (12,8)(596,344)=(123, 139, 65)
+delta=58 (>=10); rot R>G>B: True; R in [70,130]: True
+TC-07 rerun VERDICT: PASS

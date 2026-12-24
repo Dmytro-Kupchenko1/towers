@@ -1,0 +1,2 @@
+
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 39 ms - Bloomfall.Game.Tests.dll (net10.0)

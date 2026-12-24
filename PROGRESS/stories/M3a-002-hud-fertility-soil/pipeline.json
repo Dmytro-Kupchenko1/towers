@@ -1,0 +1,19 @@
+{
+  "story-key": "M3a-002-hud-fertility-soil",
+  "lane": "full",
+  "state": "new",
+  "branch": "sdlc/M3a-002-hud-fertility-soil",
+  "head": "b38f8b2",
+  "pr": null,
+  "updated-at": "2026-12-24 14:40",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/story-plan.md", "subject-revision": "b38f8b2 + 4cb4ab3c", "loops": 0, "at": "2026-12-24 11:38" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/story-evaluation.md", "subject-revision": "b38f8b2 + f21c464f + 876c68d8", "loops": 0, "at": "2026-12-24 11:46" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/impl-plan.md", "subject-revision": "b38f8b2 + f21c464f + 876c68d8 + 7f125d80", "loops": 0, "at": "2026-12-24 11:53" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/impl-plan-evaluation.md", "subject-revision": "b38f8b2 + 5a76719a", "loops": 0, "at": "2026-12-24 12:00" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/impl-report.md", "subject-revision": "b38f8b2 + 6af640ea + ead7f04a", "loops": 1, "at": "2026-12-24 14:27" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/test-plan.md", "subject-revision": "b38f8b2 + 876c68d8 + 5a76719a + 6af640ea", "loops": 0, "at": "2026-12-24 13:40" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3a-002-hud-fertility-soil/test-report.md", "subject-revision": "b38f8b2 + 0c4e0ae8 + 531ead51", "loops": 1, "at": "2026-12-24 14:45" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "b38f8b2 + 5a76719a + 531ead51 + 202f7794", "loops": 0, "at": null }
+  }
+}

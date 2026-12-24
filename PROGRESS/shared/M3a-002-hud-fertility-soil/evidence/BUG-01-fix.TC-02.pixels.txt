@@ -1,0 +1,11 @@
+BUG-01 fix — TC-02 re-verification (seed 1234, GUI frame-30 capture, LC_ALL=en_US.UTF-8)
+viewport 1152x648
+boundary x=468: 28 white px (>=230), columns [467], y 12..39, color (255,255,255)
+boundary x=540: 28 white px (>=230), columns [539], y 12..39, color (255,255,255)
+boundary x=612: 28 white px (>=230), columns [611], y 12..39, color (255,255,255)
+boundary x=684: 28 white px (>=230), columns [683], y 12..39, color (255,255,255)
+TOTAL white band-marker px: 112 (4 ticks x 28 px full meter height)
+Rasterization note: 1px-wide DrawLine at geometric x=468/540/612/684 rasterizes to columns 467/539/611/683 (Godot floor rasterization of a width-1 line) — within the +-2 px scan tolerance; tick geometry matches the plan pins exactly (396 + boundary x 360).
+fill pixel (432,26) = (75, 106, 48) green-dominant=True not-white=True (unchanged from QA TC-02 baseline)
+unfilled (700,26) = (70, 58, 35) (scene, unchanged)
+VERDICT: TC-02 criterion met — white band-marker ticks present at all 4 boundaries.

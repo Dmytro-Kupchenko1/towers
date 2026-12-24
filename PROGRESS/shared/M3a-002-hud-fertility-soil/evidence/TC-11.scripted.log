@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall scripted loop — planted (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall scripted loop — Ready issued (ok=True)
+Bloomfall scripted loop — wave 2 active
+Bloomfall wave advance — wave 1 cleared, wave 2 active

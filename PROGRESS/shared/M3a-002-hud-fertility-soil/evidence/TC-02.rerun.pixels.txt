@@ -1,0 +1,9 @@
+viewport: 1152x648 (expect 1152x648)
+marker 468: white tick at column 467 (28 px tall, y 12..39)
+marker 540: white tick at column 539 (28 px tall, y 12..39)
+marker 612: white tick at column 611 (28 px tall, y 12..39)
+marker 684: white tick at column 683 (28 px tall, y 12..39)
+fill pixel (432,26) rgb=(75,106,48) white=False green_dominant=True
+unfilled pixel (700,26) rgb=(70,58,35)
+meter root span: x 396..756 (360 px, 'giant' >= 360)
+TC-02 rerun VERDICT: PASS

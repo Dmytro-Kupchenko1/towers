@@ -1,0 +1,5 @@
+band1 (0.2) median (70,58,35) R>G>B: True
+band3 (0.6) median (43,64,30) G>R>B: True
+b039 median (70,58,35); b040 median (54,52,30)
+|dR| band1-vs-band3 = 27 (>=15); boundary pair delta = 16 (>=8)
+TC-06 rerun VERDICT: PASS

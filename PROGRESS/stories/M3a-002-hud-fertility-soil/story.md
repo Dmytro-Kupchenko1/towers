@@ -1,7 +1,9 @@
 ---
 story-key: M3a-002-hud-fertility-soil
-state: todo
+state: code review
+lane: full
 depends-on: [M3a-001-playable-loop-input, M2-002-sickle-feeding-growth]
+branch: sdlc/M3a-002-hud-fertility-soil
 ---
 
 # User Story: Complete HUD + fertility soil rendering — the readable game face

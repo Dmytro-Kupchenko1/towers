@@ -1,0 +1,9 @@
+viewport: 1152x648 (expect 1152x648)
+marker x=468: white pixels in y[12,40] = 0 (expect >=1, ideally ~28)
+marker x=540: white pixels in y[12,40] = 0 (expect >=1, ideally ~28)
+marker x=612: white pixels in y[12,40] = 0 (expect >=1, ideally ~28)
+marker x=684: white pixels in y[12,40] = 0 (expect >=1, ideally ~28)
+fill pixel (432,26) rgb=(75,106,48) white=False green_dominant=True
+meter root span: x 396..756 (width 360 px, 'giant' >= 360)
+unfilled pixel (700,26) rgb=(70,58,35)
+TC-02 VERDICT: FAIL

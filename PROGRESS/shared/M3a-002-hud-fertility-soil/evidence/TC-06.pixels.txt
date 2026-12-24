@@ -1,0 +1,12 @@
+band1 (0.2) plan-9 median RGB = (43, 38, 29)  R>G>B: True
+band3 (0.6) plan-9 median RGB = (32, 41, 27)  G>R>B: True
+band1 clean-soil (y=13 row) median = (70, 58, 35)  R>G>B: True
+band3 clean-soil (y=13 row) median = (43, 64, 30)  G>R>B: True
+b039 clean-soil median = (70, 58, 35)
+b040 clean-soil median = (54, 52, 30)
+plan-9: |dR| = 11.0 (>=15 req), flip True
+clean-soil: |dR| = 27.0 (>=15 req), flip True
+boundary pair 0.39 vs 0.40: max channel delta = 16.0 (>=8 req)
+blend check: band1 tile(2,13) = 70,58,35 (predicted sRGB-space blend of #8b5a2b a=0.35 over grid tile (33,41,31))
+TC-06 VERDICT: PASS
+note: plan-9 median contaminated by belt panel (BeltY=580 covers tiles y=14/15 at sample x; 6/9 points) -> |dR|=11
