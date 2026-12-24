@@ -228,6 +228,43 @@ retroactively accepted under this lane.
 
 ---
 
+## WP-10 — Step-5 split mode: RED/GREEN worker split  *(done 2026-12-24, commit `7d73de1`; pilot M3-005)*
+
+**Problem.** A solo step-5 session carries the whole story in one context:
+fixtures and gotchas are lost on compaction/resume (M3-004's warm cycles 6–8
+were fast, but that warmth dies on any re-dispatch), and one agent writes both
+the failing test and the implementation, blurring the TDD boundary.
+
+**Fix (landed).** Split mode: `sdlc-implement-orchestrator` runs the cycle loop
+and dispatches `sdlc-test-implementer` (RED — `tests/**` only) and
+`sdlc-code-implementer` (GREEN — `src/**` + `data/**`, never tests) per cycle;
+the `sdlc-implement-cycle` skill defines the RED/GREEN/FINISH/SOLO worker
+contracts and the `CYCLE:` verdict lines. Mode rule: full lane with ≥4 cycles →
+split; fast lane or ≤3 cycles → solo (`sdlc-implementer`, role `solo`).
+Per-cycle context packs (cycle section verbatim + criterion→test rows + brief
+excerpts + cumulative worklog gotchas + provenance values) keep cold-start
+workers cheap; max 2 RED↔GREEN ping-pongs per cycle; sticky role sessions via
+subagent `sessionID` follow-ups.
+
+**Pilot result (M3-005, 2026-12-24).** 4 cycles in 57 min (23:57→00:54),
+10 sessions (1 orchestrator + 4 RED + 4 GREEN + 1 finish), zero BLOCKED /
+ping-pongs, zero compaction losses. 14.25 min/cycle vs the solo M3-004 baseline
+cold-cycle rate of 15.4 min — Phase 1 criteria (≤40% wall-time overhead, zero
+compaction losses) both pass. Cross-session gotcha handoff proven: cycle 3's
+static-`RunModifiers` leak gotcha was consumed by cycle 4's RED harness.
+
+**Remaining follow-ups:**
+
+1. Ping-pong and BLOCKED-escalation paths are untested (the pilot was
+   best-case, zero blocks) — watch the next full-lane story.
+2. Dispatch count scales linearly (~2.5 sessions/cycle); re-measure on a
+   ≥6-cycle story before assuming split stays cheap.
+3. Split has no warm-context amortization: for stories whose late cycles are
+   trivial, solo may stay faster — consider a "split early, solo late" hybrid
+   only if that pattern actually shows up.
+
+---
+
 ## Sequencing
 
 | Phase | Items | Route | Est. |
@@ -254,3 +291,4 @@ implementer's BLOCKED-promotion rule handles that automatically).
 | 1 | Post-merge polish (WP-7) | Formalize hotfix lane (Option A) | 2026-12-20 |
 | 2 | `res/data` in git (WP-4) | Commit it + SyncData drift check | 2026-12-20 |
 | 3 | BACKLOG-001/002 (WP-8) | Verify empty branches, close as done | 2026-12-20 |
+| 4 | Step-5 split mode (WP-10) | Adopt with safeguards; keep after M3-005 pilot passed both Phase 1 criteria | 2026-12-24 |
