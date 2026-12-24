@@ -365,3 +365,18 @@
 - done: TC-11 PASS (CheckpointTests 11/11, WaveDirectorTests 4/4, PhaseStateMachineTests 11/11, DeterminismTests 4/4 — all Passed! Failed:0).
 - next: write test-report.md.
 - done: test-report.md written (verdict PASS, 11/11 TCs, no bugs, 6 deviations recorded).
+
+## 2026-12-24 01:59 — step 7 (sdlc-review)
+
+- done: review verdict APPROVED. Re-ran verification fresh (build 0 errors; Sim 284/284,
+  Game 34/34, Tool 57/57). Diff reviewed vs impl-plan D1–D12 + AGENTS.md boundaries —
+  clean; findings: 1 MAJOR (fixed), 2 MINOR (static RunModifiers, CodexLog inheritance —
+  both disclosed deviations, not blocking), 1 NIT (trailing newlines).
+- MAJOR fixed in-scope: TC-10 frame evidence trimmed 69 frames (~617 MB) → 5 (boot,
+  the three modal frames correlated via modal-times.log, victory); commit a8e47b2.
+  TC-10 modal PNG screenshots (primary AC 8 evidence) unchanged.
+- Manual QA: test-report.md PASS 11/11, evidence spot-checked, no bugs. CI pending
+  (build-test/data-sync/godot-boot, run 51478148176) — not blocking.
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/17 (base main; not merged).
+- review.md written (provenance 3f580b5 + 732584e3 + cfac4ac9 + e540cc2f).
+- next: none (step 7 complete).
