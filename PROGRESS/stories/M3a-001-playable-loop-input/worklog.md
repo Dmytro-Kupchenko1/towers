@@ -611,3 +611,29 @@ TC-03 enum pins, TC-13 Tending-phase plant, TC-15 evidence substitution (focus-r
 swallow), TC-16 vk slip + graft extra, TC-17 sprite-offset observation (pre-existing
 view cosmetic), run bookkeeping (run D zombie, TC-18 log = run H)
 next: step 7 (review/commit/PR) — orchestrator-owned
+
+## 2026-12-24 — step 7 (review, commit, PR)
+
+Provenance (verbatim from dispatch): HEAD sha e1d9d72, subject
+PROGRESS/stories/M3a-001-playable-loop-input/impl-plan.md + …/impl-report.md +
+…/test-report.md, subject-revision e1d9d72 + cbfeabce + 0bed316e + 63622275
+(shas re-verified: identical). Read worklog + brief first, then the corpus and
+the full working-tree diff. Re-ran verification: build 0/0; Sim.Tests 284/284;
+Game.Tests 56/56; Tool.Tests 56/57 → applied the orchestrator's addendum fix
+(IndexGeneratorTests.cs:134 regex aligned with SetCommand.cs:21 /
+PROGRESS/README.md → ^(M[0-7][a-z]?|BACKLOG)-…) → 57/57. Smoke gate re-run:
+plain boot PASS (5× sim tick, 0× SCRIPT ERROR); scripted loop PASS (planted
+(11,8) ok=True / Ready issued ok=True / wave 2 active, 0× FAILED). GUI frame
+capture committed (step7-gui-boot.png). No .tscn changes. QA: test-report.md
+PASS 18/18, 0 bugs, all 18 TCs' evidence files present (62 files). Findings:
+no BLOCKER/MAJOR; MINOR TC-13 Tending-phase plant (legal §3.1, recorded);
+2 NITs (MakeMapper hardcoded feed amount in cycles 1-2 fixtures; Boot.cs EOF
+newline). Verdict APPROVED. Commits on sdlc/M3a-001-playable-loop-input:
+ee88e86 feat (Input mapper + Boot rewiring + CI step + 22 tests), 4165256 fix
+(tests) (regex addendum), 9ca99d9 chore(progress) (step 1-6b artifacts +
+evidence + board flip); review.md + this entry in the follow-up docs commit.
+PR #18 opened (base main); CI pending at check time (build-test/data-sync/
+godot-boot queued) — not blocking. Not merged.
+
+done: review verdict APPROVED — commits ee88e86 + 4165256 + 9ca99d9 (+ docs commit), PR https://github.com/Dmytro-Kupchenko1/towers/pull/18
+next: none (step 7 complete)
