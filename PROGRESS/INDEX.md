@@ -25,7 +25,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3-002-wave-director-twelve-waves | Wave director — full 12-wave Heartwood table | done | M3-001 | sdlc/M3-002-wave-director-twelve-waves | — |
 | M3-003-runstate-snapshot-restore | RunState snapshot/restore — bit-identical mercy checkpoints | done | M3-002 | sdlc/M3-003-runstate-snapshot-restore | https://github.com/Dmytro-Kupchenko1/towers/pull/15 |
 | M3-004-enemy-roster-behaviors | Enemy roster — Husk, Ash Moth, Burrower, Spore Thief + drops | done | M3-002 | sdlc/M3-004-enemy-roster-behaviors | https://github.com/Dmytro-Kupchenko1/towers/pull/16 |
-| M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | in progress | M3-002 | sdlc/M3-005-dream-framework-three-dreams | — |
+| M3-005-dream-framework-three-dreams | Dream framework — 3 Heartwood dreams with option effects | code review | M3-002 | sdlc/M3-005-dream-framework-three-dreams | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |
 | M4-003-bench-codex-socket-ui | Graft bench + Codex + socket UI | todo | M4-002 | — | — |

@@ -3,7 +3,7 @@
   "lane": "full",
   "state": "new",
   "branch": "sdlc/M3-005-dream-framework-three-dreams",
-  "head": "HEAD-at-step-7-dispatch",
+  "head": "3f580b5",
   "pr": null,
   "updated-at": "2026-12-23 22:16",
   "steps": {
@@ -13,7 +13,7 @@
     "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-plan-evaluation.md", "subject-revision": "7d73de1 + 732584e3", "loops": 0, "at": "2026-12-23 22:47" },
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-report.md", "subject-revision": "7d2af0c + 732584e3", "loops": 0, "at": "2026-12-23 23:57" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/test-plan.md", "subject-revision": "334577b + fea8f1ad + 732584e3 + cfac4ac9", "loops": 0, "at": "2026-12-24 00:10" },
-    "6b": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "a4f13f7 + 0d1896ec + cfac4ac9", "loops": 0, "at": null },
-    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/test-report.md", "subject-revision": "a4f13f7 + 0d1896ec + cfac4ac9", "loops": 0, "at": "2026-12-24 00:53" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "3f580b5 + 732584e3 + cfac4ac9 + e540cc2f", "loops": 0, "at": null }
   }
 }
