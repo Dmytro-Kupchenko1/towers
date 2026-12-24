@@ -1,11 +1,11 @@
 {
   "story-key": "M3-005-dream-framework-three-dreams",
   "lane": "full",
-  "state": "new",
+  "state": "done",
   "branch": "sdlc/M3-005-dream-framework-three-dreams",
-  "head": "3f580b5",
-  "pr": null,
-  "updated-at": "2026-12-23 22:16",
+  "head": "606da53",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/17",
+  "updated-at": "2026-12-24 07:00",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/story-plan.md", "subject-revision": "7d73de1 + 1004fc7f", "loops": 0, "at": "2026-12-23 22:22" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/story-evaluation.md", "subject-revision": "7d73de1 + abeb4195 + fea8f1ad", "loops": 0, "at": "2026-12-23 22:26" },
@@ -14,6 +14,6 @@
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/impl-report.md", "subject-revision": "7d2af0c + 732584e3", "loops": 0, "at": "2026-12-23 23:57" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/test-plan.md", "subject-revision": "334577b + fea8f1ad + 732584e3 + cfac4ac9", "loops": 0, "at": "2026-12-24 00:10" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/test-report.md", "subject-revision": "a4f13f7 + 0d1896ec + cfac4ac9", "loops": 0, "at": "2026-12-24 00:53" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "3f580b5 + 732584e3 + cfac4ac9 + e540cc2f", "loops": 0, "at": null }
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3-005-dream-framework-three-dreams/review.md", "subject-revision": "3f580b5 + 732584e3 + cfac4ac9 + e540cc2f", "loops": 0, "at": "2026-12-24 01:59" }
   }
 }
