@@ -1,0 +1,15 @@
+== build ==
+Build succeeded.
+    15 Warning(s)
+    0 Error(s)
+== Sim.Tests ==
+
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 307 ms - Bloomfall.Sim.Tests.dll (net8.0)
+== Tool.Tests ==
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)
+== SyncData ==
+Synced data/ → /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+== dump fact ==
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 52 ms - Bloomfall.Game.Tests.dll (net10.0)

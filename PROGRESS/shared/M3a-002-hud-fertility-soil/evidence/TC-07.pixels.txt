@@ -1,0 +1,5 @@
+viewport 1152x648; tile(11,8) screen(555,344) rgb=(97, 81, 35); tile(12,8) screen(596,344) rgb=(123, 139, 65)
+delta max channel = 58 (>= 10 required)
+rot R>G>B: True (True)
+rot R in [70,130]: True (R=97, expected ~97 = 0.38*255)
+TC-07 pixel VERDICT: PASS

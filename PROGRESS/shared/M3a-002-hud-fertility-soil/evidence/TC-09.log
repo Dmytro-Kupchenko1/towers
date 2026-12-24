@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+QA-TENDING tick=309 phase=Tending
+Bloomfall boot — run seeded, phase=Tending, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sim tick — tick=309
+QA-APPLY at-tending=1
+QA-APPLY after-300=1

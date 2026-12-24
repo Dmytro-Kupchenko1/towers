@@ -22,6 +22,8 @@ public partial class Boot : Node2D
 {
     private Run _run = null!;
     private GridRenderer _grid = null!;
+    private SoilTintView _soilTint = null!; // M3a-002 Cycle 7 (AC 5): band-tinted soil overlay.
+    private RotTileView _rotTiles = null!;  // M3a-002 Cycle 7 (AC 6): rot tile decals.
     private ViewSyncNode _viewSync = null!;
     private Hud _hud = null!;
     private Camera2D _camera = null!;
@@ -72,22 +74,43 @@ public partial class Boot : Node2D
         // data/fertility.json feeding.compost_per_growth_stage, planting scope
         // from the grid's root nodes. All three JSONs load from the SAME
         // resolved data root the run uses (_run.DataDir).
+        // M3a-002 Cycle 7: the tool id list is also handed to the Hud (belt
+        // slot order) — names load from the same data/tools.json `name` field.
+        List<string> toolIds = LoadToolIds(_run.DataDir);
+        Dictionary<string, string> toolNames = LoadToolNames(_run.DataDir);
         _mapper = new InputMapper(
-            LoadToolIds(_run.DataDir),
+            toolIds,
             LoadFrameIds(_run.DataDir),
             _run.Sim.Grid.RootNodes.Select(node => node.Tile),
             LoadCompostPerGrowthStage(_run.DataDir));
 
-        // Children in code: static grid, pooled enemy views, minimal HUD,
-        // camera centered on the 24×16 grid at 64 px/tile → (768, 512) px.
+        // Children in code: static grid, soil tint overlay, rot decals,
+        // pooled enemy views, minimal HUD, camera centered on the 24×16 grid
+        // at 64 px/tile → (768, 512) px. Draw order follows AddChild order:
+        // GridRenderer draws the base tiles, the tint quad overlays the soil
+        // area, rot decals draw above the tint, enemies above that.
         _grid = new GridRenderer { Name = "GridRenderer" };
         _grid.Setup(_run.Sim.Grid);
         AddChild(_grid);
 
+        // M3a-002 Cycle 7 (AC 5/6): the soil tint band overlay and the rot
+        // tile decals (RotTileView shipped in Cycle 5, wired here).
+        _soilTint = new SoilTintView { Name = "SoilTint" };
+        _soilTint.Setup(_run);
+        AddChild(_soilTint);
+
+        _rotTiles = new RotTileView { Name = "RotTiles" };
+        _rotTiles.Setup(_run);
+        AddChild(_rotTiles);
+
         _viewSync = new ViewSyncNode { Name = "ViewSync" };
         AddChild(_viewSync);
 
+        // M3a-002 Cycle 7 (ACs 1–8): the rebuilt Hud — wallets, fertility
+        // meter with data-driven band markers, wave/phase labels, preview
+        // panel, 7-slot belt, Victory/Defeat overlays; snapshot-diff refresh.
         _hud = new Hud { Name = "Hud" };
+        _hud.Setup(toolIds, toolNames);
         AddChild(_hud);
 
         _camera = new Camera2D { Name = "Camera2D", Position = new Vector2(768, 512) };
@@ -185,7 +208,12 @@ public partial class Boot : Node2D
             GD.Print($"Bloomfall sim tick — tick={tick}");
         }
         _viewSync.SyncViews(_run);
-        _hud.Refresh(_run);
+        // M3a-002 Cycle 7: soil tint re-draws only on band change (cached);
+        // rot decals redraw per tick (QueueRedraw is cheap); the Hud diffs a
+        // HudSnapshot and re-texts only on displayed-value change (AC 8).
+        _soilTint.Refresh();
+        _rotTiles.Refresh();
+        _hud.Refresh(_run, _mapper.SelectedToolId);
     }
 
     /// <summary>
@@ -344,6 +372,19 @@ public partial class Boot : Node2D
     /// <summary>Tool belt ids in data/tools.json array order (hotkey slot i+1).</summary>
     private static List<string> LoadToolIds(string dataDir) =>
         LoadIds(Path.Combine(dataDir, "tools.json"), "tools");
+
+    /// <summary>
+    /// Tool id → display name (data/tools.json `name` — ToolDef carries no
+    /// Name; the belt HUD labels come from here, M3a-002 Cycle 7 / AC 4).
+    /// </summary>
+    private static Dictionary<string, string> LoadToolNames(string dataDir)
+    {
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dataDir, "tools.json")));
+        Dictionary<string, string> names = new();
+        foreach (JsonElement tool in doc.RootElement.GetProperty("tools").EnumerateArray())
+            names[tool.GetProperty("id").GetString()!] = tool.GetProperty("name").GetString()!;
+        return names;
+    }
 
     /// <summary>Frame ids in data/frames.json array order (frames[].id, ordered).</summary>
     private static List<string> LoadFrameIds(string dataDir) =>

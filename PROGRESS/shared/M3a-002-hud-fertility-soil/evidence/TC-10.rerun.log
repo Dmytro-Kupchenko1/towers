@@ -1,0 +1,11 @@
+== Game.Tests (expect 81) ==
+
+Passed!  - Failed:     0, Passed:    81, Skipped:     0, Total:    81, Duration: 122 ms - Bloomfall.Game.Tests.dll (net10.0)
+== BandMarkerTests (new, expect 2) ==
+
+== Sim.Tests (expect 284) ==
+
+Passed!  - Failed:     0, Passed:   284, Skipped:     0, Total:   284, Duration: 263 ms - Bloomfall.Sim.Tests.dll (net8.0)
+== Tool.Tests (expect 57) ==
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)
