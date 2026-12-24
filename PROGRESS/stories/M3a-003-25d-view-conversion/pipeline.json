@@ -1,11 +1,11 @@
 {
   "story-key": "M3a-003-25d-view-conversion",
   "lane": "full",
-  "state": "in test",
+  "state": "done",
   "branch": "sdlc/M3a-003-25d-view-conversion",
-  "head": "9d7638f",
+  "head": "fb1d239",
   "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/20",
-  "updated-at": "2026-12-24 21:10",
+  "updated-at": "2026-12-24 21:20",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/story-plan.md", "subject-revision": "381be7a + 414ef2a9", "loops": 0, "at": "2026-12-24 15:05" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-003-25d-view-conversion/story-evaluation.md", "subject-revision": "381be7a + 04c62166 + 40e714f2", "loops": 0, "at": "2026-12-24 15:09" },

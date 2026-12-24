@@ -926,3 +926,9 @@ next: none (step 7 complete)
 gotchas: (1) M3a-002 precedent — step 7 ships review.md/worklog/pipeline.json in a follow-up
 docs commit after the PR. (2) pipeline.json head field left at dispatch HEAD per precedent;
 orchestrator owns board state (frontmatter/INDEX) transitions.
+
+## 2026-12-24 21:20 — orchestrator (merge/done)
+- done: PR #20 merged (fb1d239) after conflict resolution (board files vs main 6d61902); state set done via storyboard; pipeline.json finalized.
+- position: story complete.
+- next: M3a-005-sprite-coverage-complete is now unblocked (depends-on satisfied).
+- gotchas: board state commits on main while a story branch is open conflict on story.md/INDEX.md — resolve by taking main's newer state and regenerating INDEX.
