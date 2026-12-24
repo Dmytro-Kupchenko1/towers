@@ -1,8 +1,9 @@
 ---
 story-key: M3a-001-playable-loop-input
-state: code review
+state: done
 depends-on: [M3-001-phase-state-machine, M3-002-wave-director-twelve-waves]
 branch: sdlc/M3a-001-playable-loop-input
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/18
 ---
 
 # User Story: Playable loop input — the full action matrix wired to the view
