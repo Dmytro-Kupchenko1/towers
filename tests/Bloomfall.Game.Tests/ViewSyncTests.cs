@@ -135,4 +135,35 @@ public class ViewSyncTests
         Assert.Equal(2, sync.ActiveCount);
         Assert.Equal(0, sync.FreeCount);
     }
+
+    [Fact]
+    public void OrganismView_GrowthStageUpdatesOnFeed()
+    {
+        // M3a-005 Cycle 3 (AC 3 part 2): pins the contract the
+        // OrganismViewNode wrapper re-pick depends on — the pure core
+        // propagates GrowthStage on EVERY Sync (ViewSync.cs organism loop),
+        // so a fed organism's view carries the new stage before the wrapper
+        // sees it. Passes today (core already propagates); it goes red only
+        // if the core contract breaks.
+        Run run = new(1234, GoldenDataDir);
+        run.Sim.BeginWave(); // Combat phase: planting/feeding are legal
+
+        Vec2i tile = run.Sim.Grid.RootNodes[0].Tile; // golden-map root node
+        PlantOutcome planted = run.Sim.PlantOrganism(
+            new GameCommandPlantOrganism(tile, "bulb", new[] { "thorn" }));
+        Assert.True(planted.Ok, $"plant failed: {planted.Rejected} — {planted.Detail}");
+
+        // fertility.json compost_per_growth_stage = 10: two feeds of 10
+        // advance 0 → 2 (cap 3). 20 compost spent; CompostFedThisPhase = 20
+        // stays under the 40 over-feed latch.
+        run.Sim.State.Compost.Grant(20);
+        FeedOutcome feed1 = run.Sim.FeedOrganism(new GameCommandFeedOrganism(tile, 10));
+        Assert.True(feed1.Ok, $"feed 1 failed: {feed1.Rejected} — {feed1.Detail}");
+        FeedOutcome feed2 = run.Sim.FeedOrganism(new GameCommandFeedOrganism(tile, 10));
+        Assert.True(feed2.Ok, $"feed 2 failed: {feed2.Rejected} — {feed2.Detail}");
+
+        ViewSync sync = new();
+        sync.Sync(run);
+        Assert.Equal(2, sync.Organisms[tile].GrowthStage);
+    }
 }

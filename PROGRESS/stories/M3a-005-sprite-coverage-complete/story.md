@@ -1,6 +1,6 @@
 ---
 story-key: M3a-005-sprite-coverage-complete
-state: todo
+state: code review
 depends-on: [M3a-003-25d-view-conversion]
 ---
 

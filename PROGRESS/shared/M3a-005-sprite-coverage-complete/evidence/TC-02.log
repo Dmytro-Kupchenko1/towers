@@ -1,0 +1,26 @@
+=== TC-02: frame sprite coverage ===
+--- frame png count: 20 | import count: 20 ---
+bloom_s0.png
+bloom_s1.png
+bloom_s2.png
+bloom_s3.png
+bulb_s0.png
+bulb_s1.png
+bulb_s2.png
+bulb_s3.png
+maw_s0.png
+maw_s1.png
+maw_s2.png
+maw_s3.png
+spire_s0.png
+spire_s1.png
+spire_s2.png
+spire_s3.png
+stalk_s0.png
+stalk_s1.png
+stalk_s2.png
+stalk_s3.png
+--- dotnet test --filter FrameSprites ---
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 13 ms - Bloomfall.Game.Tests.dll (net10.0)

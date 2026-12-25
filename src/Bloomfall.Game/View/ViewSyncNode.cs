@@ -83,6 +83,12 @@ public partial class ViewSyncNode : Node3D
                 AddChild(node);
                 view.Node = node;
             }
+            // M3a-005 cycle 3 (AC 3 part 2): assign GrowthStage EVERY sync —
+            // the sanctioned CorpsePileViewNode.Members mirror. The property's
+            // setter re-picks the sprite child on stage change (the pure core
+            // propagates the stage every sync — ViewSync.cs organism loop).
+            OrganismViewNode organismNode = (OrganismViewNode)view.Node;
+            organismNode.GrowthStage = view.GrowthStage;
             view.Node.Position = ViewMath.TileCenterWorld(view.Tile);
         }
 
@@ -226,10 +232,50 @@ public partial class EnemyViewNode : Node3D
 public partial class OrganismViewNode : Node3D
 {
     public string FrameId = "";
-    public int GrowthStage;
+
+    private int _growthStage;
+    private bool _ready;
+
+    /// <summary>
+    /// Growth stage (0–3); the sprite child re-picks when it changes
+    /// (M3a-005 cycle 3, AC 3: renders _s{GrowthStage} and swaps on stage
+    /// change). Change-detecting property mirroring CorpsePileViewNode.
+    /// Members: SyncViews assigns it every sync. SyncViews' creation block
+    /// sets it in the object initializer BEFORE AddChild, so the setter must
+    /// no-op safely pre-_Ready (the _ready guard below); _Ready then picks
+    /// with the correct stage, and later syncs hit the setter → re-pick.
+    /// </summary>
+    public int GrowthStage
+    {
+        get => _growthStage;
+        set
+        {
+            if (_growthStage == value)
+                return;
+            _growthStage = value;
+            if (_ready)
+                ApplySprite();
+        }
+    }
 
     public override void _Ready()
     {
+        _ready = true;
+        ApplySprite();
+    }
+
+    /// <summary>
+    /// Picks the frame sprite for the current (FrameId, GrowthStage) via
+    /// SpriteTextures (D5: stage&gt;0 misses fall back to the s0 sheet with a
+    /// warning) and swaps the child: Sprite3D on a hit, or the guarded
+    /// placeholder quad on a miss (M0-003 bug-1: a missing texture must still
+    /// draw).
+    /// </summary>
+    private void ApplySprite()
+    {
+        foreach (Node child in GetChildren())
+            RemoveChild(child);
+
         Texture2D? texture = SpriteTextures.Get("frame", FrameId, GrowthStage);
         if (texture is not null)
         {
