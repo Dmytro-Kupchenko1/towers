@@ -193,4 +193,33 @@ public class ArchitectureTests
             }
         }
     }
+
+    [Fact]
+    public void SimFolderLayout_MatchesArchitectureSection2()
+    {
+        // M3a-006: Economy/ToolCatalog.cs → Tools/, Economy/SampleRack.cs →
+        // Grafting/, namespaces aligned with folders; Mutation/ is reserved
+        // for M5-002 (FeralTriggerSystem/ContagionSystem/FeralResolution) and
+        // keeps a README.md placeholder until then (ARCHITECTURE §2).
+        string simDir = Path.Combine(RepoRoot(), "src", "Bloomfall.Sim");
+        Assert.True(File.Exists(Path.Combine(simDir, "Tools", "ToolCatalog.cs")),
+            "ToolCatalog.cs must live in src/Bloomfall.Sim/Tools/ (ARCHITECTURE §2)");
+        Assert.True(File.Exists(Path.Combine(simDir, "Grafting", "SampleRack.cs")),
+            "SampleRack.cs must live in src/Bloomfall.Sim/Grafting/ (ARCHITECTURE §2)");
+        Assert.False(File.Exists(Path.Combine(simDir, "Economy", "ToolCatalog.cs")),
+            "ToolCatalog.cs must have moved out of Economy/");
+        Assert.False(File.Exists(Path.Combine(simDir, "Economy", "SampleRack.cs")),
+            "SampleRack.cs must have moved out of Economy/");
+        // Resolve by simple name (reflection) so the test compiles pre-move —
+        // RED must be assertion-red (wrong namespace), not compile-red.
+        var simAsm = typeof(Bloomfall.Sim.Run).Assembly;
+        Type? toolCatalog = simAsm.GetTypes().FirstOrDefault(t => t.Name == "ToolCatalog");
+        Type? sampleRack = simAsm.GetTypes().FirstOrDefault(t => t.Name == "SampleRack");
+        Assert.NotNull(toolCatalog);
+        Assert.NotNull(sampleRack);
+        Assert.Equal("Bloomfall.Sim.Tools", toolCatalog!.Namespace);
+        Assert.Equal("Bloomfall.Sim.Grafting", sampleRack!.Namespace);
+        Assert.True(File.Exists(Path.Combine(simDir, "Mutation", "README.md")),
+            "Mutation/ is reserved for M5-002 — keep a README.md placeholder");
+    }
 }

@@ -31,7 +31,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3a-003-25d-view-conversion | 2.5D view conversion — angled camera over a 3D tile grid | done | M1-004 | sdlc/M3a-003-25d-view-conversion | https://github.com/Dmytro-Kupchenko1/towers/pull/20 |
 | M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | done | M3-002, M3-004 | sdlc/M3a-004-soloist-minimal-boss | https://github.com/Dmytro-Kupchenko1/towers/pull/21 |
 | M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | done | M3a-003 | — | https://github.com/Dmytro-Kupchenko1/towers/pull/22 |
-| M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | todo | — | — | — |
+| M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | code review | — | sdlc/M3a-006-sim-folder-hygiene | — |
 | M3a-007-25d-depth-pass | 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera | todo | M3a-003 | — | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |

@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Bloomfall.Sim.Core;
-using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grid;
+using Bloomfall.Sim.Tools;
 using Xunit;
 using SimType = Bloomfall.Sim.Core.Sim;
 

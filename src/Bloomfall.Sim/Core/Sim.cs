@@ -5,6 +5,7 @@ using Bloomfall.Sim.Entities;
 using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Grid;
 using Bloomfall.Sim.Pathing;
+using Bloomfall.Sim.Tools;
 using Bloomfall.Sim.Waves;
 
 namespace Bloomfall.Sim.Core;

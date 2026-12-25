@@ -1,8 +1,7 @@
 using System.Text.Json;
 using Bloomfall.Sim.Grid;
-using Bloomfall.Sim.Tools;
 
-namespace Bloomfall.Sim.Economy;
+namespace Bloomfall.Sim.Tools;
 
 /// <summary>
 /// Tool catalog loaded from data/tools.json (M2-002, GDD §9 — validate every

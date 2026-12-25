@@ -1,4 +1,6 @@
-namespace Bloomfall.Sim.Economy;
+using Bloomfall.Sim.Economy;
+
+namespace Bloomfall.Sim.Grafting;
 
 /// <summary>
 /// The organ-sample rack (GDD §6.1, M3-004): samples collected this run, in

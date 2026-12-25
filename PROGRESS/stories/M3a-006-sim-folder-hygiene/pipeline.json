@@ -1,0 +1,17 @@
+{
+  "story-key": "M3a-006-sim-folder-hygiene",
+  "lane": "fast",
+  "branch": "sdlc/M3a-006-sim-folder-hygiene",
+  "base": "main",
+  "steps": {
+    "1-plan-story": { "status": "skipped", "reason": "fast lane" },
+    "2-evaluate-story": { "status": "skipped", "reason": "fast lane" },
+    "3-impl-plan": { "status": "skipped", "reason": "fast lane" },
+    "4-evaluate-plan": { "status": "skipped", "reason": "fast lane" },
+    "5-implement": { "status": "done", "mode": "solo", "verdict": "DONE", "tests": "486 passed (Sim 309, Game 120, Tool 57)", "smoke-gate": "pass" },
+    "6a-test-plan": { "status": "skipped", "reason": "fast lane" },
+    "6b-manual-test": { "status": "skipped", "reason": "fast lane" },
+    "7-review": { "status": "todo" }
+  },
+  "pr": null
+}
