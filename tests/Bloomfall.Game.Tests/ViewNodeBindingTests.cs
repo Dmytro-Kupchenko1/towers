@@ -26,6 +26,23 @@ public class ViewNodeBindingTests
 
     private static string ReadView(string file) => File.ReadAllText(Path.Combine(ViewDir, file));
 
+    /// <summary>Boot lives in Scenes/, not View/ — GridContrastTests/SpriteQaHookTests
+    /// BootCsPath pattern (M3a-007 cycle 4).</summary>
+    private static string BootCsPath =>
+        Path.Combine(RepoRoot(), "src", "Bloomfall.Game", "Scenes", "Boot.cs");
+
+    private static string ReadBoot() => File.ReadAllText(BootCsPath);
+
+    /// <summary>Brace-matched object-initializer block following an anchor
+    /// (e.g. "DirectionalLight3D nightLight = new()") — the initializers hold
+    /// no nested braces, so [^}]* up to the closing brace is safe.</summary>
+    private static string InitializerBlock(string code, string anchorRegex)
+    {
+        Match m = Regex.Match(code, anchorRegex + @"[^}]*\}");
+        Assert.True(m.Success, $"Boot.cs has no initializer block matching /{anchorRegex}/");
+        return m.Value;
+    }
+
     /// <summary>Brace-matched class body for precise per-class pins.</summary>
     private static string ClassBody(string code, string className)
     {
@@ -122,5 +139,61 @@ public class ViewNodeBindingTests
         Assert.Contains("TileCenterWorld", code);
         Assert.Contains("SpriteQuadOffset", code);
         Assert.Matches(new Regex(@"PixelsToUnits\s*=\s*1(?:\.0)?f?\b"), code);
+    }
+
+    // ── M3a-007-25d cycle 4: Boot.cs depth-pass source pins ──────────────
+    // NightLight shadows + environment SSAO + camera yaw. RED at cycle start:
+    // Boot.cs has no shadow/SSAO properties and the camera yaw component is 0f.
+
+    /// <summary>NightLight must cast shadows with extents covering the grid:
+    /// ShadowEnabled = true, DirectionalShadowMaxDistance pinned at 4000
+    /// (≥ 2600 = grid view-depth span), DirectionalShadowMode set to an
+    /// orthogonal variant (GodotSharp enum spelling is compile-verified by
+    /// GREEN — regex accepts any *Ortho* name).</summary>
+    [Fact]
+    public void Boot_Light_ShadowsEnabled_ExtentsCoverGrid()
+    {
+        string code = ReadBoot();
+        string light = InitializerBlock(code, @"DirectionalLight3D\s+\w+\s*=\s*new\s*\(\s*\)");
+        Assert.Contains("NightLight", light);
+        Assert.Matches(new Regex(@"ShadowEnabled\s*=\s*true"), light);
+        Match maxDist = Regex.Match(light, @"DirectionalShadowMaxDistance\s*=\s*(\d+(?:\.\d+)?)f?\b");
+        Assert.True(maxDist.Success,
+            "Boot.cs NightLight has no DirectionalShadowMaxDistance assignment");
+        double dist = double.Parse(maxDist.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(dist >= 2600.0,
+            $"DirectionalShadowMaxDistance = {dist} must be ≥ 2600 (grid view-depth span)");
+        Assert.Equal(4000.0, dist); // plan pin: exactly 4000
+        Assert.Matches(new Regex(@"DirectionalShadowMode\s*=\s*[\w.]*Ortho\w*"), light);
+    }
+
+    /// <summary>Environment SSAO on: SsaoEnabled = true and SsaoRadius ≥ 32
+    /// (plan pin: radius 32), SsaoIntensity = 2.0 per the decision record.</summary>
+    [Fact]
+    public void Boot_Environment_SsaoEnabled()
+    {
+        string code = ReadBoot();
+        string env = InitializerBlock(code, @"Godot\.Environment\s+\w+\s*=\s*new\s*\(\s*\)");
+        Assert.Matches(new Regex(@"SsaoEnabled\s*=\s*true"), env);
+        Match radius = Regex.Match(env, @"SsaoRadius\s*=\s*(\d+(?:\.\d+)?)f?\b");
+        Assert.True(radius.Success, "Boot.cs environment has no SsaoRadius assignment");
+        double r = double.Parse(radius.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(r >= 32.0, $"SsaoRadius = {r} must be ≥ 32");
+        Assert.Matches(new Regex(@"SsaoIntensity\s*=\s*2(?:\.0)?f?\b"), env);
+    }
+
+    /// <summary>Camera rotation uses pitch AND yaw:
+    /// RotationDegrees = new Vector3(-(90 − PitchDegreesFromVertical),
+    /// YawDegrees, 0f); Near = 1f / Far = 6000f kept (cycle-6 far-plane fix).</summary>
+    [Fact]
+    public void Boot_Camera_RotationUsesPitchAndYaw()
+    {
+        string code = ReadBoot();
+        string cam = InitializerBlock(code, @"_camera\s*=\s*new\s+Camera3D");
+        Assert.Matches(new Regex(
+            @"RotationDegrees\s*=\s*new\s+Vector3\(\s*-\(\s*90f?\s*-\s*ViewMath\.PitchDegreesFromVertical\s*\)\s*,\s*ViewMath\.YawDegrees\s*,\s*0f?\s*\)"),
+            cam);
+        Assert.Matches(new Regex(@"Near\s*=\s*1(?:\.0)?f?\b"), cam);
+        Assert.Matches(new Regex(@"Far\s*=\s*6000(?:\.0)?f?\b"), cam);
     }
 }

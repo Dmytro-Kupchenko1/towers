@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Bloomfall.Game.View;
 using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Grid;
+using Godot;
 using Xunit;
 using static Bloomfall.Game.View.GridMeshLayout;
 
@@ -43,6 +45,17 @@ public class GridMeshLayoutTests
         GridMeshCell cell = cells[y * 24 + x];
         Assert.Equal(new Vec2i(x, y), cell.Tile);
         return cell;
+    }
+
+    /// <summary>File-convention tolerance (ViewMathTests pattern).</summary>
+    private const float TolerancePx = 0.01f;
+
+    private static void AssertClose3(Vector3 expected, Vector3 actual)
+    {
+        Assert.True(Math.Abs(expected.X - actual.X) <= TolerancePx &&
+                        Math.Abs(expected.Y - actual.Y) <= TolerancePx &&
+                        Math.Abs(expected.Z - actual.Z) <= TolerancePx,
+            $"expected {expected}, got {actual} (tolerance ±{TolerancePx})");
     }
 
     /// <summary>AC 4: golden heartwood layout → 384 cells (24×16), index = y·24 + x.</summary>
@@ -138,6 +151,57 @@ public class GridMeshLayoutTests
         Assert.Equal(TileFeatureKind.Lane, cells[1 * 3 + 0].Kind);      // Lane only
         Assert.Equal(TileFeatureKind.Base, cells[1 * 3 + 1].Kind);      // nothing
         Assert.Equal(TileFeatureKind.Base, cells[1 * 3 + 2].Kind);      // nothing
+    }
+
+    // ── M3a-007-25d Cycle 3 (AC 2): extruded ground boxes — top face y = 0,
+    // extruding downward by ExtrusionDepth = 16 (¼ of the 64 px tile). ──
+
+    /// <summary>AC 2: ExtrusionDepth pinned at 16f (¼ of TileSizePx = 64).</summary>
+    [Fact]
+    public void ExtrusionDepth_Pinned16_QuarterTile()
+    {
+        Assert.Equal(16f, ExtrusionDepth);
+        Assert.Equal(ViewMath.TileSizePx / 4f, ExtrusionDepth);
+    }
+
+    /// <summary>
+    /// AC 2: BoxMesh is centered — BoxCenterWorld puts the box center half-depth
+    /// below the top face so the top face lands exactly at y = 0 and the bottom
+    /// at y = −16: (0,0) → (32, −8, 32), (23,15) → (1504, −8, 992).
+    /// </summary>
+    [Fact]
+    public void BoxGeometry_TopFaceAtZero_ExtrudesDownward()
+    {
+        AssertClose3(new Vector3(32, -8, 32), BoxCenterWorld(new Vec2i(0, 0)));
+        AssertClose3(new Vector3(1504, -8, 992), BoxCenterWorld(new Vec2i(23, 15)));
+    }
+
+    /// <summary>
+    /// AC 2: GridRenderer source pin (SceneBindingTests pattern — text parse, no
+    /// Godot instantiation): the ground build swaps QuadMesh for BoxMesh and
+    /// references ExtrusionDepth; TransformFormat = ... Transform3D is kept
+    /// (MultiMesh 3D-transform trap); CustomAabb min.Y ≤ −16 so the fat AABB
+    /// covers the extruded y extent [−16, 0] (golden GREEN value −80).
+    /// Currently red: GridRenderer still builds a QuadMesh with no ExtrusionDepth.
+    /// </summary>
+    [Fact]
+    public void GridRenderer_ExtrudedBoxBuild()
+    {
+        string code = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Bloomfall.Game", "View", "GridRenderer.cs"));
+
+        Assert.Contains("BoxMesh", code);
+        Assert.Contains("ExtrusionDepth", code);
+
+        Match format = Regex.Match(code, @"\bTransformFormat\b\s*=\s*[\w.]*Transform3D");
+        Assert.True(format.Success, "GridRenderer.cs lost 'TransformFormat = ... Transform3D'");
+
+        Match aabb = Regex.Match(code, @"CustomAabb\s*=\s*new Aabb\(\s*new Vector3\(([^)]*)\)");
+        Assert.True(aabb.Success, "GridRenderer.cs has no 'CustomAabb = new Aabb(new Vector3(min, size))' construction");
+        Match[] nums = Regex.Matches(aabb.Groups[1].Value, @"-?\d+(?:\.\d+)?").Cast<Match>().ToArray();
+        Assert.True(nums.Length >= 3, $"CustomAabb min needs 3 components, got '{aabb.Groups[1].Value}'");
+        float minY = float.Parse(nums[1].Value, CultureInfo.InvariantCulture);
+        Assert.True(minY <= -16f,
+            $"CustomAabb min.Y must be ≤ −16 to cover the extruded y extent [−16, 0], got {minY}");
     }
 
     /// <summary>

@@ -1,0 +1,27 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Game -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/bin/Debug/Bloomfall.Game.dll
+  Bloomfall.Game.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.04]   Discovering: Bloomfall.Game.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Bloomfall.Game.Tests
+[xUnit.net 00:00:00.07]   Starting:    Bloomfall.Game.Tests
+[xUnit.net 00:00:00.17]   Finished:    Bloomfall.Game.Tests
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.KindPrecedence_HeartwoodVentRootLaneBase [9 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.ExtrusionDepth_Pinned16_QuarterTile [1 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.GridRenderer_PinsNode3DMultiMesh [10 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.FeatureKinds_GoldenPins [27 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.GridRenderer_ExtrudedBoxBuild [1 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.Build_Produces384Cells_RowMajor [< 1 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.BoxGeometry_TopFaceAtZero_ExtrudesDownward [< 1 ms]
+  Passed Bloomfall.Game.Tests.GridMeshLayoutTests.KindCounts_GoldenMap [4 ms]
+
+Test Run Successful.
+Total tests: 8
+     Passed: 8
+ Total time: 0,6247 Seconds
+exit=0

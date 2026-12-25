@@ -10,9 +10,9 @@ namespace Bloomfall.Game.View;
 /// no RNG, no allocation, no scene tree. Tile size 64 px is the only
 /// presentation constant (impl-plan Cycle 2) — every game number stays in
 /// data/. M3a-003-25d Cycle 1: 3D XZ-plane API (ground at y = 0, 1 world unit
-/// = 1 legacy px), ortho fit from the pinned 60°-from-vertical pitch, and
-/// exact screen picking (float trig is view projection only — pinned 60°/30°
-/// geometry, not rule code).
+/// = 1 legacy px), ortho fit from the pinned pitch, and exact screen picking
+/// (float trig is view projection only — pinned geometry, not rule code).
+/// M3a-007 Cycle 1 re-pin: pitch 50° from vertical (elevation 40°), yaw 10°.
 /// </summary>
 public static class ViewMath
 {
@@ -20,11 +20,17 @@ public static class ViewMath
     public const float TileSizePx = 64f;
 
     /// <summary>
-    /// Camera pitch in degrees from vertical (nadir): 60° → camera elevation
-    /// 30° above horizon → Godot `rotation_degrees.X = -30` (pinned convention,
-    /// step 3 gotcha 1 — do not re-derive).
+    /// Camera pitch in degrees from vertical (nadir): 50° → camera elevation
+    /// 40° above horizon → Godot `rotation_degrees.X = -40` (M3a-007 re-pin,
+    /// pitch 60° → 50°; do not re-derive).
     /// </summary>
-    public const float PitchDegreesFromVertical = 60f;
+    public const float PitchDegreesFromVertical = 50f;
+
+    /// <summary>
+    /// Camera yaw in degrees around world Y (M3a-007 re-pin — new constant;
+    /// the old pinned geometry was yaw 0).
+    /// </summary>
+    public const float YawDegrees = 10f;
 
     /// <summary>Camera distance from the grid center along the pitch axis.</summary>
     public const float CameraDistance = 2000f;
@@ -42,11 +48,27 @@ public static class ViewMath
     /// </summary>
     public sealed record OrthoFit(float Size, Vector3 CameraPosition, Vector2 ViewportSize);
 
-    // Pinned pitch geometry (do not re-derive): elevation = 90° − pitch = 30°,
-    // sin30° = 0.5, cos30° = √3/2 ≈ 0.8660254.
+    // Pinned pitch/yaw geometry (do not re-derive): elevation = 90° − pitch =
+    // 40°, sin40° ≈ 0.6427876, cos40° ≈ 0.7660444; yaw 10°, sin10° ≈ 0.1736482,
+    // cos10° ≈ 0.9848078.
     private const float DegToRad = MathF.PI / 180f;
-    private static float ElevSin => MathF.Sin((90f - PitchDegreesFromVertical) * DegToRad);
-    private static float ElevCos => MathF.Cos((90f - PitchDegreesFromVertical) * DegToRad);
+    private static float SinYaw => MathF.Sin(YawDegrees * DegToRad);
+    private static float CosYaw => MathF.Cos(YawDegrees * DegToRad);
+    private static float SinElev => MathF.Sin((90f - PitchDegreesFromVertical) * DegToRad);
+    private static float CosElev => MathF.Cos((90f - PitchDegreesFromVertical) * DegToRad);
+
+    /// <summary>
+    /// Yaw-aware camera basis at pitch 50°/yaw 10° (elevation 40°), per the
+    /// M3a-007 recorded decisions: forward f = (−sin yaw·cos elev, −sin elev,
+    /// −cos yaw·cos elev) = (−0.133022, −0.642788, −0.754407); right r =
+    /// (cos yaw, 0, −sin yaw) = (0.984808, 0, −0.173648); up u = (−sin yaw·
+    /// sin elev, cos elev, −cos yaw·sin elev) = (−0.111620, 0.766044,
+    /// −0.633022). (Yaw 0 + elev 30° reduces to the old pinned f = (0, −0.5,
+    /// −0.866), r = (1,0,0), u = (0, 0.866, −0.5).)
+    /// </summary>
+    public static Vector3 CameraForward => new(-SinYaw * CosElev, -SinElev, -CosYaw * CosElev);
+    public static Vector3 CameraRight => new(CosYaw, 0f, -SinYaw);
+    public static Vector3 CameraUp => new(-SinYaw * SinElev, CosElev, -CosYaw * SinElev);
 
     /// <summary>World-space center of a tile: (tile + ½) × 64 px.</summary>
     public static Vector2 TileCenter(Vec2i tile) =>
@@ -101,55 +123,61 @@ public static class ViewMath
         WorldFromTilePx(EnemyRenderPosition(tile, nextTile, progress, speedTilesPerSec, alpha));
 
     /// <summary>
-    /// Ortho camera fit for the grid: `Size` is Godot 4.8 `Camera3D` ortho
-    /// `size` = FULL viewport height in world units (BUG-01 loop-1 re-pin —
-    /// the old code computed it as half-height, rendering at 2× the pick
-    /// mapping). Width binds when gridWidthPx·margin/aspect exceeds the
-    /// foreshortened grid height gridHeightPx·sin(elevation) = 1024·sin30° = 512
-    /// (golden: width term 1536·1.1/(16/9) = 950.4 beats height term
-    /// 512·1.1 = 563.2); the camera sits CameraDistance along the pitch axis
-    /// from the grid center — unchanged by the re-pin.
+    /// Ortho camera fit for the grid (M3a-007 re-pin, pitch 50°/yaw 10°):
+    /// `Size` is Godot 4.8 `Camera3D` ortho `size` = FULL viewport height in
+    /// world units (BUG-01 loop-1 re-pin — full-height convention kept). Yaw
+    /// rotates the grid extents: widthExtent = w·|cos yaw| + h·|sin yaw| =
+    /// 1536·cos10° + 1024·sin10° = 1690.480; heightExtent = (w·|sin yaw| +
+    /// h·|cos yaw|)·sin(elev) = (1536·sin10° + 1024·cos10°)·sin40° = 819.663.
+    /// Width term 1690.480·1.1/(16/9) = 1045.985 beats height term
+    /// 819.663·1.1 = 901.629 — width still binds at the golden fit. The
+    /// camera sits CameraDistance along the pitched/yawed axis from the grid
+    /// center: (w/2 + D·sin yaw·cos elev, D·sin elev, h/2 + D·cos yaw·cos
+    /// elev) = (1034.044, 1285.575, 2020.813) at the golden grid.
     /// </summary>
     public static OrthoFit FitCamera(int gridWidthPx, int gridHeightPx, Vector2 viewportPx, float margin = FitMargin)
     {
         float aspect = viewportPx.X / viewportPx.Y;
-        float projectedHeight = gridHeightPx * ElevSin;   // pitch foreshortens the Z extent
-        float size = Math.Max(gridWidthPx * margin / aspect, projectedHeight * margin);
+        float widthExtent = gridWidthPx * MathF.Abs(CosYaw) + gridHeightPx * MathF.Abs(SinYaw);
+        float heightExtent = (gridWidthPx * MathF.Abs(SinYaw) + gridHeightPx * MathF.Abs(CosYaw)) * SinElev;
+        float size = Math.Max(widthExtent * margin / aspect, heightExtent * margin);
         Vector3 cameraPosition = new(
-            gridWidthPx * 0.5f,
-            CameraDistance * ElevSin,
-            gridHeightPx * 0.5f + CameraDistance * ElevCos);
+            gridWidthPx * 0.5f + CameraDistance * SinYaw * CosElev,
+            CameraDistance * SinElev,
+            gridHeightPx * 0.5f + CameraDistance * CosYaw * CosElev);
         return new OrthoFit(size, cameraPosition, viewportPx);
     }
 
     /// <summary>
-    /// World → screen px for a yaw-0 camera at elevation `90° − pitch`:
-    /// right = (1,0,0), up = (0, cos elev, −sin elev), forward = (0, −sin elev,
-    /// −cos elev); v = world − CameraPosition; ndc from screen px (y down),
-    /// ortho half-extents under full-height `Size`: halfH = Size/2 (vertical)
-    /// and halfW = Size·aspect/2 (horizontal) — BUG-01 loop-1. At the golden
-    /// fit these equal the old half-height numbers (halfW 844.8 = old
-    /// 475.2·16/9, halfH 475.2 = old Size), so screen mapping is unchanged.
+    /// World → screen px (M3a-007 Cycle 2 yaw-aware form): v = world −
+    /// CameraPosition; screenX = W/2 + (v·CameraRight)/halfW·W/2 and
+    /// screenY = H/2 − (v·CameraUp)/halfH·H/2, with the ortho half-extents
+    /// under full-height `Size`: halfH = Size/2 (vertical) and halfW =
+    /// Size·aspect/2 (horizontal) — BUG-01 loop-1. At the golden fit (Size
+    /// 1045.985 @ 1152×648) these are halfW 929.764 / halfH 522.992; yaw
+    /// 10° makes the per-row x drift nonzero (tile pitch (1,0)−(0,0) =
+    /// (39.05, 4.43) px, (0,1)−(0,0) = (−6.88, 25.11) px).
     /// </summary>
     public static Vector2 WorldToScreen(Vector3 world, OrthoFit fit)
     {
         Vector3 v = world - fit.CameraPosition;
-        float upDot = v.Y * ElevCos - v.Z * ElevSin;      // v·up (right·v = v.X)
         float aspect = fit.ViewportSize.X / fit.ViewportSize.Y;
         float halfW = fit.Size * aspect * 0.5f;
         float halfH = fit.Size * 0.5f;
-        float screenX = fit.ViewportSize.X * 0.5f + v.X / halfW * fit.ViewportSize.X * 0.5f;
-        float screenY = fit.ViewportSize.Y * 0.5f - upDot / halfH * fit.ViewportSize.Y * 0.5f;
+        float screenX = fit.ViewportSize.X * 0.5f + v.Dot(CameraRight) / halfW * fit.ViewportSize.X * 0.5f;
+        float screenY = fit.ViewportSize.Y * 0.5f - v.Dot(CameraUp) / halfH * fit.ViewportSize.Y * 0.5f;
         return new Vector2(screenX, screenY);
     }
 
     /// <summary>
-    /// Screen px → tile (AC 6): ortho unprojection — ndc from screen px, ray
-    /// origin on the near plane (CameraPosition + right·(ndcX·halfW) +
-    /// up·(ndcY·halfH) with half-extents halfW = Size·aspect/2,
-    /// halfH = Size/2 under full-height `Size` — BUG-01 loop-1, numbers
-    /// unchanged), direction = camera forward; delegated to
-    /// <see cref="TileFromRay"/> for the y = 0 plane intersection.
+    /// Screen px → tile (AC 6): ortho unprojection in the yaw-aware basis
+    /// (M3a-007 Cycle 2) — ndc from screen px, ray origin on the near plane
+    /// (CameraPosition + CameraRight·(ndcX·halfW) + CameraUp·(ndcY·halfH)
+    /// with half-extents halfW = Size·aspect/2, halfH = Size/2 under
+    /// full-height `Size` — BUG-01 loop-1), direction = <see
+    /// cref="CameraForward"/>; delegated to <see cref="TileFromRay"/> for
+    /// the y = 0 plane intersection (plane intersection is pitch/yaw-
+    /// agnostic — only dir.Y matters).
     /// </summary>
     public static Vec2i TileFromScreen(Vector2 screenPx, OrthoFit fit)
     {
@@ -159,9 +187,9 @@ public static class ViewMath
         float halfW = fit.Size * aspect * 0.5f;
         float halfH = fit.Size * 0.5f;
         Vector3 origin = fit.CameraPosition
-            + new Vector3(ndcX * halfW, 0f, 0f)
-            + new Vector3(0f, ndcY * halfH * ElevCos, -ndcY * halfH * ElevSin);
-        return TileFromRay(origin, new Vector3(0f, -ElevSin, -ElevCos));
+            + CameraRight * (ndcX * halfW)
+            + CameraUp * (ndcY * halfH);
+        return TileFromRay(origin, CameraForward);
     }
 
     /// <summary>

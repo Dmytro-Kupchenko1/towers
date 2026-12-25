@@ -121,35 +121,48 @@ public class ViewMathTests
     }
 
     [Fact]
+    public void PitchAndYaw_RePinned()
+    {
+        // M3a-007 Cycle 1 re-pin (AC 4): pitch 50° from vertical (nadir) →
+        // camera elevation 40° above horizon; yaw 10° is a NEW constant
+        // (RED: constant does not exist yet, and pitch is still 60°).
+        // CameraDistance and the 64 px tile footprint are unchanged.
+        Assert.Equal(50f, ViewMath.PitchDegreesFromVertical);
+        Assert.Equal(10f, ViewMath.YawDegrees);
+        Assert.Equal(2000f, ViewMath.CameraDistance);
+        Assert.Equal(64f, ViewMath.TileSizePx);
+    }
+
+    [Fact]
     public void OrthoFit_WidthBinds_At1152x648()
     {
         // Golden 24×16 grid = 1536×1024 px at 64 px/tile, viewport 1152×648.
-        // Pitch convention (step 3 gotcha 1, pinned): 60° from vertical (nadir)
-        // → camera 30° above horizon → Godot rotation_degrees.X = −30.
-        // BUG-01 fix (loop-1): Godot 4.8 Camera3D ortho `size` = FULL viewport
-        // height in world units (not half). Width term 1536·1.1/(16/9) = 950.4
-        // beats height term 1024·sin30°·1.1 = 512·1.1 = 563.2 — width binds.
-        Assert.Equal(60f, ViewMath.PitchDegreesFromVertical);
+        // M3a-007 Cycle 1 re-pin: pitch 50° from vertical (elevation 40°),
+        // yaw 10°. Rotated extents: widthExtent = 1536·cos10° + 1024·sin10°
+        // = 1690.480; width term 1690.480·1.1/(16/9) = 1045.985 beats height
+        // term 819.663·1.1 = 901.63 — width binds (full-height convention,
+        // BUG-01 loop-1 kept).
         Assert.Equal(2000f, ViewMath.CameraDistance);
         var fit = ViewMath.FitCamera(1536, 1024, new Vector2(1152, 648), 1.1f);
-        Assert.True(Math.Abs(950.4f - fit.Size) <= TolerancePx,
-            $"expected Size 950.4 ±{TolerancePx}, got {fit.Size}");
-        // Camera = grid center + CameraDistance·(0, sin30°, cos30°):
-        // (768, 1000, 512 + 2000·cos30° ≈ 2244.05) — unchanged by the fix.
-        AssertClose3(new Vector3(768, 1000, 2244.05f), fit.CameraPosition);
+        Assert.True(Math.Abs(1045.985f - fit.Size) <= TolerancePx,
+            $"expected Size 1045.985 ±{TolerancePx}, got {fit.Size}");
+        // Camera = grid center + D·(sin yaw·cos elev, sin elev, cos yaw·cos elev):
+        // (768 + 2000·sin10°·cos40°, 2000·sin40°, 512 + 2000·cos10°·cos40°)
+        // = (768 + 266.044, 1285.575, 512 + 1508.813) = (1034.044, 1285.575, 2020.813).
+        AssertClose3(new Vector3(1034.044f, 1285.575f, 2020.813f), fit.CameraPosition);
         Assert.Equal(new Vector2(1152, 648), fit.ViewportSize);
     }
 
     [Fact]
     public void OrthoFit_Resize_RecomputesSize()
     {
-        // Viewport (800, 600): width term 1536·1.1/(4/3) = 1267.2 still binds
-        // (full-height semantics, BUG-01 fix); camera position unchanged;
-        // ViewportSize carried on the fit.
+        // Viewport (800, 600): width term 1690.480·1.1/(4/3) = 1394.646 still
+        // binds (full-height semantics, BUG-01 fix); camera position unchanged
+        // (viewport-independent); ViewportSize carried on the fit.
         var fit = ViewMath.FitCamera(1536, 1024, new Vector2(800, 600), 1.1f);
-        Assert.True(Math.Abs(1267.2f - fit.Size) <= TolerancePx,
-            $"expected Size 1267.2 ±{TolerancePx}, got {fit.Size}");
-        AssertClose3(new Vector3(768, 1000, 2244.05f), fit.CameraPosition);
+        Assert.True(Math.Abs(1394.646f - fit.Size) <= TolerancePx,
+            $"expected Size 1394.646 ±{TolerancePx}, got {fit.Size}");
+        AssertClose3(new Vector3(1034.044f, 1285.575f, 2020.813f), fit.CameraPosition);
         Assert.Equal(new Vector2(800, 600), fit.ViewportSize);
     }
 
@@ -157,73 +170,89 @@ public class ViewMathTests
     public void OrthoFit_FullHeightSemantics_GodotConvention()
     {
         // BUG-01 (QA TC-10, loop-1): Godot 4.8 Camera3D orthographic `size` is
-        // the FULL viewport height in world units. ViewMath treated it as
-        // half-height, so Godot rendered at 2× the pick mapping (648/475.2 =
-        // 1.3635 px/unit vs the pick's 0.6818), the grid overflowed the
-        // viewport, tile (0,0) rendered off-screen at (−461,−23) and both
-        // vents were off-screen. Fix: Size = full-height world extent.
+        // the FULL viewport height in world units — full-height semantics kept
+        // through the M3a-007 pitch-50°/yaw-10° re-pin. (Tile-pitch and
+        // corner/vent on-screen assertions move to Cycle 2's
+        // WorldToScreen_YawAware_TilePitchAndCorners with yaw-aware numbers.)
         var fit = ViewMath.FitCamera(1536, 1024, new Vector2(1152, 648), 1.1f);
 
         // Fix invariant: full-height Size at the golden fit (width term
-        // 1536·1.1/(16/9) = 950.4 beats height term 512·1.1 = 563.2).
-        Assert.True(Math.Abs(950.4f - fit.Size) <= TolerancePx,
-            $"expected full-height Size 950.4 ±{TolerancePx}, got {fit.Size}");
+        // 1690.480·1.1/(16/9) = 1045.985 beats height term 819.663·1.1 = 901.63).
+        Assert.True(Math.Abs(1045.985f - fit.Size) <= TolerancePx,
+            $"expected full-height Size 1045.985 ±{TolerancePx}, got {fit.Size}");
 
         // Godot render-consistency: px/unit as Godot renders it (viewportH px
         // span Size world units) must equal ViewMath's horizontal px/unit
         // (viewportW px span 2·halfW = Size·aspect) — at the golden fit both
-        // are 0.68182 (= 648/950.4 = 576/844.8).
+        // are 0.61951 (= 648/1045.985).
         float aspect = fit.ViewportSize.X / fit.ViewportSize.Y;
         float godotPxPerUnit = fit.ViewportSize.Y / fit.Size;
         float viewMathPxPerUnit = fit.ViewportSize.X / (fit.Size * aspect);
         Assert.True(Math.Abs(godotPxPerUnit - viewMathPxPerUnit) <= 0.001f,
             $"Godot px/unit {godotPxPerUnit} != ViewMath px/unit {viewMathPxPerUnit}");
-        Assert.True(Math.Abs(0.68182f - godotPxPerUnit) <= 0.001f,
-            $"expected px/unit 0.68182 (648/950.4), got {godotPxPerUnit}");
-
-        // Tile pitch on screen at the golden fit: x = 64·0.68182 = 43.636 px
-        // per tile column; y = 64·sin30°·0.68182 = 21.818 px per tile row.
-        Vector2 s00 = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(0, 0)), fit);
-        Vector2 s10 = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(1, 0)), fit);
-        Vector2 s01 = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(0, 1)), fit);
-        Vector2 s11 = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(1, 1)), fit);
-        // (1,0)−(0,0) differs only in world X (same y=0, z=32): pure x pitch.
-        Assert.True(Math.Abs((s10.X - s00.X) - 43.636f) <= 0.05f &&
-                    Math.Abs((s10.Y - s00.Y) - 0f) <= 0.05f,
-            $"x pitch (1,0)−(0,0) expected (43.636, 0) ±0.05, got ({s10.X - s00.X}, {s10.Y - s00.Y})");
-        // (0,1)−(0,0) differs only in world Z: pure y pitch (yaw 0 → no x drift).
-        Assert.True(Math.Abs((s01.X - s00.X) - 0f) <= 0.05f &&
-                    Math.Abs((s01.Y - s00.Y) - 21.818f) <= 0.05f,
-            $"y pitch (0,1)−(0,0) expected (0, 21.818) ±0.05, got ({s01.X - s00.X}, {s01.Y - s00.Y})");
-        // Diagonal carries both pitches (the dispatch's literal (43.636, 21.818)).
-        Assert.True(Math.Abs((s11.X - s00.X) - 43.636f) <= 0.05f &&
-                    Math.Abs((s11.Y - s00.Y) - 21.818f) <= 0.05f,
-            $"diagonal (1,1)−(0,0) expected (43.636, 21.818) ±0.05, got ({s11.X - s00.X}, {s11.Y - s00.Y})");
-
-        // Grid corners on-screen at the golden fit: (0,0) ≈ (74.2, 160.4),
-        // (23,15) ≈ (1077.8, 487.6) — both inside 1152×648.
-        Vector2 sCornerMax = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(23, 15)), fit);
-        Assert.True(s00.X > 0 && s00.X < 1152 && s00.Y > 0 && s00.Y < 648,
-            $"corner (0,0) off-screen: {s00}");
-        Assert.True(sCornerMax.X > 0 && sCornerMax.X < 1152 && sCornerMax.Y > 0 && sCornerMax.Y < 648,
-            $"corner (23,15) off-screen: {sCornerMax}");
-
-        // Both vents on-screen (BUG-01: they rendered off-screen).
-        Vector2 sVentNorth = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(12, 0)), fit);
-        Vector2 sVentEast = ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(23, 8)), fit);
-        Assert.True(sVentNorth.X > 0 && sVentNorth.X < 1152 && sVentNorth.Y > 0 && sVentNorth.Y < 648,
-            $"vent_north (12,0) off-screen: {sVentNorth}");
-        Assert.True(sVentEast.X > 0 && sVentEast.X < 1152 && sVentEast.Y > 0 && sVentEast.Y < 648,
-            $"vent_east (23,8) off-screen: {sVentEast}");
+        Assert.True(Math.Abs(0.61951f - godotPxPerUnit) <= 0.001f,
+            $"expected px/unit 0.61951 (648/1045.985), got {godotPxPerUnit}");
 
         // Height-binding discriminator (clean convention split): narrow+tall
-        // grid 800×4000 → projected height 4000·sin30° = 2000. Full-height
-        // semantics: height term = 2000·1.1 = 2200 binds (width term
-        // 800·1.1/(16/9) = 495). Old half-height semantics would give
-        // 2000·1.1/2 = 1100.
+        // grid 800×4000 → widthExtent = 800·cos10° + 4000·sin10° = 1482.439,
+        // heightExtent = (800·sin10° + 4000·cos10°)·sin40° = 2621.38.
+        // Full-height semantics: height term 2621.38·1.1 = 2883.52 binds
+        // (width term 1482.439·1.1/(16/9) = 917.26). Old half-height
+        // semantics would give 2883.52/2 = 1441.76.
         var tallFit = ViewMath.FitCamera(800, 4000, new Vector2(1152, 648), 1.1f);
-        Assert.True(Math.Abs(2200f - tallFit.Size) <= TolerancePx,
-            $"expected height-binding Size 2200 ±{TolerancePx} (full-height), got {tallFit.Size}");
+        Assert.True(Math.Abs(2883.52f - tallFit.Size) <= TolerancePx,
+            $"expected height-binding Size 2883.52 ±{TolerancePx} (full-height), got {tallFit.Size}");
+    }
+
+    [Fact]
+    public void WorldToScreen_YawAware_TilePitchAndCorners()
+    {
+        // M3a-007 Cycle 2 (AC 4): yaw-aware WorldToScreen at the golden fit —
+        // pitch 50°/yaw 10° (elev 40°), Size 1045.985 @ 1152×648 (halfW
+        // 929.764 / halfH 522.992), camera (1034.044, 1285.575, 2020.813).
+        // RED until Cycle 2: Cycle 1 kept the old yaw-0 scalar structure, so
+        // tile pitch (1,0) has zero y drift ((39.65, 0) vs (39.05, 4.43)),
+        // (0,1) has zero x drift ((0, 25.49) vs (−6.88, 25.11)), and corner
+        // (0,0) lands off-screen at x ≈ −44.8 instead of (178.6, 84.9).
+        // Corner/vent on-screen block moved here from
+        // OrthoFit_FullHeightSemantics_GodotConvention (Cycle 1).
+        var fit = ViewMath.FitCamera(1536, 1024, new Vector2(1152, 648), 1.1f);
+        Vector2 S(int x, int y) => ViewMath.WorldToScreen(ViewMath.TileCenterWorld(new Vec2i(x, y)), fit);
+
+        Vector2 s00 = S(0, 0), s10 = S(1, 0), s01 = S(0, 1), s11 = S(1, 1);
+
+        // Tile pitch on screen ±0.05 px: yaw 10° makes the per-row x drift
+        // nonzero (replaces the old "no y drift" assertion).
+        Assert.True(Math.Abs(39.05f - (s10.X - s00.X)) <= 0.05f &&
+                    Math.Abs(4.43f - (s10.Y - s00.Y)) <= 0.05f,
+            $"tile pitch (1,0)−(0,0) expected (39.05, 4.43) ±0.05, got ({s10.X - s00.X}, {s10.Y - s00.Y})");
+        Assert.True(Math.Abs(-6.88f - (s01.X - s00.X)) <= 0.05f &&
+                    Math.Abs(25.11f - (s01.Y - s00.Y)) <= 0.05f,
+            $"tile pitch (0,1)−(0,0) expected (-6.88, 25.11) ±0.05, got ({s01.X - s00.X}, {s01.Y - s00.Y})");
+        Assert.True(Math.Abs(32.16f - (s11.X - s00.X)) <= 0.05f &&
+                    Math.Abs(29.52f - (s11.Y - s00.Y)) <= 0.05f,
+            $"tile pitch diagonal (1,1)−(0,0) expected (32.16, 29.52) ±0.05, got ({s11.X - s00.X}, {s11.Y - s00.Y})");
+
+        // Corner pins ±0.1 px (evaluator-recomputed; plan says "≈").
+        AssertCornerPin(s00, 178.6f, 84.9f);
+        AssertCornerPin(S(23, 0), 1076.7f, 186.7f);
+        AssertCornerPin(S(0, 15), 75.3f, 461.3f);
+        AssertCornerPin(S(23, 15), 973.4f, 563.1f);
+
+        // All four corners + vents on-screen inside 1152×648 (old yaw-0 fit
+        // puts corner (0,0) at x ≈ −44.8, off-screen).
+        Vector2[] onScreen = { s00, S(23, 0), S(0, 15), S(23, 15), S(12, 0), S(23, 8) };
+        foreach (Vector2 p in onScreen)
+        {
+            Assert.True(p.X >= 0f && p.X <= 1152f && p.Y >= 0f && p.Y <= 648f,
+                $"screen point ({p.X}, {p.Y}) outside 1152×648 viewport");
+        }
+    }
+
+    private static void AssertCornerPin(Vector2 actual, float expectedX, float expectedY)
+    {
+        Assert.True(Math.Abs(expectedX - actual.X) <= 0.1f && Math.Abs(expectedY - actual.Y) <= 0.1f,
+            $"expected corner ({expectedX}, {expectedY}) ±0.1, got ({actual.X}, {actual.Y})");
     }
 
     [Fact]
@@ -276,6 +305,39 @@ public class ViewMathTests
         // Parallel ray (dir.Y == 0) → sentinel, no intersection.
         Assert.Equal(new Vec2i(-99999, -99999), ViewMath.TileFromRay(
             new Vector3(0, 100, 0), new Vector3(1, 0, 0)));
+    }
+
+    [Fact]
+    public void TileFromRay_PinnedOblique_FromNewCamera()
+    {
+        // M3a-007 Cycle 2: oblique ray pins from the NEW camera (1034.044,
+        // 1285.575, 2020.813) at pitch 50°/yaw 10°. TileFromRay is
+        // camera-agnostic and unchanged, so these pins compute correctly
+        // already (float32: oblique 1 hits (768.0001, 0, 512.0002) → tile
+        // (12, 8); oblique 2 hits (1503.999, 0, 991.999) → tile (23, 15)).
+        Vector3 cam = new(1034.044f, 1285.575f, 2020.813f);
+
+        // Straight-down ray at x=800, z=96 → hits y=0 at (800, 0, 96) →
+        // tile (floor(800/64), floor(96/64)) = (12, 1) (kept).
+        Assert.Equal(new Vec2i(12, 1), ViewMath.TileFromRay(
+            new Vector3(800, 100, 96), new Vector3(0, -1, 0)));
+
+        // Oblique along camera forward f = (−sin10°·cos40°, −sin40°,
+        // −cos10°·cos40°) ≈ (−0.133022, −0.642788, −0.754407):
+        // t = 1285.575/0.642788 ≈ 2000 → hit ≈ (768, 0, 512) → tile
+        // (12, 8) = heartwood.
+        Assert.Equal(new Vec2i(12, 8), ViewMath.TileFromRay(
+            cam, new Vector3(-0.133022f, -0.642788f, -0.754407f)));
+
+        // Oblique toward the far corner (23, 15): dir (0.274457,
+        // −0.750785, −0.600835), t = 1285.575/0.750785 ≈ 1712.31 → hit ≈
+        // (1504, 0, 992) → tile (23, 15).
+        Assert.Equal(new Vec2i(23, 15), ViewMath.TileFromRay(
+            cam, new Vector3(0.274457f, -0.750785f, -0.600835f)));
+
+        // Parallel ray (dir.Y == 0 — camera-right is horizontal) → sentinel.
+        Assert.Equal(new Vec2i(-99999, -99999), ViewMath.TileFromRay(
+            cam, new Vector3(0.984808f, 0f, -0.173648f)));
     }
 
     [Fact]

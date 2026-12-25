@@ -1,0 +1,30 @@
+=== TC-05: AC5 gate sweep (2026-12-25 14:34) ===
+
+--- build ---
+    0 Error(s)
+
+Time Elapsed 00:00:04.65
+build exit=0
+
+--- Sim suite ---
+Passed!  - Failed:     0, Passed:   309, Skipped:     0, Total:   309, Duration: 310 ms - Bloomfall.Sim.Tests.dll (net8.0)
+sim exit=0
+
+--- Game suite ---
+Passed!  - Failed:     0, Passed:   129, Skipped:     0, Total:   129, Duration: 77 ms - Bloomfall.Game.Tests.dll (net10.0)
+game exit=0
+
+--- Tool suite ---
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 57 ms - Bloomfall.Tool.Tests.dll (net8.0)
+tool exit=0
+
+--- sim diff (must be empty) ---
+sim-diff-end
+
+--- smoke (TC-03b reused, log in TC-03.smoke.log) ---
+5
+0
+
+--- build warnings recheck ---
+    0 Warning(s)
+    0 Error(s)

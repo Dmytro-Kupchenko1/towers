@@ -1,0 +1,21 @@
+TC-06 PIL probes (v2) — /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/M3a-007-25d-depth-pass/evidence/TC-06.png (1152x648)
+ViewMath port: Size=1045.985 (pin 1045.985), camera=(1034.044,1285.575,2020.813) (pin 1034.044,1285.575,2020.813), halfW=929.764 halfH=522.992
+(b) PNG dimensions: 1152x648 -> PASS (expect exactly 1152x648)
+(c) lane_north(12,2)(633,188)=(95, 83, 43) vs base(13,2)(672,193)=(107, 87, 60) diff=17 -> PASS (need >=8)
+(c) lane_north(12,1)(640,163)=(95, 83, 43) vs base(11,1)(601,159)=(107, 87, 61) diff=18 -> PASS (need >=8)
+(c) lane_east(15,8)(709,352)=(118, 94, 66) vs base(15,9)(702,377)=(107, 86, 60) diff=11 -> PASS (need >=8)
+(c) lane_east(14,8)(670,348)=(118, 94, 66) vs base(14,9)(663,373)=(107, 86, 60) diff=11 -> PASS (need >=8)
+(c) worst lane-vs-base diff = 11 -> PASS (criterion >=8/255 any channel)
+(c+) heartwood(12,8)(592, 339)=(182, 218, 120) vs base(14,9)(663, 373)=(107, 86, 60) diff=132
+bg(5,5) = (11, 13, 22) (expect ~(11,13,22) +/- SSAO dither)
+(d) x=300: board band rows 85..499; top sub-band 86..498 (max lum 85.0, sample @91=(107, 87, 61)); side strip rows 499..499 mid=(70, 80, 67) (lum 72.3 < 85.0); bg from row 500 = (12, 17, 15)
+(d) ordered bands base-top -> darker side strip -> bg: PASS
+(e) corner (0, 0): proj=(179,85) pin=(178.6,84.9) pixel=(107, 87, 61) near_bg=False -> PASS
+(e) corner (23, 0): proj=(1077,187) pin=(1076.7,186.7) pixel=(107, 87, 61) near_bg=False -> PASS
+(e) corner (0, 15): proj=(75,461) pin=(75.3,461.3) pixel=(107, 86, 60) near_bg=False -> PASS
+(e) corner (23, 15): proj=(973,563) pin=(973.4,563.1) pixel=(107, 86, 60) near_bg=False -> PASS
+(e) top-edge samples (warm-board filter): [(250, 79), (450, 102), (650, 124), (850, 147), (1050, 170)]
+(e) top-edge slope = 0.1135 (expect ~0.1134 +/-0.05; board north edge is parallel to the tile-center corner line, offset up ~14px) -> PASS
+(f) region march-lane (627,213)+/-30: 108 non-ground pixels, 104 grayish sprite-like (first non-ground: [(597, 240, (122, 105, 93)), (598, 240, (123, 105, 93)), (599, 240, (110, 116, 119))]; first gray: [(599, 240, (110, 116, 119)), (600, 240, (112, 115, 119)), (601, 240, (110, 114, 118))]) -> PASS
+(f) region bulb tile (11,8)+/-25: 1547 non-ground pixels, 0 grayish sprite-like (first non-ground: [(540, 309, (155, 107, 63)), (541, 309, (170, 128, 76)), (542, 309, (200, 174, 121))]; first gray: []) -> PASS
+(f) totals: 1655 non-ground / 104 grayish sprite pixels -> PASS

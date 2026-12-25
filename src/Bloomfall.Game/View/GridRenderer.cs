@@ -28,14 +28,21 @@ public sealed class GridFeatureLayout
 /// <see cref="GridFeatureLayout"/> into one <see cref="GridMeshCell"/> per
 /// tile — index = y·Width + x — with feature-kind precedence
 /// Heartwood &gt; Vent &gt; RootNode &gt; Lane &gt; Base (the golden map has
-/// no overlaps; precedence is defensive). Zero Godot types — the MultiMesh
-/// ground builder consumes it (ViewMath/GridFeatureLayout pure-core pattern).
+/// no overlaps; precedence is defensive). Zero Godot node types (only the
+/// Vector3 struct for box geometry) — the MultiMesh ground builder consumes
+/// it (ViewMath/GridFeatureLayout pure-core pattern).
 /// </summary>
 public static class GridMeshLayout
 {
     public enum TileFeatureKind { Base, Lane, Vent, RootNode, Heartwood }
 
     public sealed record GridMeshCell(Vec2i Tile, TileFeatureKind Kind);
+
+    /// <summary>
+    /// M3a-007-25d Cycle 3 (AC 2): ground boxes extrude downward from the
+    /// top face — the depth is ¼ of the 64 px tile pitch.
+    /// </summary>
+    public const float ExtrusionDepth = 16f;
 
     /// <summary>Row-major cell list (index = y·Width + x), precedence applied.</summary>
     public static IReadOnlyList<GridMeshCell> Build(GridFeatureLayout layout)
@@ -67,15 +74,31 @@ public static class GridMeshLayout
         }
         return cells;
     }
+
+    /// <summary>
+    /// World-space center of the extruded ground box for <paramref name="tile"/>:
+    /// <see cref="ViewMath.TileCenterWorld"/> with Y = −ExtrusionDepth/2. A
+    /// centered BoxMesh placed here spans y ∈ [−ExtrusionDepth, 0] — the top
+    /// face lands exactly at y = 0 (M3a-007-25d Cycle 3, AC 2).
+    /// </summary>
+    public static Vector3 BoxCenterWorld(Vec2i tile)
+    {
+        Vector3 center = ViewMath.TileCenterWorld(tile);
+        center.Y = -ExtrusionDepth / 2f;
+        return center;
+    }
 }
 
 /// <summary>
-/// Static 3D grid renderer (ARCHITECTURE §2/§7; M3a-003-25d Cycle 3, AC 4):
-/// built once at setup as a single MultiMeshInstance3D — one quad instance
-/// per tile at <see cref="ViewMath.TileCenterWorld"/> (ground y = 0),
-/// per-instance color from the Tile/Lane/Vent/RootNode/Heartwood constants;
-/// feature markers (Vent/RootNode/Heartwood) are lifted above the ground
-/// layer and per-instance scaled (replaces the old _Draw circles/rects:
+/// Static 3D grid renderer (ARCHITECTURE §2/§7; M3a-003-25d Cycle 3, AC 4;
+/// extrusion added M3a-007-25d Cycle 3, AC 2): built once at setup — one
+/// MultiMeshInstance3D per feature kind. Ground kinds (Base/Lane) are
+/// extruded <see cref="BoxMesh"/> instances (TileSize × ExtrusionDepth ×
+/// TileSize, centered) placed via <see cref="GridMeshLayout.BoxCenterWorld"/>:
+/// the box spans y ∈ [−ExtrusionDepth, 0] so the top face lands exactly at
+/// ground y = 0 and extrudes downward. Feature markers (Vent/RootNode/
+/// Heartwood) stay flat quads lifted above the ground layer and
+/// per-instance scaled (replaces the old _Draw circles/rects:
 /// vent 0.8-tile square, root-node 0.6-tile disc, Heartwood 0.9-tile disc).
 /// Placeholder colors; production sprites are M1-004. No per-frame rebuild:
 /// the grid is static for the run.
@@ -88,9 +111,9 @@ public partial class GridRenderer : Node3D
     private static readonly Color RootNodeColor = new(0.30f, 0.42f, 0.25f);
     private static readonly Color HeartwoodColor = new(0.45f, 0.65f, 0.30f);
 
-    // Plan Risk 8 (z-fighting): explicit monotonic y-offsets — ground tiles
-    // at y = 0, feature markers lifted above them; SoilTintView (+2) and
-    // RotTileView (+3) layer above.
+    // Plan Risk 8 (z-fighting): explicit monotonic y-offsets — ground box
+    // top faces at y = 0 (boxes extrude downward), feature markers lifted
+    // above them; SoilTintView (+2) and RotTileView (+3) layer above.
     private const float MarkerLift = 1f;
 
     // Godot 4.8 MultiMeshInstance3D traps found by the cycle-6 GUI run:
@@ -119,6 +142,10 @@ public partial class GridRenderer : Node3D
         GridFeatureLayout layout = BuildLayout(grid);
         IReadOnlyList<GridMeshLayout.GridMeshCell> cells = GridMeshLayout.Build(layout);
 
+        // M3a-007-25d Cycle 3 (AC 2): two meshes — ground kinds (Base/Lane)
+        // render as extruded boxes (BoxMesh is centered: 64 × ExtrusionDepth ×
+        // 64, top face at y = 0); marker kinds keep the flat quad.
+        BoxMesh box = new() { Size = new Vector3(ViewMath.TileSizePx, GridMeshLayout.ExtrusionDepth, ViewMath.TileSizePx) };
         QuadMesh quad = new() { Size = new Vector2(ViewMath.TileSizePx, ViewMath.TileSizePx) };
 
         // Group cells by feature kind — one MultiMeshInstance3D per kind.
@@ -133,18 +160,23 @@ public partial class GridRenderer : Node3D
         foreach ((GridMeshLayout.TileFeatureKind kind, List<GridMeshLayout.GridMeshCell> kindCells) in byKind)
         {
             (Color color, float lift, float scale) = MarkerFor(kind);
+            bool markerKind = kind is GridMeshLayout.TileFeatureKind.Vent
+                or GridMeshLayout.TileFeatureKind.RootNode
+                or GridMeshLayout.TileFeatureKind.Heartwood;
             StandardMaterial3D material = new()
             {
                 AlbedoColor = new Color(color.R * AmbientCompensation, color.G * AmbientCompensation, color.B * AmbientCompensation, 1f),
             };
             MultiMesh multimesh = new()
             {
-                Mesh = quad,
+                Mesh = markerKind ? quad : box,
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
                 InstanceCount = kindCells.Count,
             };
             for (int i = 0; i < kindCells.Count; i++)
-                multimesh.SetInstanceTransform(i, GroundTransform(kindCells[i].Tile, lift, scale));
+                multimesh.SetInstanceTransform(i, markerKind
+                    ? GroundTransform(kindCells[i].Tile, lift, scale)
+                    : BoxTransform(kindCells[i].Tile));
 
             MultiMeshInstance3D instance = new()
             {
@@ -153,13 +185,16 @@ public partial class GridRenderer : Node3D
                 MaterialOverride = material,
             };
             AddChild(instance);
-            // Cycle 6 GUI fix: the flat instance transforms give a degenerate
-            // (y-thickness ~0) MultiMesh AABB, which the pitched ortho frustum
-            // culls by view-depth mid-map; a fat custom AABB keeps the whole
-            // grid in the frustum.
+            // Cycle 6 GUI fix + M3a-007-25d Cycle 3 re-derivation: the flat
+            // instance transforms give a degenerate (y-thickness ~0) MultiMesh
+            // AABB, which the pitched ortho frustum culls by view-depth
+            // mid-map; a fat custom AABB keeps the whole grid in the frustum.
+            // Boxes span y ∈ [−ExtrusionDepth, 0]; min.Y = −(ExtrusionDepth +
+            // 64) = −80 keeps the old fat margin below the boxes (golden:
+            // min (−64, −80, −64), size (1664, 144, 1152)).
             multimesh.CustomAabb = new Aabb(
-                new Vector3(-64f, -64f, -64f),
-                new Vector3(layout.Width * ViewMath.TileSizePx + 128f, 128f, layout.Height * ViewMath.TileSizePx + 128f));
+                new Vector3(-64f, -80f, -64f),
+                new Vector3(layout.Width * ViewMath.TileSizePx + 128f, GridMeshLayout.ExtrusionDepth + 128f, layout.Height * ViewMath.TileSizePx + 128f));
         }
     }
 
@@ -199,10 +234,22 @@ public partial class GridRenderer : Node3D
     };
 
     /// <summary>
-    /// Tile transform for the ground plane: quad rotated −90° about X so it
-    /// lies flat on XZ facing up (local X→world X, local Y→world −Z,
-    /// local Z→world +Y), centered at the tile center, lifted by
-    /// <paramref name="lift"/> and uniformly scaled.
+    /// Tile transform for an extruded ground box (M3a-007-25d Cycle 3):
+    /// BoxMesh axes align with world (no rotation), so identity basis —
+    /// BoxMesh is already TileSize × ExtrusionDepth × TileSize — with origin
+    /// at <see cref="GridMeshLayout.BoxCenterWorld"/> (tile center, Y =
+    /// −ExtrusionDepth/2): the box spans y ∈ [−ExtrusionDepth, 0], top face
+    /// exactly at y = 0.
+    /// </summary>
+    private static Transform3D BoxTransform(Vec2i tile) =>
+        new Transform3D(Basis.Identity, GridMeshLayout.BoxCenterWorld(tile));
+
+    /// <summary>
+    /// Tile transform for a flat marker quad (Vent/RootNode/Heartwood —
+    /// markers keep the flat-quad build in M3a-007-25d Cycle 3): quad
+    /// rotated −90° about X so it lies flat on XZ facing up (local X→world
+    /// X, local Y→world −Z, local Z→world +Y), centered at the tile center,
+    /// lifted by <paramref name="lift"/> and uniformly scaled.
     /// </summary>
     private static Transform3D GroundTransform(Vec2i tile, float lift, float scale)
     {
