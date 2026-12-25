@@ -32,7 +32,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | done | M3-002, M3-004 | sdlc/M3a-004-soloist-minimal-boss | https://github.com/Dmytro-Kupchenko1/towers/pull/21 |
 | M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | done | M3a-003 | — | https://github.com/Dmytro-Kupchenko1/towers/pull/22 |
 | M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | done | — | sdlc/M3a-006-sim-folder-hygiene | https://github.com/Dmytro-Kupchenko1/towers/pull/23 |
-| M3a-007-25d-depth-pass | 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera | in test | M3a-003 | sdlc/M3a-007-25d-depth-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/24 |
+| M3a-007-25d-depth-pass | 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera | done | M3a-003 | sdlc/M3a-007-25d-depth-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/24 |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |
 | M4-003-bench-codex-socket-ui | Graft bench + Codex + socket UI | todo | M4-002 | — | — |
