@@ -1,0 +1,43 @@
+{
+  "Phase": 3,
+  "Wave": 12,
+  "WaveActiveSinceTick": 0,
+  "LastRewardedWave": 12,
+  "Sap": {
+    "Amount": 122
+  },
+  "Compost": {
+    "Amount": 0
+  },
+  "Samples": {
+    "Items": [
+      "thorn",
+      "lure"
+    ]
+  },
+  "FirstKilledTypes": [],
+  "Fertility": {
+    "Value": 0.2
+  },
+  "SapLevel": 43,
+  "Enemies": [],
+  "Organisms": [],
+  "Projectiles": [],
+  "CorpsePiles": [],
+  "RotTiles": [],
+  "FirstRotBloomFired": false,
+  "ToolCooldowns": {
+    "sickle": 0,
+    "prune_shears": 0,
+    "graft_knife": 0,
+    "lantern": 0,
+    "wheelbarrow": 0,
+    "rain_calling": 0,
+    "seed_cache": 0
+  },
+  "CompostFedThisPhase": 0,
+  "OverfeedTriggered": false,
+  "Modifiers": {},
+  "PendingDreamId": "",
+  "DreamChoices": {}
+}

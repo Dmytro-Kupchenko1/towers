@@ -79,9 +79,11 @@ public class EnemyStatsDataTests
         Assert.False(stats["spore_thief"].SoilPoison);
 
         // Soloist: wave-12 boss — tankiest (300 HP), heaviest leak (25),
-        // slowest (1.0 tiles/sec), plain ground (no behaviors until M6).
+        // slowest (1.0 tiles/sec). M3a-004 Cycle 1 flips movement to "boss"
+        // and pins the boss payout flags (IsBoss, death_compost 60,
+        // corpse_members 3); full behaviors land M6.
         Assert.True(stats.ContainsKey("soloist"), "soloist stats missing");
-        Assert.Equal(new EnemyStats(300, 25, 1.0f, "ground"), stats["soloist"]);
+        Assert.Equal(new EnemyStats(300, 25, 1.0f, "boss", false, 0, false, "", "", true, 60, 3), stats["soloist"]);
         Assert.False(stats["soloist"].SoilPoison);
     }
 
@@ -114,9 +116,10 @@ public class EnemyStatsDataTests
         Assert.True(stats["corruptor"].SoilPoison);
         Assert.True(stats["spore_thief"].StealsSlottedOrgan);
 
-        // Soloist stays a plain stat-block until M6 (no behavior keys, no
-        // sample pair in data → defaults).
-        Assert.Equal(new EnemyStats(300, 25, 1.0f, "ground"), stats["soloist"]);
+        // Soloist: M3a-004 Cycle 1 pins movement "boss" + boss flags (IsBoss,
+        // DeathCompost 60, CorpseMembers 3); still no sample pair in data →
+        // defaults. Full behaviors land M6.
+        Assert.Equal(new EnemyStats(300, 25, 1.0f, "boss", false, 0, false, "", "", true, 60, 3), stats["soloist"]);
         Assert.False(stats["soloist"].StealsSlottedOrgan);
         Assert.Equal("", stats["soloist"].PrimarySample);
 

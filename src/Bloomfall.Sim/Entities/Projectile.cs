@@ -38,4 +38,15 @@ public sealed class Projectile
 
     /// <summary>Firing organism's tile (origin for travel/arrival math).</summary>
     public Vec2i OriginTile { get; set; }
+
+    /// <summary>
+    /// M3a-004 Cycle 2 (AC 5, GDD C.1): soloist copy-shot target tile — the
+    /// nearest organism tile at fire time (the soloist's own tile when no
+    /// organisms exist). Copy shots carry the <see cref="TargetEnemyId"/> == 0
+    /// sentinel (enemy Ids start at 1), travel toward this tile, and FIZZLE on
+    /// arrival: organisms have no HP, so the shot deals no damage and is
+    /// released to the pool (the copy's effect is the recorded organ, not a
+    /// hit; organism damage lands M6-001/M7).
+    /// </summary>
+    public Vec2i TargetOrganTile { get; set; }
 }

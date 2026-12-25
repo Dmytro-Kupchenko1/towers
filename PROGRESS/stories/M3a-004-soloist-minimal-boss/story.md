@@ -1,7 +1,9 @@
 ---
 story-key: M3a-004-soloist-minimal-boss
-state: todo
+state: in test
 depends-on: [M3-002-wave-director-twelve-waves, M3-004-enemy-roster-behaviors]
+branch: sdlc/M3a-004-soloist-minimal-boss
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/21
 ---
 
 # User Story: Wave-12 Soloist — minimal viable boss, not a HP sponge

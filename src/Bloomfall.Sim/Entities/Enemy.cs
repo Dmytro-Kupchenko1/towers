@@ -51,11 +51,34 @@ public sealed class Enemy
     public float Progress { get; set; }
 
     /// <summary>
+    /// M3a-004 Cycle 1 (AC 2): boss flag — true for the soloist (loaded from
+    /// data/enemies.json `boss`). Rides RunState.Enemies wholesale (no new
+    /// RunState property); future KnockedBack immunity contract keys off it.
+    /// </summary>
+    public bool IsBoss { get; set; }
+
+    /// <summary>
     /// M3-004 Cycle 5 (AC 5): §6.1 sample carried by a spore thief — set when
     /// it steals the first slot-order organ from a Mature organism; resolves
     /// on kill (rack) or is lost on leak. Null for every other enemy.
     /// </summary>
     public string? CarriedSample { get; set; }
+
+    /// <summary>
+    /// M3a-004 Cycle 2 (AC 3/5): the organ id the soloist's most recent
+    /// rewrite copied (highest raw DPS at fire time, A.9 — re-scanned on
+    /// every fire). Null when no organisms existed at the fire (fizzle path).
+    /// Non-boss enemies never set it.
+    /// </summary>
+    public string? CopiedOrganId { get; set; }
+
+    /// <summary>
+    /// M3a-004 Cycle 2 (AC 3/6): soloist rewrite thresholds already fired
+    /// (count of rewrites so far). The CombatStep fire loop starts at this
+    /// index, so a burst crossing multiple thresholds fires each exactly once
+    /// and further ticks add no fires. 0 for every non-boss enemy.
+    /// </summary>
+    public int RewritesFired { get; set; }
 
     /// <summary>
     /// M3-004 Cycle 5 (AC 5): true while the thief is fleeing the Heartwood
@@ -83,7 +106,12 @@ public sealed class Enemy
 /// §6.1 sample pair `PrimarySample`/`SecondarySample` (data
 /// `primary_sample`/`secondary_sample`) — additive so inline constructions
 /// stay source-compatible.
+/// M3a-004 Cycle 1 adds trailing optionals `IsBoss` (data `boss`, soloist
+/// pin true), `DeathCompost` (data `death_compost`, soloist pin 60), and
+/// `CorpseMembers` (data `corpse_members`, soloist pin 3) — additive so
+/// inline constructions stay source-compatible.
 /// </summary>
 public sealed record EnemyStats(int Hp, int LeakDamage, float SpeedTilesPerSec,
     string Movement = "ground", bool SoilPoison = false, int Armor = 0,
-    bool StealsSlottedOrgan = false, string PrimarySample = "", string SecondarySample = "");
+    bool StealsSlottedOrgan = false, string PrimarySample = "", string SecondarySample = "",
+    bool IsBoss = false, int DeathCompost = 0, int CorpseMembers = 0);

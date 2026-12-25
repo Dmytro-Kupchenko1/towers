@@ -1,0 +1,30 @@
+=== TC-11: full suites (flake guard ×3) ===
+Fri Dec 25 00:07:20 CET 2026
+--- Sim.Tests run 1 ---
+Passed!  - Failed:     0, Passed:   308, Skipped:     0, Total:   308, Duration: 315 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Sim.Tests run 2 ---
+Passed!  - Failed:     0, Passed:   308, Skipped:     0, Total:   308, Duration: 334 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Sim.Tests run 3 ---
+Passed!  - Failed:     0, Passed:   308, Skipped:     0, Total:   308, Duration: 318 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Game.Tests ---
+Passed!  - Failed:     0, Passed:   107, Skipped:     0, Total:   107, Duration: 80 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- Tool.Tests ---
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 51 ms - Bloomfall.Tool.Tests.dll (net8.0)
+--- Sim.Tests (excl. QaProbeM3a004) ×3 ---
+run 1:
+Passed!  - Failed:     0, Passed:   302, Skipped:     0, Total:   302, Duration: 350 ms - Bloomfall.Sim.Tests.dll (net8.0)
+run 2:
+Passed!  - Failed:     0, Passed:   302, Skipped:     0, Total:   302, Duration: 371 ms - Bloomfall.Sim.Tests.dll (net8.0)
+run 3:
+Passed!  - Failed:     0, Passed:   302, Skipped:     0, Total:   302, Duration: 343 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- named pins ---
+WaveScriptTests: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 121 ms - Bloomfall.Sim.Tests.dll (net8.0)
+CheckpointTests: Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 136 ms - Bloomfall.Sim.Tests.dll (net8.0)
+CorpsePileTests: Passed!  - Failed:     0, Passed:     7, Skipped:     0, Total:     7, Duration: 44 ms - Bloomfall.Sim.Tests.dll (net8.0)
+CorpseDecayTests: Passed!  - Failed:     0, Passed:    21, Skipped:     0, Total:    21, Duration: 110 ms - Bloomfall.Sim.Tests.dll (net8.0)
+DropTests: Passed!  - Failed:     0, Passed:     7, Skipped:     0, Total:     7, Duration: 47 ms - Bloomfall.Sim.Tests.dll (net8.0)
+EnemyStatsDataTests: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 43 ms - Bloomfall.Sim.Tests.dll (net8.0)
+DreamTests: Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 251 ms - Bloomfall.Sim.Tests.dll (net8.0)
+DreamTests.RunModifiers_Defaults: CheckpointTests.Capture_ProducesVersionedEnvelope: DreamTests.RunModifiers_Defaults: Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 5 ms - Bloomfall.Sim.Tests.dll (net8.0)
+CheckpointTests.Capture_ProducesVersionedEnvelope: Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 74 ms - Bloomfall.Sim.Tests.dll (net8.0)
+WaveScriptTests 8522 pin: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 121 ms - Bloomfall.Sim.Tests.dll (net8.0)

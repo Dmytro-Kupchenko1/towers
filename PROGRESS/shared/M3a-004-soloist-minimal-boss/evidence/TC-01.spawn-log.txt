@@ -1,0 +1,17 @@
+tick=1	type=soloist	tile=[12,0]	hp=300	leak=25	speed=1	movement=boss	isBoss=True
+tick=300	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=330	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=360	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=390	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=420	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=450	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=480	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=510	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=540	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=570	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=600	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=630	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=660	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=690	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=720	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False
+tick=750	type=cinderling	tile=[23,8]	hp=20	leak=2	speed=3	movement=ground	isBoss=False

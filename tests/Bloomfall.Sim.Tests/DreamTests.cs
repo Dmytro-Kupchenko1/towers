@@ -51,6 +51,11 @@ namespace Bloomfall.Sim.Tests;
 /// soloist effect sets EnragedSoloist. RED while ChooseDream only records
 /// the choice (cycle-2 scope) — effects do nothing yet.
 /// </summary>
+// Risk-3 gate (M3a-004 impl-plan): RunModifiers members are STATIC — this
+// class shares ONE xunit collection with SoloistTests (whose Enraged-Soloist
+// tests mutate SoloistStartHpFraction/SoloistRewriteCount/EnragedSoloist)
+// so RunModifiers_Defaults' D4-default assertions can't race them.
+[Collection("RunModifiersStatics")]
 public class DreamTests
 {
     private static string RepoRoot()

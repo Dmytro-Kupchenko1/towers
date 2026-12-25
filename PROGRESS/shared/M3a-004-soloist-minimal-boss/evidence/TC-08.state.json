@@ -1,0 +1,16 @@
+{
+  "compostBefore": 0,
+  "compostAfter": 60,
+  "compostDelta": 60,
+  "enemiesRemaining": 0,
+  "corpsePiles": [
+    {
+      "tile": {
+        "x": 12,
+        "y": 0
+      },
+      "members": 3,
+      "ageSeconds": 0
+    }
+  ]
+}

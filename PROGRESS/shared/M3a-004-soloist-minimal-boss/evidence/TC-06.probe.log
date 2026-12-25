@@ -1,0 +1,4 @@
+=== TC-06 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:41 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Rewrite_FiresThornProjectileAtNearestOrganism| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Rewrite_NearestTie_FirstInListOrder| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Rewrite_NoOrganisms_ProjectileFizzlesOnArrival
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 40 ms - Bloomfall.Sim.Tests.dll (net8.0)

@@ -68,9 +68,25 @@ public sealed class BurrowerMovement : IMovementArchetype
     }
 }
 
-/// <summary>Boss movement (siege bellow / soloist). M6-001.</summary>
+/// <summary>
+/// Boss movement (M3a-004 soloist; siege bellow follows): straight-line
+/// beeline toward the Heartwood using the <see cref="FlyingMovement"/> math
+/// verbatim — larger |delta| axis first, X wins ties, delta-zero returns the
+/// current tile. Ignores the flow field AND Blocked entirely (ARCHITECTURE
+/// §3.3 "ignores branches entirely"; Appendix B arena rule — a boss marches
+/// through whatever stands between it and the Heartwood). Bosses are
+/// ground-walkers for targeting (M3a-004 Cycle 1, Targeting). Integer math
+/// only.
+/// </summary>
 public sealed class BossMovement : IMovementArchetype
 {
     public Vec2i NextTile(Enemy enemy, FlowField field, Vec2i goal)
-        => throw new NotSupportedException("Boss movement lands in M6-001.");
+    {
+        Vec2i delta = goal - enemy.Tile;
+        if (delta == Vec2i.Zero)
+            return enemy.Tile;
+        if (Math.Abs(delta.X) >= Math.Abs(delta.Y))
+            return enemy.Tile + new Vec2i(delta.X >= 0 ? 1 : -1, 0);
+        return enemy.Tile + new Vec2i(0, delta.Y >= 0 ? 1 : -1);
+    }
 }
