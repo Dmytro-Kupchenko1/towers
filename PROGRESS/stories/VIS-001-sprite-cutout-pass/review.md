@@ -98,7 +98,7 @@ sites); PROGRESS artifacts.
 
 ## Commit
 
-(pending — recorded after commit)
+- `17e668f` — `feat(sprites): alpha cutout pass — silhouette sheets, dark outline, baked contact shadow, bottom-center anchor (VIS-001-sprite-cutout-pass)` (120 files: cut.py, 27 sprite PNGs, SpriteCutoutTests.cs, ViewSyncNode.cs, PROGRESS artifacts + evidence; `src/Bloomfall.Game/addons/` editor tooling junk left untracked/excluded).
 
 ## PR
 
