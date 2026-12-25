@@ -1,11 +1,11 @@
 {
   "story-key": "VIS-001-sprite-cutout-pass",
   "lane": "full",
-  "state": "code review",
+  "state": "in test",
   "branch": "sdlc/VIS-001-sprite-cutout-pass",
-  "head": "0f50201",
-  "pr": null,
-  "updated-at": "2026-12-25 20:29",
+  "head": "877dea5",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/25",
+  "updated-at": "2026-12-25 20:37",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-plan.md", "subject-revision": "0f50201 + 944578fe", "loops": 0, "at": "2026-12-25 15:31" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-evaluation.md", "subject-revision": "0f50201 + 944578fe + 84ebaeb4", "loops": 0, "at": "2026-12-25 15:32" },
@@ -14,6 +14,6 @@
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-report.md", "subject-revision": "0f50201 + e7c4b2c2", "loops": 1, "at": "2026-12-25 20:02" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/test-plan.md", "subject-revision": "0f50201 + 84ebaeb4 + e7c4b2c2 + 68d7f50b", "loops": 0, "at": "2026-12-25 19:01" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/test-report.md", "subject-revision": "0f50201 + 7742c872 + 2f224138", "loops": 1, "at": "2026-12-25 20:29" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "0f50201 + e7c4b2c2 + 2f224138 + b9ad3025", "loops": 0, "at": null }
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/review.md", "subject-revision": "0f50201 + e7c4b2c2 + 2f224138 + b9ad3025", "loops": 0, "at": "2026-12-25 20:37" }
   }
 }
