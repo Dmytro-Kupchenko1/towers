@@ -102,7 +102,12 @@ sites); PROGRESS artifacts.
 
 ## PR
 
-(pending — recorded after PR creation)
+- https://github.com/Dmytro-Kupchenko1/towers/pull/25 (base `main`, head
+  `sdlc/VIS-001-sprite-cutout-pass`; commits `17e668f` + `fa02392`).
+- CI (best-effort check at 20:36): `build-test`, `data-sync`, `godot-boot` all
+  **pending** — not blocking; the `in test` state covers awaiting CI/human
+  verification. Note: the test plan's own disposition defers the CI
+  `godot-boot` gate to this PR.
 
 ## Escalation
 

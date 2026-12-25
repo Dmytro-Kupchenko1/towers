@@ -436,3 +436,42 @@ done: TC-07 PASS — git diff --stat -- src/Bloomfall.Sim data EMPTY (hard gate)
 done: TC-08 PASS — headless smoke exit 143 (SIGTERM, expected), boot line ×1,
   5 sim tick lines (60–300), 0 canaries. Evidence TC-08.log.
 next: test-report.md written (step 6b re-run artifact, verdict PASS), BUG-01/BUG-02 closed fixed-verified
+
+## 2026-12-25 — step 7 (review, commit, PR)
+
+Resume: worklog/brief/impl-plan/impl-report(incl. QA-FAIL loop 1)/test-report
+(PASS 8/8)/bugs (both CLOSED fixed-verified)/story-plan (7 ACs) read first.
+No prior commits on the branch (git log: HEAD 0f50201 = main base) — fresh
+step-7 commit, no duplication.
+
+- Re-verification (stale-assembly checklist): SyncData (res/data diff empty)
+  → `dotnet build BLOOMFALL.sln` 0W/0E → Sim **309/309**, Game **134/134**
+  (incl. SpriteCutoutTests 5/5 + ProjectConfigTests.Renderer_IsForwardPlus),
+  Tool **58/58** — all Failed: 0.
+- project.godot: the open editor had stripped the desktop renderer key again
+  (same churn as QA 20:18); restored via `git checkout` before staging — diff
+  vs HEAD empty; headless smoke run did not re-strip it.
+- Headless smoke gate (diff touches src/Bloomfall.Game/**): Godot --headless
+  killed after 8 s (expected timeout-kill); 0 canaries, `Bloomfall sim tick`
+  ×5 (ticks 60–300). PASS.
+- Boundaries: `git diff -- src/Bloomfall.Sim data` empty; no .import diffs;
+  no stray forensic harness files; addons/ (xo 31 MB + GodotApplePlugins*,
+  414 MB editor tooling junk) left untracked, excluded from the commit.
+- Review findings: no BLOCKER/MAJOR. MINOR-1 sanctioned ViewSyncNode.cs
+  deviation (QA-FAIL loop-1 fix, impl-report §Loop-1 + test-report allowlist);
+  MINOR-2 recurring project.godot editor churn (repaired); NITs: cut.py no
+  trailing newline, evidence-dir naming (story-key dir, mapping in
+  test-report). All 7 ACs met per artifacts + re-verified probes.
+- Committed: `17e668f` feat(sprites): alpha cutout pass … (120 files —
+  cut.py, 27 PNGs, SpriteCutoutTests.cs, ViewSyncNode.cs, PROGRESS artifacts
+  + evidence); `fa02392` docs(progress): record review commit SHA. Pushed
+  `sdlc/VIS-001-sprite-cutout-pass` to origin.
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/25 (base main). CI
+  best-effort check: build-test/data-sync/godot-boot pending (not blocking).
+- review.md written (provenance 0f50201 + e7c4b2c2 + 2f224138 + b9ad3025,
+  produced-at 2026-12-25 20:33); verdict APPROVED.
+- Storyboard: state `code review` → `in test` with --pr set via
+  `storyboard set` (orchestrator protocol).
+
+done: review verdict APPROVED — commit 17e668f (+fa02392), PR #25 opened
+next: none (step 7 complete)
