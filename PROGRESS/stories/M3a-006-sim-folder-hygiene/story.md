@@ -1,6 +1,6 @@
 ---
 story-key: M3a-006-sim-folder-hygiene
-state: code review
+state: done
 lane: fast
 lane-rationale: "WP-6: pure file moves (ToolCatalog.cs -> Tools/, SampleRack.cs -> Grafting/) + namespace alignment; ripple is mechanical using-edits (glue, Q4 YES); no rule/data/RunState-shape change (Q2-Q4 YES); existing 284+ suite covers it (Q5 YES); zero behavior diff mechanically verifiable. Q1 counted as 2 declared source touchpoints; using-ripple is glue."
 depends-on: []

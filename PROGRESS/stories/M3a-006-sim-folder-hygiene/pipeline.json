@@ -13,5 +13,7 @@
     "6b-manual-test": { "status": "skipped", "reason": "fast lane" },
     "7-review": { "status": "done", "verdict": "APPROVED", "commit": "7f5c5b0", "tests": "486 passed (Sim 309, Game 120, Tool 57)", "smoke-gate": "pass" }
   },
-  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/23"
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/23",
+  "merged": "2026-12-25T11:14:44Z",
+  "state": "done"
 }

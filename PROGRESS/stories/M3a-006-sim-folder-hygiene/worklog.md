@@ -30,3 +30,6 @@
 - SampleRack.cs cref `<see cref="CompostWallet"/>` needs `using Bloomfall.Sim.Economy;` after the namespace moves to Grafting.
 - Consumers needing using updates: Core/Sim.cs (+Tools), Core/RunState.cs (+Grafting), ToolBeltTests.cs (+Tools). Run.cs already imports Bloomfall.Sim.Tools — no change.
 - MapLoadException lives in Bloomfall.Sim.Grid (ToolCatalog's Grid using stays).
+## 2026-12-25 11:20 — close (orchestrator)
+- done: PR #23 merged (871c938); state set to done via storyboard; branch deleted local+remote; knowledge entry appended; pipeline.json finalized.
+- next: none — story complete.
