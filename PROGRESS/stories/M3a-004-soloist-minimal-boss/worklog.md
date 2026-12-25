@@ -724,3 +724,31 @@
 - Evidence: TC-13.log + TC-13.window.png.
 - done: all 13 cases executed, all PASS → test-report.md written, verdict PASS.
 - next: step 7 (review/commit/PR) via orchestrator.
+
+## 2026-12-25 09:02 — step 7 (review)
+- done: review verdict APPROVED + commit + PR.
+- Review: diff reviewed in full vs story-plan (10 ACs), impl-plan (decisions
+  1–13), impl-report, test-report (PASS 13/13). No BLOCKER/MAJOR findings;
+  1 MINOR (committed QA probe adds 6 tests → raw suite 308 vs 302 step-5
+  record; documented deviation) + 3 NITs (redundant spawn-block fraction guard,
+  unused mods parameter, missing trailing newline) listed in review.md.
+  AGENTS.md boundaries verified: Sim zero Godot (Soloist.cs = Bloomfall.Sim.*
+  only), numbers in data/enemies.json (movement boss / death_compost 60 /
+  corpse_members 3), SyncData in sync (diff clean), zero RNG in b2 slot +
+  FireSoloistCopy, boss state serializable on Enemy/Projectile wholesale.
+  No .tscn changes (AC 4 eyeball N/A).
+- Verification re-run: build 0W/0E; Sim.Tests 308/308; Game.Tests 107/107;
+  Tool.Tests 57/57. Godot smoke not re-run (step 5 cycle 5 + TC-12 PASS,
+  churn unchanged since; dispatch directive).
+- Commit: 7f4e1d7 feat(sim): wave-12 soloist minimal boss — beeline,
+  organ-copy rewrites, death payout (M3a-004-soloist-minimal-boss) — 48 files
+  (src/, data/ + res/data synced copy, tests/, story dir, 23 evidence files,
+  INDEX.md incl. unrelated M3a-007 intake row per dispatch). M3a-007 story.md
+  left untracked (unrelated intake).
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/21 (base main).
+- CI (best-effort, gh pr checks @ 09:02): build-test / data-sync / godot-boot
+  all pending — not awaited; merge gate owns CI.
+- review.md written (provenance subject-revision af365c7 + 49b5d93f +
+  557aa407 + bea89019 copied verbatim).
+- done: step 7 complete — APPROVED, commit 7f4e1d7, PR #21.
+- next: none (step 7 complete).
