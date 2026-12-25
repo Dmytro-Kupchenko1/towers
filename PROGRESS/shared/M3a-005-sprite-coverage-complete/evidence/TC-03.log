@@ -1,0 +1,30 @@
+=== TC-03: data-driven walk + siege_bellow exception ===
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 6 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- grep siege_bellow in SpriteCoverageTests.cs ---
+23:    /// Pinned test exception (D4): siege_bellow never spawns in any of the 12
+27:    private static readonly HashSet<string> PinnedNoSpriteEnemies = new() { "siege_bellow" };
+76:    /// pinned siege_bellow exception) has its SpriteRegistry sprite on disk,
+161:    /// {siege_bellow} exception and every frame id × s0–s3 resolves via
+--- context around exception ---
+21-{
+22-    /// <summary>
+23:    /// Pinned test exception (D4): siege_bellow never spawns in any of the 12
+24-    /// waves (data/waves/heartwood.json), is post-MVP per ARCHITECTURE §8 M3b,
+25-    /// and no concept art exists in assets/ — so no sprite is expected on disk.
+26-    /// </summary>
+27:    private static readonly HashSet<string> PinnedNoSpriteEnemies = new() { "siege_bellow" };
+28-
+29-    private static string RepoRoot()
+--
+74-
+75-    /// <summary>AC 1: every wave-reachable enemy id (data/enemies.json minus the
+76:    /// pinned siege_bellow exception) has its SpriteRegistry sprite on disk,
+77-    /// and the enemies dir holds exactly the 7 expected PNGs (no extras).</summary>
+78-    [Fact]
+--
+159-    /// <summary>AC 4: data-integrity walk — the canonical data/enemies.json +
+160-    /// data/frames.json drive coverage: every enemy id except the pinned
+161:    /// {siege_bellow} exception and every frame id × s0–s3 resolves via
+162-    /// SpriteRegistry to an existing file; pins the 20-frame count.</summary>

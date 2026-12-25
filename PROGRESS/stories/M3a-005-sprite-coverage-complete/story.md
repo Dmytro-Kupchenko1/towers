@@ -1,7 +1,8 @@
 ---
 story-key: M3a-005-sprite-coverage-complete
-state: todo
+state: in test
 depends-on: [M3a-003-25d-view-conversion]
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/22
 ---
 
 # User Story: Sprite coverage — every entity renders, every growth stage shows

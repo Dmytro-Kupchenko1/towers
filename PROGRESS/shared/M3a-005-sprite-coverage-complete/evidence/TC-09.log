@@ -1,0 +1,13 @@
+=== TC-09: full suites (Game x2 flake guard) ===
+--- Sim.Tests ---
+
+Passed!  - Failed:     0, Passed:   308, Skipped:     0, Total:   308, Duration: 311 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Game.Tests run 1 ---
+
+Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120, Duration: 75 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- Game.Tests run 2 (flake guard) ---
+
+Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120, Duration: 73 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- Tool.Tests ---
+
+Passed!  - Failed:     0, Passed:    57, Skipped:     0, Total:    57, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)

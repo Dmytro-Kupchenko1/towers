@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+WARNING: sprite fallback: bulb s2 missing → s0
+     at: void Bloomfall.Game.View.SpriteWarnLog.PrintWarn(string) (res://View/SpriteTextures.cs:57)
+     C# backtrace (most recent call first):
+         [0] void Bloomfall.Game.View.SpriteWarnLog.PrintWarn(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/SpriteTextures.cs:57)
+         [1] Godot.Texture2D Bloomfall.Game.View.SpriteTextures.Get(string, string, int) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/SpriteTextures.cs:41)
+         [2] void Bloomfall.Game.View.OrganismViewNode.ApplySprite() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/ViewSyncNode.cs:279)
+         [3] void Bloomfall.Game.View.OrganismViewNode._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/ViewSyncNode.cs:264)
+         [4] Godot.NativeInterop.godot_variant Bloomfall.Game.View.OrganismViewNode+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.View.OrganismViewNode_ScriptMethods.generated.cs:45)
+         [5] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+         [6] void Godot.NativeCalls.godot_icall_3_922(nint, nint, nint, Godot.NativeInterop.godot_bool, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:8134)
+         [7] void Godot.Node.AddChild(Godot.Node, bool, Godot.Node+InternalMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:853)
+         [8] void Bloomfall.Game.View.ViewSyncNode.SyncViews(Bloomfall.Sim.Run) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/ViewSyncNode.cs:83)
+         [9] void Bloomfall.Game.Scenes.Boot._Process(double) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:314)
+         [10] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_1__Process|0_1(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:77)
+         [11] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+Bloomfall sim tick — tick=420
+Bloomfall sim tick — tick=480

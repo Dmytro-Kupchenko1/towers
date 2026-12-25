@@ -1,0 +1,54 @@
+cut enemies/ash_moth -> src/Bloomfall.Game/res/sprites/enemies/ash_moth.png (trimmed 530x659)
+cut enemies/burrower -> src/Bloomfall.Game/res/sprites/enemies/burrower.png (trimmed 360x557)
+cut enemies/cinderling -> src/Bloomfall.Game/res/sprites/enemies/cinderling.png (trimmed 376x389)
+cut enemies/corruptor -> src/Bloomfall.Game/res/sprites/enemies/corruptor.png (trimmed 426x583)
+cut enemies/husk -> src/Bloomfall.Game/res/sprites/enemies/husk.png (trimmed 360x485)
+cut enemies/soloist -> src/Bloomfall.Game/res/sprites/enemies/soloist.png (trimmed 828x1312)
+cut enemies/spore_thief -> src/Bloomfall.Game/res/sprites/enemies/spore_thief.png (trimmed 418x493)
+cut frames/bloom_s0 -> src/Bloomfall.Game/res/sprites/frames/bloom_s0.png (trimmed 127x138)
+cut frames/bloom_s1 -> src/Bloomfall.Game/res/sprites/frames/bloom_s1.png (trimmed 188x190)
+cut frames/bloom_s2 -> src/Bloomfall.Game/res/sprites/frames/bloom_s2.png (trimmed 331x263)
+cut frames/bloom_s3 -> src/Bloomfall.Game/res/sprites/frames/bloom_s3.png (trimmed 640x403)
+cut frames/bulb_s0 -> src/Bloomfall.Game/res/sprites/frames/bulb_s0.png (trimmed 135x145)
+cut frames/bulb_s1 -> src/Bloomfall.Game/res/sprites/frames/bulb_s1.png (trimmed 206x195)
+cut frames/bulb_s2 -> src/Bloomfall.Game/res/sprites/frames/bulb_s2.png (trimmed 335x256)
+cut frames/bulb_s3 -> src/Bloomfall.Game/res/sprites/frames/bulb_s3.png (trimmed 508x373)
+cut frames/maw_s0 -> src/Bloomfall.Game/res/sprites/frames/maw_s0.png (trimmed 146x139)
+cut frames/maw_s1 -> src/Bloomfall.Game/res/sprites/frames/maw_s1.png (trimmed 192x186)
+cut frames/maw_s2 -> src/Bloomfall.Game/res/sprites/frames/maw_s2.png (trimmed 292x262)
+cut frames/maw_s3 -> src/Bloomfall.Game/res/sprites/frames/maw_s3.png (trimmed 558x399)
+cut frames/spire_s0 -> src/Bloomfall.Game/res/sprites/frames/spire_s0.png (trimmed 131x137)
+cut frames/spire_s1 -> src/Bloomfall.Game/res/sprites/frames/spire_s1.png (trimmed 182x207)
+cut frames/spire_s2 -> src/Bloomfall.Game/res/sprites/frames/spire_s2.png (trimmed 244x298)
+cut frames/spire_s3 -> src/Bloomfall.Game/res/sprites/frames/spire_s3.png (trimmed 428x431)
+cut frames/stalk_s0 -> src/Bloomfall.Game/res/sprites/frames/stalk_s0.png (trimmed 108x153)
+cut frames/stalk_s1 -> src/Bloomfall.Game/res/sprites/frames/stalk_s1.png (trimmed 169x260)
+cut frames/stalk_s2 -> src/Bloomfall.Game/res/sprites/frames/stalk_s2.png (trimmed 230x238)
+cut frames/stalk_s3 -> src/Bloomfall.Game/res/sprites/frames/stalk_s3.png (trimmed 465x428)
+fb9618ca7b8ba557ca42a0499d2bf7f75f04acd628896bbadacf9b8eeed016eb src/Bloomfall.Game/res/sprites/enemies/ash_moth.png
+68874bcec50f1d845ef5fba5e2b247f262545e3a9deddaf1cce0f8aa1d3a16b8 src/Bloomfall.Game/res/sprites/enemies/burrower.png
+cec8e0a64a34b945fee84505716a8c49f9727dfef42365e91ae4a59a815bb028 src/Bloomfall.Game/res/sprites/enemies/cinderling.png
+29e917118dbb53900c7242a80772ff049deedc83781c8d92e71e2ef2589214b3 src/Bloomfall.Game/res/sprites/enemies/corruptor.png
+d17824aec82827063c5fc6371ab0959b9d1883669f465df283e0136ac07c9a06 src/Bloomfall.Game/res/sprites/enemies/husk.png
+e5112e7e3d83229c100e7cc4f426437d89e54cad17b78c9614ccd69aaf7d2a66 src/Bloomfall.Game/res/sprites/enemies/soloist.png
+d25da012793fa0e53b78ea0c982fb7256cb2a52febbaa82a267831251698422e src/Bloomfall.Game/res/sprites/enemies/spore_thief.png
+89e07ee5bf605eedd7d749974043aa73720a7bf301a4c784eb0ffdfda126dde1 src/Bloomfall.Game/res/sprites/frames/bloom_s0.png
+b589ffd53ea78488ec7c5959a5d769b0ec92d152ab2860a34dbc80ee803a20ef src/Bloomfall.Game/res/sprites/frames/bloom_s1.png
+6516f900f2e2f2a9987944ab97ec5100921e2d81b3794724be3b9f017c245ba8 src/Bloomfall.Game/res/sprites/frames/bloom_s2.png
+37d2aab16eb5d0b88dcd0d97e6cc192fd81fd5672b87857b44060bdf141de425 src/Bloomfall.Game/res/sprites/frames/bloom_s3.png
+a77cc3be98f8d58ea81f1da2041f5b58604b62d5b9099b642be35629b9d53667 src/Bloomfall.Game/res/sprites/frames/bulb_s0.png
+d48290affe7e0ca22c5cb1c1a8e6bc418182523c45bec1709a52914958aee444 src/Bloomfall.Game/res/sprites/frames/bulb_s1.png
+80a9a6f97cd5784dc09ac7d570e61884d86ca261824d13cb9144bcab67ba82a1 src/Bloomfall.Game/res/sprites/frames/bulb_s2.png
+abe92bb56ebeb5ea78d93ba0485ef5a7d5bac2377585531c37cd4257ad8e321c src/Bloomfall.Game/res/sprites/frames/bulb_s3.png
+56dc3f72d8f80dd4fac1023857bbe5d7ce5a3ef0c822063b18ef1dd0646bab6f src/Bloomfall.Game/res/sprites/frames/maw_s0.png
+06093ba03efa1fc3404155e08d9159f85a6869ce1f0b28c57a09dd583d878ece src/Bloomfall.Game/res/sprites/frames/maw_s1.png
+b4e477918e4dfd8a93cdd025366c51440b8f0f357e2f51ae855004e6e9121ff0 src/Bloomfall.Game/res/sprites/frames/maw_s2.png
+92e22b1fb09af923decdefa43b18cf354e469989d981af7a54f28d3b0de78940 src/Bloomfall.Game/res/sprites/frames/maw_s3.png
+a8cdfa0d3b38fa620c6d2f6d43006f5c3197db63a14699f00d114b4204b1f82e src/Bloomfall.Game/res/sprites/frames/spire_s0.png
+5f36162f9586c72043ab58fd37a97cd990294c2158b0cfe682c9fa85f8e0cdfc src/Bloomfall.Game/res/sprites/frames/spire_s1.png
+a1ccba758846187c57d63eb03978114472c2af685b3d8d12c0fcb6501be7bc38 src/Bloomfall.Game/res/sprites/frames/spire_s2.png
+f886095b6b92ecf9756ed263805f087f436024858122c219530dff5df07cce36 src/Bloomfall.Game/res/sprites/frames/spire_s3.png
+7a085c86c7af0c493ff783d664dd3f9f34f820b461ef5f06f79f83ec8f7c23e3 src/Bloomfall.Game/res/sprites/frames/stalk_s0.png
+6ab5306516af1430c2346b66e7c0618767d07a77da84b6ef092fb593dfb316ca src/Bloomfall.Game/res/sprites/frames/stalk_s1.png
+8f9e83436b8d907fdd85aba18b3aa96ff20ca601a8366d5e09b09006191379a7 src/Bloomfall.Game/res/sprites/frames/stalk_s2.png
+86624e49a33a7e0ec4d7667e95c525a07655d7467839393d7620add39a0e1e93 src/Bloomfall.Game/res/sprites/frames/stalk_s3.png

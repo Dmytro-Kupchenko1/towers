@@ -1,0 +1,6 @@
+=== TC-05: fallback probe (bulb_s2 moved aside) ===
+boot exit: 143 (expected timeout-kill)
+fallback line: WARNING: sprite fallback: bulb s2 missing → s0 (line 6 of TC-05.log)
+canaries: SCRIPT ERROR 0 / Invalid set index 0 / null instance 0 / Cannot instantiate C# 0; sim tick lines: 8
+QA pinned lines present: seeded 7 enemy types + plant (11,8) ok=True
+restore: bulb_s2.png + .import mv'd back; frames dir = 20 png + 20 import

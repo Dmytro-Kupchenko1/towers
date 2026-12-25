@@ -1,0 +1,19 @@
+{
+  "story-key": "M3a-005-sprite-coverage-complete",
+  "lane": "full",
+  "state": "in test",
+  "branch": "sdlc/M3a-005-sprite-coverage-complete",
+  "head": "c8a66a8",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/22",
+  "updated-at": "2026-12-25 11:52",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/story-plan.md", "subject-revision": "c0e08ca + a91f3ffa", "loops": 0, "at": "2026-12-25 09:38" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/story-evaluation.md", "subject-revision": "c0e08ca + 5a17c00b + ed7dc537", "loops": 0, "at": "2026-12-25 09:45" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/impl-plan.md", "subject-revision": "c0e08ca + 5a17c00b + ed7dc537 + 961523aa", "loops": 0, "at": "2026-12-25 09:53" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/impl-plan-evaluation.md", "subject-revision": "c0e08ca + 9eeadd9d", "loops": 0, "at": "2026-12-25 10:04" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/impl-report.md", "subject-revision": "c0e08ca + 9eeadd9d", "loops": 0, "at": "2026-12-25 11:13" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/test-plan.md", "subject-revision": "c0e08ca + ed7dc537 + 9eeadd9d + 0e5bbaac", "loops": 0, "at": "2026-12-25 11:22" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/test-report.md", "subject-revision": "c0e08ca + 8d501b41 + 0e5bbaac", "loops": 0, "at": "2026-12-25 11:44" },
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-005-sprite-coverage-complete/review.md", "subject-revision": "c0e08ca + 9eeadd9d + 0e5bbaac + 51efbfca", "loops": 0, "at": "2026-12-25 11:52" }
+  }
+}

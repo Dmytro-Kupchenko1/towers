@@ -8,6 +8,7 @@ using Bloomfall.Game.Ui;
 using Bloomfall.Game.View;
 using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
+using Bloomfall.Sim.Entities;
 using Godot;
 
 namespace Bloomfall.Game.Scenes;
@@ -42,6 +43,10 @@ public partial class Boot : Node3D
     private bool _scriptedLoop;
     private bool _scriptReadyIssued;
     private bool _scriptDone;
+    // M3a-005 Cycle 4 (--sprite-qa): the GUI sprite smoke hook — independent
+    // of --scripted-loop (the flags are not combined in practice); detected in
+    // _Ready mirroring the scripted-loop line, seeds the QA state there.
+    private bool _spriteQa;
     // Risk-2 hedge: wave-1 clear duration is unpinned; wave-5 completion pins
     // tick 2677 (M3-002 knowledge), so 4000 ticks comfortably covers a
     // wave-1 clear (worst case: last spawn tick 151 + ~160 ticks of march).
@@ -210,6 +215,46 @@ public partial class Boot : Node3D
             PlantOutcome plant = _run.Sim.PlantOrganism(
                 new GameCommandPlantOrganism(plantClick.Tile, plantClick.FrameId!, new[] { "thorn" }));
             GD.Print($"Bloomfall scripted loop — planted (11,8) ok={plant.Ok}");
+        }
+
+        // M3a-005 Cycle 4 (AC 5, --sprite-qa): the GUI sprite smoke hook —
+        // mirrors the --scripted-loop detection above (independent flag; the
+        // two are not combined in practice). Seeds the 7 wave-reachable enemy
+        // types directly into State.Enemies (sanctioned M3-004/M3a-004 probe
+        // pattern), plants a bulb at the (11,8) root node, grants compost, and
+        // feeds it twice through the fertility.json per-stage amount (10+10 =
+        // s2). LeakDamage 0 so no defeat can land during the screenshot
+        // window; slow march keeps the sprites on-screen for step 6b's greps.
+        _spriteQa = OS.GetCmdlineUserArgs().Contains("--sprite-qa");
+        if (_spriteQa)
+        {
+            string[] qaEnemies = { "cinderling", "husk", "ash_moth", "burrower",
+                                   "corruptor", "spore_thief", "soloist" };
+            for (int i = 0; i < qaEnemies.Length; i++)
+                _run.Sim.State.Enemies.Add(new Enemy
+                {
+                    Id = 9001 + i,
+                    TypeId = qaEnemies[i],
+                    // heartwood vents (data/maps/heartwood.json): north (12,0), east (23,8).
+                    Tile = i % 2 == 0 ? new Vec2i(12, 0) : new Vec2i(23, 8),
+                    Progress = (i % 4) * 0.5f,
+                    Hp = 100,
+                    LeakDamage = 0, // no defeat during the screenshot window
+                    SpeedTilesPerSec = 0.5f,
+                    Movement = "ground",
+                });
+            ResolvedClick qaClick = _mapper.ResolveClick(
+                new Vec2i(11, 8), _run.Sim.State, InputButton.Left);
+            PlantOutcome qaPlant = _run.Sim.PlantOrganism(
+                new GameCommandPlantOrganism(qaClick.Tile, "bulb", new[] { "thorn" }));
+            _run.Sim.State.Compost.Grant(20);
+            // Feed amount = fertility.json compost_per_growth_stage (10+10 = s2).
+            _run.Sim.FeedOrganism(new GameCommandFeedOrganism(
+                qaClick.Tile, LoadCompostPerGrowthStage(_run.DataDir)));
+            _run.Sim.FeedOrganism(new GameCommandFeedOrganism(
+                qaClick.Tile, LoadCompostPerGrowthStage(_run.DataDir)));
+            GD.Print("Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2");
+            GD.Print($"Bloomfall sprite QA — plant (11,8) ok={qaPlant.Ok}");
         }
     }
 
