@@ -500,3 +500,26 @@
 - Evidence: evidence/TC-06.log, TC-06.early.png, TC-06.frame1.png, TC-06.window.png,
   crops TC-06.early.{north2,east2,ventnorth,plant}.png
 - next: test-report.md
+
+## 2026-12-25 11:49 — step 7 (review, commit, PR)
+- done: review verdict APPROVED; review.md written (provenance header:
+  c0e08ca + 9eeadd9d + 0e5bbaac + 51efbfca — dispatch values, hashes
+  re-verified locally).
+- Verification re-run (fresh): sln build 0 errors/0 warnings; Sim 308/308,
+  Game 120/120, Tool 57/57. Independent headless boot: exit 143 (expected),
+  0 canaries, sim ticks present. Tracked-PNG byte-stability re-verified
+  (git diff --exit-code res/sprites = 0). Sim + data/ diffs empty.
+- Findings: no BLOCKER/MAJOR/MINOR. NITs dispositioned in review.md:
+  TC-06.movie.avi 332-byte stub (movie-maker fallback dropped; PNG captures
+  are the real evidence); Sim 308 vs plan's 284 (pre-M3a-004 count); TC-06
+  perceptual residual (soloist/corruptor vent-stack, window-scale limit,
+  M7 territory) accepted; maw_s3/bloom_s3 interlace accepted (M7); soloist
+  D8 divergence → M6-001 knowledge follow-up (non-blocking).
+- Commit: e36fc38 feat(game): sprite coverage — 7 enemies + 5 frames × 4
+  stages, stage-swap wiring (95 files; 27 PNG + 27 .import + 7 .uid incl.).
+  PROGRESS/stories/M3a-007-25d-depth-pass/ left untracked (its INDEX row
+  already in main).
+- PR: https://github.com/Dmytro-Kupchenko1/towers/pull/22 (base main). CI
+  best-effort record: data-sync pass; godot-boot + build-test pending at
+  record time — not awaited, merge gate owns CI. Not merged.
+- next: none (step 7 complete)
