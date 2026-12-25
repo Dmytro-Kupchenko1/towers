@@ -9,6 +9,20 @@
 - done: full verification (build green; Sim 309 / Game 120 / Tool 57 all passed; smoke gate: exit 143 wall-clock kill of live engine, 0 error patterns, 5 tick lines; lane re-check fast-lane class confirmed) + impl-report.md
 - next: step 6a via orchestrator
 
+## 2026-12-25 — step 7 (review, fast lane: 6a/6b skipped)
+
+- done: review of `git diff main` — two git mv renames + namespace/using glue
+  only, no logic edits; grep confirms no stray consumers in Game/tools;
+  M3a-007 untracked dir correctly left unstaged
+- done: re-verification — build green (0 errors); Sim 309 / Game 120 / Tool 57
+  = 486/486 passed; smoke gate re-run (SyncData → build → headless): exit 143
+  wall-clock kill, 0 error patterns, 5 tick lines
+- done: commit 7f5c5b0 (story work) + PR https://github.com/Dmytro-Kupchenko1/towers/pull/23
+- done: PR URL recorded via `storyboard set` (state stays `code review`, not done);
+  pipeline.json updated (7-review done, pr); review.md written — verdict APPROVED;
+  CI pending at PR creation (best-effort, non-blocking)
+- next: none (step 7 complete)
+
 ## Gotchas
 
 - RED test resolves ToolCatalog/SampleRack by reflection (simple name) so it compiles pre-move — assertion-red, not compile-red.
