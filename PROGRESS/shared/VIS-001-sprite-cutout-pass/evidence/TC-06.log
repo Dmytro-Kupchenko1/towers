@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+Bloomfall sim tick — tick=420

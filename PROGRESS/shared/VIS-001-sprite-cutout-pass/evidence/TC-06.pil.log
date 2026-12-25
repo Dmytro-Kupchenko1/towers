@@ -1,0 +1,59 @@
+TC-06 PIL probes v2 — /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/TC-06.png (1152x648); raw 1152x712, titlebar crop rows 64..712
+window: (740,446,576,356) pt; engine viewport 576x324 (aspect 1.7778) — pinned M3a-007 geometry
+log ticks: last=420 -> marched 3.50 tiles (0.5 tiles/s)
+ViewMath port: Size=1045.985 (M3a-007 pin 1045.985), cam=(1034.044,1285.575,2020.813), halfW=929.764 halfH=522.992
+(b) PNG dimensions: 1152x648 (criterion: exactly 1152x648) -> PASS
+ground ref base-top(13,2) proj=(672,193) pixel=(107, 87, 60)
+ground ref laneN(12,2) proj=(633,188) pixel=(95, 83, 43)
+ground ref heartwood(12,8) proj=(592,339) pixel=(182, 218, 120)
+ground ref top-bg pixel(576,20) = (11, 13, 22)
+e0 cinderling@ventN window=(573,153)-(673,253) center=(623,203) half=50
+  (c) mask px = 1855 (need >= 200) -> PASS
+  (d) distinct per-row counts = 33 (need >= 2); topmost mask row = 9, max row = 46 (need top < max) -> PASS
+  (e) bbox=(592,185)-(648,252) area=3876 fill=0.479 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 158 (need >= 10); adjusted L<=55 & R-B<=25 = 312 (need >= 10)
+e1 husk@ventE window=(815,296)-(915,396) center=(865,347) half=50
+  (c) mask px = 1137 (need >= 200) -> PASS
+  (d) distinct per-row counts = 28 (need >= 2); topmost mask row = 8, max row = 44 (need top < max) -> PASS
+  (e) bbox=(815,320)-(881,366) area=3149 fill=0.361 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 0 (need >= 10); adjusted L<=55 & R-B<=25 = 0 (need >= 10)
+e2 ash_moth@ventN window=(566,178)-(666,278) center=(616,228) half=50
+  (c) mask px = 1862 (need >= 200) -> PASS
+  (d) distinct per-row counts = 36 (need >= 2); topmost mask row = 9, max row = 46 (need top < max) -> PASS
+  (e) bbox=(592,185)-(648,262) area=4446 fill=0.419 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 158 (need >= 10); adjusted L<=55 & R-B<=25 = 312 (need >= 10)
+e3 burrower@ventE window=(776,292)-(876,392) center=(826,343) half=50
+  (c) mask px = 1357 (need >= 200) -> PASS
+  (d) distinct per-row counts = 28 (need >= 2); topmost mask row = 11, max row = 54 (need top < max) -> PASS
+  (e) bbox=(800,320)-(875,366) area=3572 fill=0.380 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 0 (need >= 10); adjusted L<=55 & R-B<=25 = 0 (need >= 10)
+e4 corruptor@ventN window=(573,153)-(673,253) center=(623,203) half=50
+  (c) mask px = 1855 (need >= 200) -> PASS
+  (d) distinct per-row counts = 33 (need >= 2); topmost mask row = 9, max row = 46 (need top < max) -> PASS
+  (e) bbox=(592,185)-(648,252) area=3876 fill=0.479 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 158 (need >= 10); adjusted L<=55 & R-B<=25 = 312 (need >= 10)
+e5 spore_thief@ventE window=(815,296)-(915,396) center=(865,347) half=50
+  (c) mask px = 1137 (need >= 200) -> PASS
+  (d) distinct per-row counts = 28 (need >= 2); topmost mask row = 8, max row = 44 (need top < max) -> PASS
+  (e) bbox=(815,320)-(881,366) area=3149 fill=0.361 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 0 (need >= 10); adjusted L<=55 & R-B<=25 = 0 (need >= 10)
+e6 soloist@ventN window=(566,178)-(666,278) center=(616,228) half=50
+  (c) mask px = 1862 (need >= 200) -> PASS
+  (d) distinct per-row counts = 36 (need >= 2); topmost mask row = 9, max row = 46 (need top < max) -> PASS
+  (e) bbox=(592,185)-(648,262) area=4446 fill=0.419 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 158 (need >= 10); adjusted L<=55 & R-B<=25 = 312 (need >= 10)
+bulb(11,8) window=(503,261)-(603,361) center=(553,312) half=50
+  (c) mask px = 2888 (need >= 200) -> PASS
+  (d) distinct per-row counts = 34 (need >= 2); topmost mask row = 9, max row = 77 (need top < max) -> PASS
+  (e) bbox=(525,295)-(602,360) area=5148 fill=0.561 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 0 (need >= 10); adjusted L<=55 & R-B<=25 = 0 (need >= 10)
+cluster ventN(12,0) window=(467,71)-(767,371) center=(618,222) half=150
+  (c) mask px = 9854 (need >= 200) -> PASS
+  (d) distinct per-row counts = 72 (need >= 2); topmost mask row = 7, max row = 121 (need top < max) -> PASS
+  (e) bbox=(467,104)-(766,370) area=80100 fill=0.123 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 158 (need >= 10); adjusted L<=55 & R-B<=25 = 312 (need >= 10)
+cluster ventE(23,8) window=(666,173)-(1006,513) center=(836,344) half=170
+  (c) mask px = 1543 (need >= 200) -> PASS
+  (d) distinct per-row counts = 32 (need >= 2); topmost mask row = 11, max row = 54 (need top < max) -> PASS
+  (e) bbox=(800,320)-(1005,398) area=16274 fill=0.095 (need <= 0.75) -> PASS
+  (f) outline px: strict L<=40 = 0 (need >= 10); adjusted L<=55 & R-B<=25 = 0 (need >= 10)

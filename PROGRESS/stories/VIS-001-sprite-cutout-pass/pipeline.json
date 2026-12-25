@@ -1,19 +1,19 @@
 {
   "story-key": "VIS-001-sprite-cutout-pass",
   "lane": "full",
-  "state": "new",
-  "branch": null,
-  "head": "13ecfbc",
+  "state": "code review",
+  "branch": "sdlc/VIS-001-sprite-cutout-pass",
+  "head": "0f50201",
   "pr": null,
-  "updated-at": "2026-12-25 15:21",
+  "updated-at": "2026-12-25 20:29",
   "steps": {
-    "1": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "2": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "3": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "4": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "5": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
-    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-plan.md", "subject-revision": "0f50201 + 944578fe", "loops": 0, "at": "2026-12-25 15:31" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-evaluation.md", "subject-revision": "0f50201 + 944578fe + 84ebaeb4", "loops": 0, "at": "2026-12-25 15:32" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-plan.md", "subject-revision": "0f50201 + 944578fe + 84ebaeb4 + 174ddac2", "loops": 1, "at": "2026-12-25 15:52" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-plan-evaluation.md", "subject-revision": "0f50201 + e7c4b2c2", "loops": 1, "at": "2026-12-25 15:55" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-report.md", "subject-revision": "0f50201 + e7c4b2c2", "loops": 1, "at": "2026-12-25 20:02" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/test-plan.md", "subject-revision": "0f50201 + 84ebaeb4 + e7c4b2c2 + 68d7f50b", "loops": 0, "at": "2026-12-25 19:01" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/test-report.md", "subject-revision": "0f50201 + 7742c872 + 2f224138", "loops": 1, "at": "2026-12-25 20:29" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "0f50201 + e7c4b2c2 + 2f224138 + b9ad3025", "loops": 0, "at": null }
   }
 }

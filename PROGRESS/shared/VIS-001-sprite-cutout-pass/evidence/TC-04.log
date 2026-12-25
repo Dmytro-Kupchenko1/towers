@@ -1,0 +1,5 @@
+TC-04 re-run results:
+(a) run1==run2: PASS (27/27 byte-identical sha pairs, diff empty)
+(b) disk snapshot==tool output: PASS (27/27 match)
+chroma-fallback grep: 3 hits, names stalk_s0+stalk_s3
+cut.py exit codes: run1=0 run2=0
