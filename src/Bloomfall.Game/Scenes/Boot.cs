@@ -119,16 +119,17 @@ public partial class Boot : Node3D
         _hud.Setup(toolIds, toolNames);
         AddChild(_hud);
 
-        // M3a-003 Cycle 2 (AC 3): ortho camera — pitch 60° from vertical →
-        // rotation X = −(90 − PitchDegreesFromVertical) = −30°. Size/Position
-        // are set by the deferred fit in _Process (M0-003 bug 3: the editor's
-        // embedded run reports a zero-size viewport in _Ready). Child order
-        // keeps the original slot (after Hud, before DreamModal).
+        // M3a-003 Cycle 2 (AC 3); M3a-007-25d cycle 4: ortho camera — pitch
+        // 50° from vertical → rotation X = −(90 − PitchDegreesFromVertical)
+        // = −40°, yaw 10° about Y (ViewMath.YawDegrees). Size/Position are set
+        // by the deferred fit in _Process (M0-003 bug 3: the editor's embedded
+        // run reports a zero-size viewport in _Ready). Child order keeps the
+        // original slot (after Hud, before DreamModal).
         _camera = new Camera3D
         {
             Name = "Camera3D",
             Projection = Camera3D.ProjectionType.Orthogonal,
-            RotationDegrees = new Vector3(-(90f - ViewMath.PitchDegreesFromVertical), 0f, 0f),
+            RotationDegrees = new Vector3(-(90f - ViewMath.PitchDegreesFromVertical), ViewMath.YawDegrees, 0f),
             // Cycle 6 GUI fix: default far plane clips the pitched ortho frustum
             // mid-map (north half culled); the grid spans ~2600 view-depth units.
             Near = 1f,
@@ -155,6 +156,13 @@ public partial class Boot : Node3D
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightEnergy = 1.0f,
             AmbientLightColor = new Color(0.35f, 0.38f, 0.45f), // cool night fill
+            // M3a-007-25d cycle 4 (AC 3): SSAO adds contact shading between
+            // the extruded boxes (plan decision record: radius 32, intensity
+            // 2.0). GodotSharp 4.8 property names SsaoEnabled/SsaoRadius/
+            // SsaoIntensity — compile-verified.
+            SsaoEnabled = true,
+            SsaoRadius = 32f,
+            SsaoIntensity = 2.0f,
         };
         WorldEnvironment worldEnvironment = new()
         {
@@ -166,15 +174,22 @@ public partial class Boot : Node3D
         // Ambient alone leaves the lane-vs-base albedo delta below the QA
         // threshold; a DirectionalLight pointing straight down (forward
         // (0,0,−1) rotated −90° about X → (0,−1,0)) hits the +Y-facing
-        // ground quads at N·L = 1 (energy 1.25 — tuned up from 1.0 so the
-        // lane-vs-base tint delta clears the QA ≥ 8 bar with margin; no
-        // shadows — the ground is the light receiver, markers lift only
-        // 1 unit above it).
+        // ground boxes at N·L = 1 (energy 1.25 — tuned up from 1.0 so the
+        // lane-vs-base tint delta clears the QA ≥ 8 bar with margin).
+        // M3a-007-25d cycle 4 (AC 3): shadows on — orthogonal mode (the
+        // straight-down light casts the extruded boxes' side/top shading),
+        // max distance 4000 covers the grid's ~2600 view-depth span with
+        // margin. GodotSharp 4.8 enum spelling compile-verified:
+        // DirectionalLight3D.ShadowMode is a NESTED enum with values
+        // Orthogonal/Parallel2Splits/Parallel4Splits (no *Enum suffix).
         DirectionalLight3D nightLight = new()
         {
             Name = "NightLight",
             RotationDegrees = new Vector3(-90f, 0f, 0f),
             LightEnergy = 1.25f,
+            ShadowEnabled = true,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
+            DirectionalShadowMaxDistance = 4000f,
         };
         AddChild(nightLight);
 

@@ -1,0 +1,13 @@
+M3a-007-25d-depth-pass cycle 5 GUI evidence — depth-pass-wave1.png (1152x648)
+source: Godot 4.8 GUI run, --sprite-qa, window 576x356pt @ (740,446), screencapture -R (points, Retina 2x),
+content crop rows 64..712 (titlebar 64px); captured at ~tick 540 (9s, wave-1 Combat mid-march)
+FitCamera Size=1045.985 @ 1152x648 (pin 1045.985); camera (1034.044, 1285.575, 2020.813); corner pins (0,0)/(23,0)/(0,15)/(23,15) = (178.6,84.9)/(1076.7,186.7)/(75.3,461.3)/(973.4,563.1) reproduced exactly
+bg(5,5) = (11, 13, 22) (dark night, M3a-003 (10,13,23) +/- SSAO dither)
+lane_north(12,2) vs base(13,2): lane(633,188)=(95, 83, 43) base(672,193)=(107, 87, 60) diff=17 -> PASS (need >=8)
+lane_north(12,1) vs base(11,1): lane(640,163)=(95, 83, 43) base(601,159)=(107, 87, 61) diff=18 -> PASS (need >=8)
+lane_east(15,8)  vs base(15,9): lane(709,352)=(118, 94, 66) base(702,377)=(107, 86, 60) diff=11 -> PASS (need >=8)
+lane_east(14,8)  vs base(14,9): lane(670,348)=(118, 94, 66) base(663,373)=(107, 86, 60) diff=11 -> PASS (need >=8)
+heartwood(12,8)(592,339)=(182, 218, 120) vs base(14,9)(663,373)=(107, 86, 60) diff=132 -> PASS (need >=8)
+sprite-covered lane sample lane_north(12,3)(627,213)=(113, 116, 119) — marching enemy sprite pixels (QA hook spawn), not ground
+worst lane-vs-base diff = 11 -> PASS (criterion >=8/255 any channel; M3a-003 pinned 12 through the same tint)
+no retune needed: SSAO(32/2.0) + shadows keep lane-vs-base >= 8; GridContrastTests structural pins untouched
