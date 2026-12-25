@@ -1,5 +1,6 @@
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
+using Bloomfall.Sim.Grafting;
 using Bloomfall.Sim.Waves;
 
 namespace Bloomfall.Sim.Core;
