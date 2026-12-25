@@ -1,0 +1,19 @@
+{
+  "story-key": "VIS-001-sprite-cutout-pass",
+  "lane": "full",
+  "state": "new",
+  "branch": null,
+  "head": "13ecfbc",
+  "pr": null,
+  "updated-at": "2026-12-25 15:21",
+  "steps": {
+    "1": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "2": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "3": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "4": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "5": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+  }
+}
