@@ -1,0 +1,19 @@
+{
+  "story-key": "M3a-007-25d-depth-pass",
+  "lane": "full",
+  "state": "new",
+  "branch": null,
+  "head": "b481fb3",
+  "pr": null,
+  "updated-at": "2026-12-25 12:25",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-007-25d-depth-pass/story-plan.md", "subject-revision": "b481fb3 + 6ca47035", "loops": 0, "at": "2026-12-25 12:19" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-007-25d-depth-pass/story-evaluation.md", "subject-revision": "b481fb3 + 6ca47035 + 9a26db48", "loops": 0, "at": "2026-12-25 12:45" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M3a-007-25d-depth-pass/impl-plan.md", "subject-revision": "b481fb3 + 6ca47035 + 9a26db48 + 803c048c", "loops": 0, "at": "2026-12-25 12:36" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M3a-007-25d-depth-pass/impl-plan-evaluation.md", "subject-revision": "b481fb3 + 254cf72b", "loops": 0, "at": "2026-12-25 12:54" },
+    "5": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "b481fb3 + 254cf72b", "loops": 0, "at": null },
+    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+  }
+}
