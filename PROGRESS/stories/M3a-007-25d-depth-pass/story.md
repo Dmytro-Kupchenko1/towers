@@ -1,9 +1,10 @@
 ---
 story-key: M3a-007-25d-depth-pass
-state: code review
+state: in test
 lane: full
 depends-on: [M3a-003-25d-view-conversion]
 branch: sdlc/M3a-007-25d-depth-pass
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/24
 ---
 
 # User Story: 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera

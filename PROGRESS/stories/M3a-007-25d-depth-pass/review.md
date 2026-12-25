@@ -103,13 +103,22 @@ Re-run at step 7 (2026-12-25 14:53–14:56), on the dirty working tree as-is:
 
 ## Commit
 
-- `<commit-sha>` — `feat(view): M3a-007-25d-depth-pass — extruded tiles, shadows/SSAO, pitch-50°/yaw-10° camera (cycles 1–5)`
-- `<board-commit-sha>` — `docs(progress): M3a-007 state in test, PR link`
+- `194f7fb` — `feat(view): M3a-007-25d-depth-pass — extruded tiles, shadows/SSAO, pitch-50°/yaw-10° camera`
+  (27 files, +1841/−156: src ×3, tests ×3, knowledge entry, both evidence dirs,
+  all story artifacts, pipeline.json, worklog steps 1–6b, story.md/INDEX.md state
+  `code review`).
+- This review.md + the step-7 worklog entry + the `storyboard set … "in test"
+  --pr …24` state change (story.md/INDEX.md/pipeline.json) ride in the follow-up
+  docs commit on the same branch.
 
 ## PR
 
-- `<pr-url>` — opened via sdlc-create-pr; CI `godot-boot` recorded below after
-  the run.
+- https://github.com/Dmytro-Kupchenko1/towers/pull/24 — opened via
+  sdlc-create-pr (base `main`, head `sdlc/M3a-007-25d-depth-pass`), description
+  links `test-report.md` + evidence dir `PROGRESS/shared/M3a-007-25d-depth-pass/evidence/`.
+- CI (best-effort, one `gh pr checks` at 2026-12-25 15:00): `build-test`,
+  `data-sync`, `godot-boot` all **pending** — not blocking; the `in test` state
+  covers awaiting CI/human verification.
 
 ## Escalation
 

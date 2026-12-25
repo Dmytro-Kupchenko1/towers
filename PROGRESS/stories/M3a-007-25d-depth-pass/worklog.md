@@ -529,3 +529,42 @@
   SceneBinding 6 + GridContrast 4). test-report.md written for real now
   (earlier "done" line preceded the actual file write); verdict PASS 7/7.
 - next: step 7 via orchestrator
+
+## 2026-12-25 — step 7 (review, commit, PR, full lane)
+
+- done: read worklog (resumed at step 6b→7), brief.md, impl-plan.md,
+  impl-report.md, test-report.md (PASS 7/7, 0 bugs); dispatch provenance copied
+  verbatim (subject-revision `f749d8d + 254cf72b + f1e64fe0 + 502ef425`).
+- done: verification re-run on the dirty tree as-is — build 0 warn/0 err;
+  Sim 309/309, Game 129/129, Tool 57/57 (counts match expectations);
+  `git diff --stat -- src/Bloomfall.Sim` empty; SyncData → res/data clean,
+  data/ untouched; headless smoke gate PASS (SyncData + Debug build, background
+  + SIGTERM at 8 s, exit 143 expected): boot line + 5× "Bloomfall sim tick"
+  (60–300), 0 canaries — log
+  /private/var/folders/ff/…/opencode/godot-smoke-review-M3a007.log.
+- done: diff review vs approved plan — 5 cycles as planned (C1 ViewMath
+  constants/FitCamera, C2 yaw-aware WorldToScreen/TileFromScreen + pins, C3
+  ExtrusionDepth/BoxCenterWorld/BoxMesh + fat AABB, C4 Boot camera/shadows/SSAO
+  source pins, C5 knowledge + gates + GUI evidence + contrast 11/255 ≥ 8);
+  9 new Game pins + 3 OrthoFit re-pins, golden guards + GridContrastTests ×4 +
+  SpriteQaHookTests green; AGENTS.md boundaries clean (Sim untouched, pure cores
+  kept, view tuning in knowledge per M3a-003 precedent, InputMapper wiring
+  untouched); no .tscn changes; no dead code/scope creep. Findings: 2 NITs
+  (Boot.cs shadow-comment wording; ViewNodeBindingTests missing trailing
+  newline) — no BLOCKER/MAJOR.
+- done: QA evidence spot-check — test-report.md verdict PASS; all TC-01…TC-07
+  evidence files present under PROGRESS/shared/M3a-007-25d-depth-pass/evidence/;
+  story evidence depth-pass-wave1.png + .pil.log present; 0 bugs (no BUG-NN).
+- done: review.md written — verdict APPROVED, provenance header per dispatch.
+- done: commit `194f7fb` — `feat(view): M3a-007-25d-depth-pass — extruded tiles,
+  shadows/SSAO, pitch-50°/yaw-10° camera` (27 files, +1841/−156; all step-5/6
+  work + story artifacts + story.md/INDEX.md state `code review`).
+- done: pushed `sdlc/M3a-007-25d-depth-pass`; PR #24 opened —
+  https://github.com/Dmytro-Kupchenko1/towers/pull/24 (description links
+  test-report.md + shared evidence dir). `gh pr checks` best-effort:
+  build-test/data-sync/godot-boot all pending — not blocking.
+- done: `storyboard set M3a-007-25d-depth-pass "in test" --branch
+  sdlc/M3a-007-25d-depth-pass --pr …/pull/24` — story.md/INDEX.md/pipeline.json
+  updated; rides in the follow-up docs commit with this worklog entry +
+  review.md finalization.
+- next: none (step 7 complete)
