@@ -1,0 +1,36 @@
+=== variant baseline ===
+  cinderling   world=(800.0,268.3) screen=(622,208) mask=2378 darkL<=40=1807
+  husk         world=(1235.7,544.0) screen=(858,346) mask=2115 darkL<=40=1527
+  ash_moth     world=(800.0,332.3) screen=(615,233) mask=2397 darkL<=40=1807
+  burrower     world=(1171.7,544.0) screen=(819,342) mask=1967 darkL<=40=1406
+  corruptor    world=(800.0,268.3) screen=(622,208) mask=2378 darkL<=40=1807
+  spore_thief  world=(1235.7,544.0) screen=(858,346) mask=2115 darkL<=40=1527
+  soloist      world=(800.0,332.3) screen=(615,233) mask=2397 darkL<=40=1807
+  bulb_s2      world=(736.0,544.0) screen=(553,312) mask=3509 darkL<=40=798
+=== variant onlylane ===
+  cinderling   world=(800.0,303.8) screen=(618,222) mask=2594 darkL<=40=1997
+  husk         world=(1200.2,544.0) screen=(836,344) mask=4524 darkL<=40=2254
+  ash_moth     world=(800.0,367.8) screen=(611,247) mask=3588 darkL<=40=1995
+  burrower     world=(1136.2,544.0) screen=(797,339) mask=4449 darkL<=40=2165
+  corruptor    world=(800.0,303.8) screen=(618,222) mask=2594 darkL<=40=1997
+  spore_thief  world=(1200.2,544.0) screen=(836,344) mask=4524 darkL<=40=2254
+  soloist      world=(800.0,367.8) screen=(611,247) mask=3588 darkL<=40=1995
+  bulb_s2      world=(736.0,544.0) screen=(553,312) mask=1792 darkL<=40=952
+=== variant notint ===
+  cinderling   world=(800.0,339.1) screen=(614,236) mask=2493 darkL<=40=1800
+  husk         world=(1164.9,544.0) screen=(815,341) mask=3765 darkL<=40=1522
+  ash_moth     world=(800.0,403.1) screen=(607,261) mask=3592 darkL<=40=2026
+  burrower     world=(1100.9,544.0) screen=(776,337) mask=3682 darkL<=40=1405
+  corruptor    world=(800.0,339.1) screen=(614,236) mask=2493 darkL<=40=1800
+  spore_thief  world=(1164.9,544.0) screen=(815,341) mask=3765 darkL<=40=1522
+  soloist      world=(800.0,403.1) screen=(607,261) mask=3592 darkL<=40=2026
+  bulb_s2      world=(736.0,544.0) screen=(553,312) mask=2635 darkL<=40=1089
+=== variant prio0_ctrl ===
+  cinderling   world=(800.0,374.3) screen=(610,249) mask=2085 darkL<=40=200
+  husk         world=(1129.7,544.0) screen=(793,339) mask=1359 darkL<=40=  0
+  ash_moth     world=(800.0,438.3) screen=(603,275) mask=3985 darkL<=40=200
+  burrower     world=(1065.7,544.0) screen=(754,334) mask=1281 darkL<=40=  0
+  corruptor    world=(800.0,374.3) screen=(610,249) mask=2085 darkL<=40=200
+  spore_thief  world=(1129.7,544.0) screen=(793,339) mask=1359 darkL<=40=  0
+  soloist      world=(800.0,438.3) screen=(603,275) mask=3985 darkL<=40=200
+  bulb_s2      world=(736.0,544.0) screen=(553,312) mask=3702 darkL<=40=  4

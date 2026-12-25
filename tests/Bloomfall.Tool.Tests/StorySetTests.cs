@@ -128,6 +128,25 @@ public class StorySetTests : IDisposable
     }
 
     [Fact]
+    public void Set_VisMilestoneKey_Accepted()
+    {
+        string dir = Path.Combine(_root, "PROGRESS", "stories", "VIS-001-visual-polish");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "story.md"),
+            "---\n" +
+            "story-key: VIS-001-visual-polish\n" +
+            "state: todo\n" +
+            "lane: full\n" +
+            "depends-on: []\n" +
+            "---\n" +
+            "\n# User Story: Vis story\n");
+
+        int exit = SetCommand.Set(_root, "VIS-001-visual-polish", "new", branch: null, pr: null);
+        Assert.Equal(0, exit);
+        Assert.Contains("state: new", File.ReadAllText(Path.Combine(dir, "story.md")));
+    }
+
+    [Fact]
     public void Set_MalformedStoryMd_NoFrontmatter_ErrorsWithoutWrites()
     {
         File.WriteAllText(StoryPath, "# no frontmatter here\n");

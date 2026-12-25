@@ -151,6 +151,47 @@ public partial class ViewSyncNode : Node3D
 }
 
 /// <summary>
+/// QA-FAIL loop 1 (VIS-001 BUG-01/BUG-02 fix): shared sprite material for
+/// the entity billboards (EnemyViewNode / OrganismViewNode Sprite3D children).
+///
+/// BUG-01: Sprite3D quads with the DEFAULT (opaque, priority-0) material lose
+/// the opaque-pass sort/depth fight against the Ground_Lane MultiMesh box
+/// batch in the row-8 (z≈544) region — the sprites are fully swallowed there
+/// (forensic mask 0–3 px) and the ventN column sprites get their bottom rows
+/// eaten. Transparency=Alpha moves the quads into the transparent pass, which
+/// draws AFTER the opaque ground batches with a per-fragment depth test: the
+/// sprite fragments sit in front of the lane boxes along the pitched ortho
+/// rays, so the billboards render over the lanes (forensic: mask 973–4670 px
+/// with lanes present).
+///
+/// BUG-02: the SoilTint quad is a priority-0 transparent material (alpha 0.5)
+/// that blends 50/50 over anything drawn before it, washing the (16,14,20)
+/// outline ring (L≈15) to L≈40–45 — just past the strict TC-06(f) L≤40 pin.
+/// RenderPriority=10 sorts the sprites after the tint, so opaque ring pixels
+/// blend over the tint+ground composite and stay at their own luminance.
+///
+/// Forensic evidence (two round harness runs, all seven layer-isolation
+/// variants): PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-probe.log
+/// (baseline vs prio0_ctrl visibility) and QF-probe.log (prio ring dark
+/// 1442–2293 px vs baseline 0). The lit shading mode is unchanged (default):
+/// a vertical billboard quad gets N·L = 0 from the straight-down NightLight,
+/// so sprites keep their existing ambient-only read.
+/// </summary>
+internal static class ViewSpriteMaterial
+{
+    /// <summary>Transparent-pass priority: above the SoilTint quad (0).</summary>
+    public const int RenderPriority = 10;
+
+    /// <summary>Alpha-transparent sprite material bound to the given texture.</summary>
+    public static StandardMaterial3D For(Texture2D texture) => new()
+    {
+        AlbedoTexture = texture,
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        RenderPriority = RenderPriority,
+    };
+}
+
+/// <summary>
 /// Shared placeholder-quad builder for the entity view nodes (M3a-003-25d
 /// Cycle 4): unshaded MeshInstance3D + QuadMesh with the node's fallback
 /// color (M0-003 bug-1 invisible-view trap: a missing texture must still
@@ -212,6 +253,9 @@ public partial class EnemyViewNode : Node3D
                 Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
                 PixelSize = ViewMath.SpriteCellPx / (float)texture.GetSize().X,
                 Position = ViewMath.SpriteQuadOffset,
+                // QA-FAIL loop 1 (BUG-01/BUG-02): transparent-pass material at
+                // RenderPriority 10 — see ViewSpriteMaterial.
+                MaterialOverride = ViewSpriteMaterial.For(texture),
             };
             AddChild(sprite);
             return;
@@ -290,6 +334,11 @@ public partial class OrganismViewNode : Node3D
                 Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
                 PixelSize = ViewMath.SpriteCellPx / (float)texture.GetSize().X,
                 Position = ViewMath.SpriteQuadOffset,
+                // QA-FAIL loop 1 (BUG-01/BUG-02): transparent-pass material at
+                // RenderPriority 10 — see ViewSpriteMaterial. The material is
+                // rebuilt per stage swap (ApplySprite re-creates the child),
+                // so the texture binding always matches the current sprite.
+                MaterialOverride = ViewSpriteMaterial.For(texture),
             };
             AddChild(sprite);
             return;

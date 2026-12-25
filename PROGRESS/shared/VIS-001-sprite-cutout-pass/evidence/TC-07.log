@@ -1,0 +1,55 @@
+=== TC-07 re-run (QA-FAIL loop 1 verification) ===
+--- hard gate: git diff --stat -- src/Bloomfall.Sim data
+(empty above = PASS)
+--- churn files vs HEAD
+EnemyView.cs:
+(empty = clean)
+project.godot:
+(empty = clean)
+--- porcelain classification
+ M PROGRESS/INDEX.md
+ M PROGRESS/stories/VIS-001-sprite-cutout-pass/pipeline.json
+ M PROGRESS/stories/VIS-001-sprite-cutout-pass/story.md
+ M src/Bloomfall.Game/View/ViewSyncNode.cs
+ M src/Bloomfall.Game/res/sprites/enemies/ash_moth.png
+ M src/Bloomfall.Game/res/sprites/enemies/burrower.png
+ M src/Bloomfall.Game/res/sprites/enemies/cinderling.png
+ M src/Bloomfall.Game/res/sprites/enemies/corruptor.png
+ M src/Bloomfall.Game/res/sprites/enemies/husk.png
+ M src/Bloomfall.Game/res/sprites/enemies/soloist.png
+ M src/Bloomfall.Game/res/sprites/enemies/spore_thief.png
+ M src/Bloomfall.Game/res/sprites/frames/bloom_s0.png
+ M src/Bloomfall.Game/res/sprites/frames/bloom_s1.png
+ M src/Bloomfall.Game/res/sprites/frames/bloom_s2.png
+ M src/Bloomfall.Game/res/sprites/frames/bloom_s3.png
+ M src/Bloomfall.Game/res/sprites/frames/bulb_s0.png
+ M src/Bloomfall.Game/res/sprites/frames/bulb_s1.png
+ M src/Bloomfall.Game/res/sprites/frames/bulb_s2.png
+ M src/Bloomfall.Game/res/sprites/frames/bulb_s3.png
+ M src/Bloomfall.Game/res/sprites/frames/maw_s0.png
+ M src/Bloomfall.Game/res/sprites/frames/maw_s1.png
+ M src/Bloomfall.Game/res/sprites/frames/maw_s2.png
+ M src/Bloomfall.Game/res/sprites/frames/maw_s3.png
+ M src/Bloomfall.Game/res/sprites/frames/spire_s0.png
+ M src/Bloomfall.Game/res/sprites/frames/spire_s1.png
+ M src/Bloomfall.Game/res/sprites/frames/spire_s2.png
+ M src/Bloomfall.Game/res/sprites/frames/spire_s3.png
+ M src/Bloomfall.Game/res/sprites/frames/stalk_s0.png
+ M src/Bloomfall.Game/res/sprites/frames/stalk_s1.png
+ M src/Bloomfall.Game/res/sprites/frames/stalk_s2.png
+ M src/Bloomfall.Game/res/sprites/frames/stalk_s3.png
+ M tools/sprite_cut/cut.py
+?? PROGRESS/shared/VIS-001-sprite-cutout-pass/
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/brief.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/bugs/
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-plan-evaluation.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-plan.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/impl-report.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/story-evaluation.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/story-plan.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/test-plan.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/test-report.md
+?? PROGRESS/stories/VIS-001-sprite-cutout-pass/worklog.md
+?? src/Bloomfall.Game/addons/
+?? src/Bloomfall.Game/tc06_dump.gd.uid
+?? tests/Bloomfall.Game.Tests/SpriteCutoutTests.cs

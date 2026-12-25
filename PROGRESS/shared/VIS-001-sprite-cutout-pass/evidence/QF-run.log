@@ -1,0 +1,104 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+QF — variant 0 baseline applied at elapsed 6,50
+Bloomfall sim tick — tick=420
+QF — captured baseline elapsed 7,41 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-0-baseline.png
+QF — pos baseline node=@Node3D@31 pos=(800,0,0,0,268,7) tex=res://res/sprites/enemies/cinderling.png
+QF — pos baseline node=@Node3D@33 pos=(1235,3,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos baseline node=@Node3D@35 pos=(800,0,0,0,332,7) tex=res://res/sprites/enemies/ash_moth.png
+QF — pos baseline node=@Node3D@37 pos=(1171,3,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos baseline node=@Node3D@39 pos=(800,0,0,0,268,7) tex=res://res/sprites/enemies/corruptor.png
+QF — pos baseline node=@Node3D@41 pos=(1235,3,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos baseline node=@Node3D@43 pos=(800,0,0,0,332,7) tex=res://res/sprites/enemies/soloist.png
+QF — pos baseline node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos baseline node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — pos baseline node=@Node3D@69 pos=(794,8,0,0,350,0) tex=-
+QF — variant 1 nolane applied at elapsed 7,60
+Bloomfall sim tick — tick=480
+QF — captured nolane elapsed 8,50 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-1-nolane.png
+QF — pos nolane node=@Node3D@31 pos=(800,0,0,0,303,8) tex=res://res/sprites/enemies/cinderling.png
+QF — pos nolane node=@Node3D@33 pos=(1200,2,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos nolane node=@Node3D@35 pos=(800,0,0,0,367,8) tex=res://res/sprites/enemies/ash_moth.png
+QF — pos nolane node=@Node3D@37 pos=(1136,2,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos nolane node=@Node3D@39 pos=(800,0,0,0,303,8) tex=res://res/sprites/enemies/corruptor.png
+QF — pos nolane node=@Node3D@41 pos=(1200,2,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos nolane node=@Node3D@43 pos=(800,0,0,0,367,8) tex=res://res/sprites/enemies/soloist.png
+QF — pos nolane node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos nolane node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — variant 2 nobase applied at elapsed 8,70
+Bloomfall sim tick — tick=540
+QF — captured nobase elapsed 9,60 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-2-nobase.png
+QF — pos nobase node=@Node3D@31 pos=(800,0,0,0,339,0) tex=res://res/sprites/enemies/cinderling.png
+QF — pos nobase node=@Node3D@33 pos=(1165,0,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos nobase node=@Node3D@35 pos=(800,0,0,0,403,0) tex=res://res/sprites/enemies/ash_moth.png
+QF — pos nobase node=@Node3D@37 pos=(1101,0,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos nobase node=@Node3D@39 pos=(800,0,0,0,339,0) tex=res://res/sprites/enemies/corruptor.png
+QF — pos nobase node=@Node3D@41 pos=(1165,0,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos nobase node=@Node3D@43 pos=(800,0,0,0,403,0) tex=res://res/sprites/enemies/soloist.png
+QF — pos nobase node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos nobase node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — pos nobase node=@Node3D@73 pos=(753,6,0,0,505,1) tex=-
+QF — variant 3 nomarkers applied at elapsed 9,80
+Bloomfall sim tick — tick=600
+QF — captured nomarkers elapsed 10,70 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-3-nomarkers.png
+QF — pos nomarkers node=@Node3D@31 pos=(800,0,0,0,374,2) tex=res://res/sprites/enemies/cinderling.png
+QF — pos nomarkers node=@Node3D@33 pos=(1129,8,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos nomarkers node=@Node3D@35 pos=(800,0,0,0,438,2) tex=res://res/sprites/enemies/ash_moth.png
+QF — pos nomarkers node=@Node3D@37 pos=(1065,8,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos nomarkers node=@Node3D@39 pos=(800,0,0,0,374,2) tex=res://res/sprites/enemies/corruptor.png
+QF — pos nomarkers node=@Node3D@41 pos=(1129,8,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos nomarkers node=@Node3D@43 pos=(800,0,0,0,438,2) tex=res://res/sprites/enemies/soloist.png
+QF — pos nomarkers node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos nomarkers node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — variant 4 nodepthtest applied at elapsed 10,91
+Bloomfall sim tick — tick=662
+QF — captured nodepthtest elapsed 11,80 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-4-nodepthtest.png
+QF — pos nodepthtest node=@Node3D@31 pos=(800,0,0,0,409,4) tex=res://res/sprites/enemies/cinderling.png
+QF — pos nodepthtest node=@Node3D@33 pos=(1094,6,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos nodepthtest node=@Node3D@37 pos=(1030,6,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos nodepthtest node=@Node3D@39 pos=(800,0,0,0,409,4) tex=res://res/sprites/enemies/corruptor.png
+QF — pos nodepthtest node=@Node3D@41 pos=(1094,6,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos nodepthtest node=@Node3D@43 pos=(800,0,0,0,473,4) tex=res://res/sprites/enemies/soloist.png
+QF — pos nodepthtest node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos nodepthtest node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — pos nodepthtest node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+QF — variant 5 prio applied at elapsed 12,00
+Bloomfall sim tick — tick=720
+QF — captured prio elapsed 12,91 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-5-prio.png
+QF — pos prio node=@Node3D@31 pos=(800,0,0,0,444,8) tex=res://res/sprites/enemies/cinderling.png
+QF — pos prio node=@Node3D@33 pos=(1059,2,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos prio node=@Node3D@37 pos=(995,2,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos prio node=@Node3D@39 pos=(800,0,0,0,444,8) tex=res://res/sprites/enemies/corruptor.png
+QF — pos prio node=@Node3D@41 pos=(1059,2,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos prio node=@Node3D@43 pos=(800,0,0,0,508,8) tex=res://res/sprites/enemies/soloist.png
+QF — pos prio node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos prio node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — pos prio node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+Bloomfall sim tick — tick=780
+QF — variant 6 notint_nolane applied at elapsed 13,11
+QF — captured notint_nolane elapsed 14,00 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF-6-notint_nolane.png
+QF — pos notint_nolane node=@Node3D@31 pos=(800,0,0,0,479,8) tex=res://res/sprites/enemies/cinderling.png
+QF — pos notint_nolane node=@Node3D@33 pos=(1024,2,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF — pos notint_nolane node=@Node3D@37 pos=(960,2,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF — pos notint_nolane node=@Node3D@39 pos=(800,0,0,0,479,8) tex=res://res/sprites/enemies/corruptor.png
+QF — pos notint_nolane node=@Node3D@41 pos=(1024,2,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF — pos notint_nolane node=@Node3D@43 pos=(800,0,0,0,543,8) tex=res://res/sprites/enemies/soloist.png
+QF — pos notint_nolane node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF — pos notint_nolane node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF — pos notint_nolane node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+Bloomfall sim tick — tick=840
+Bloomfall sim tick — tick=900
+Bloomfall sim tick — tick=960
+Bloomfall sim tick — tick=1020
+Bloomfall sim tick — tick=1080
+Bloomfall sim tick — tick=1140

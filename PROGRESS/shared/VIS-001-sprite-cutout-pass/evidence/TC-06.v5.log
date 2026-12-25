@@ -1,0 +1,141 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+TC06GEO — capture baseline est_tick=414
+TC06GEO — Ground_Lane instances=15 mesh_size=(64.0, 16.0, 64.0)
+ERROR: Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.
+   at: get_instance_transform (scene/resources/multimesh.cpp:272)
+   GDScript backtrace (most recent call first):
+       [0] _dump_geometry (res://tc06_dump.gd:55)
+       [1] _process (res://tc06_dump.gd:23)
+TC06GEO — lane idx=211 origin=(0.0, 0.0, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 1.0, 0.0)
+ERROR: Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.
+   at: get_instance_transform (scene/resources/multimesh.cpp:272)
+   GDScript backtrace (most recent call first):
+       [0] _dump_geometry (res://tc06_dump.gd:55)
+       [1] _process (res://tc06_dump.gd:23)
+TC06GEO — lane idx=210 origin=(0.0, 0.0, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 1.0, 0.0)
+ERROR: Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.
+   at: get_instance_transform (scene/resources/multimesh.cpp:272)
+   GDScript backtrace (most recent call first):
+       [0] _dump_geometry (res://tc06_dump.gd:55)
+       [1] _process (res://tc06_dump.gd:23)
+TC06GEO — lane idx=209 origin=(0.0, 0.0, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 1.0, 0.0)
+ERROR: Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.
+   at: get_instance_transform (scene/resources/multimesh.cpp:272)
+   GDScript backtrace (most recent call first):
+       [0] _dump_geometry (res://tc06_dump.gd:55)
+       [1] _process (res://tc06_dump.gd:23)
+TC06GEO — lane idx=108 origin=(0.0, 0.0, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 1.0, 0.0)
+ERROR: Instance index out of bounds. Instance index must be less than `instance_count` and greater than or equal to zero.
+   at: get_instance_transform (scene/resources/multimesh.cpp:272)
+   GDScript backtrace (most recent call first):
+       [0] _dump_geometry (res://tc06_dump.gd:55)
+       [1] _process (res://tc06_dump.gd:23)
+TC06GEO — lane idx=120 origin=(0.0, 0.0, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 1.0, 0.0)
+TC06GEO — cinderling node_pos=(800.0, 0.0, 252.6611) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(800.0, 48.0, 252.6611)
+TC06GEO — husk node_pos=(1251.339, 0.0, 544.0) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(1251.339, 48.0, 544.0)
+TC06GEO — ash_moth node_pos=(800.0, 0.0, 316.6612) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(800.0, 48.0, 316.6612)
+TC06GEO — burrower node_pos=(1187.339, 0.0, 544.0) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(1187.339, 48.0, 544.0)
+TC06GEO — corruptor node_pos=(800.0, 0.0, 252.6611) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(800.0, 48.0, 252.6611)
+TC06GEO — spore_thief node_pos=(1251.339, 0.0, 544.0) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(1251.339, 48.0, 544.0)
+TC06GEO — soloist node_pos=(800.0, 0.0, 316.6612) sprite_local=(0.0, 48.0, 0.0) local_aabb=[P: (-48.0, -48.0, -48.0), S: (96.0, 96.0, 96.0)] global_pos=(800.0, 48.0, 316.6612)
+Bloomfall sim tick — tick=420
+TC06GEO — lifted QA sprites by 40
+TC06GEO — capture lift40 est_tick=438
+TC06GEO — lifted QA sprites by -40
+TC06GEO — pushed all 15 lane boxes down 40
+TC06GEO — capture lanes_down40 est_tick=462
+Bloomfall sim tick — tick=480
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceSurfaceDataCacheE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceForwardClusteredE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: 1 shaders of type SceneForwardClusteredShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:1252)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 8 RIDs of type "UniformBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 14 RIDs of type "IndexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 14 RIDs of type "IndexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 22 RIDs of type "VertexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 28 RIDs of type "VertexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 2 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:9172)
+WARNING: 45 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 14 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

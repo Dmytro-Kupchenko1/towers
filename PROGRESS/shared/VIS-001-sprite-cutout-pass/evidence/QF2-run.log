@@ -1,0 +1,225 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+QF2 — variant 0 baseline applied at elapsed 6,50
+Bloomfall sim tick — tick=420
+QF2 — pos baseline node=@Node3D@31 pos=(800,0,0,0,268,7) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos baseline node=@Node3D@33 pos=(1235,3,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos baseline node=@Node3D@35 pos=(800,0,0,0,332,7) tex=res://res/sprites/enemies/ash_moth.png
+QF2 — pos baseline node=@Node3D@37 pos=(1171,3,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos baseline node=@Node3D@39 pos=(800,0,0,0,268,7) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos baseline node=@Node3D@41 pos=(1235,3,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos baseline node=@Node3D@43 pos=(800,0,0,0,332,7) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos baseline node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos baseline node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos baseline node=@Node3D@69 pos=(794,8,0,0,350,0) tex=-
+QF2 — pos count baseline = 10
+QF2 — captured baseline elapsed 7,40 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-0-baseline.png
+QF2 — variant 1 onlylane applied at elapsed 7,60
+Bloomfall sim tick — tick=480
+QF2 — pos onlylane node=@Node3D@31 pos=(800,0,0,0,304,0) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos onlylane node=@Node3D@33 pos=(1200,0,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos onlylane node=@Node3D@35 pos=(800,0,0,0,368,0) tex=res://res/sprites/enemies/ash_moth.png
+QF2 — pos onlylane node=@Node3D@37 pos=(1136,0,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos onlylane node=@Node3D@39 pos=(800,0,0,0,304,0) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos onlylane node=@Node3D@41 pos=(1200,0,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos onlylane node=@Node3D@43 pos=(800,0,0,0,368,0) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos onlylane node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos onlylane node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos count onlylane = 9
+QF2 — captured onlylane elapsed 8,51 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-1-onlylane.png
+QF2 — variant 2 sprite_opaque applied at elapsed 8,70
+Bloomfall sim tick — tick=540
+QF2 — pos sprite_opaque node=@Node3D@31 pos=(800,0,0,0,339,2) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos sprite_opaque node=@Node3D@33 pos=(1164,8,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos sprite_opaque node=@Node3D@35 pos=(800,0,0,0,403,2) tex=res://res/sprites/enemies/ash_moth.png
+QF2 — pos sprite_opaque node=@Node3D@37 pos=(1100,8,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos sprite_opaque node=@Node3D@39 pos=(800,0,0,0,339,2) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos sprite_opaque node=@Node3D@41 pos=(1164,8,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos sprite_opaque node=@Node3D@43 pos=(800,0,0,0,403,2) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos sprite_opaque node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos sprite_opaque node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos sprite_opaque node=@Node3D@73 pos=(753,7,0,0,505,2) tex=-
+QF2 — pos count sprite_opaque = 10
+QF2 — captured sprite_opaque elapsed 9,61 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-2-sprite_opaque.png
+QF2 — variant 3 sprite_scissor applied at elapsed 9,80
+Bloomfall sim tick — tick=600
+QF2 — pos sprite_scissor node=@Node3D@31 pos=(800,0,0,0,374,3) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos sprite_scissor node=@Node3D@33 pos=(1129,7,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos sprite_scissor node=@Node3D@35 pos=(800,0,0,0,438,3) tex=res://res/sprites/enemies/ash_moth.png
+QF2 — pos sprite_scissor node=@Node3D@37 pos=(1065,7,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos sprite_scissor node=@Node3D@39 pos=(800,0,0,0,374,3) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos sprite_scissor node=@Node3D@41 pos=(1129,7,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos sprite_scissor node=@Node3D@43 pos=(800,0,0,0,438,3) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos sprite_scissor node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos sprite_scissor node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos count sprite_scissor = 9
+QF2 — captured sprite_scissor elapsed 10,70 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-3-sprite_scissor.png
+QF2 — variant 4 prio0_ctrl applied at elapsed 10,92
+Bloomfall sim tick — tick=660
+QF2 — pos prio0_ctrl node=@Node3D@31 pos=(800,0,0,0,409,5) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos prio0_ctrl node=@Node3D@33 pos=(1094,5,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos prio0_ctrl node=@Node3D@37 pos=(1030,5,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos prio0_ctrl node=@Node3D@39 pos=(800,0,0,0,409,5) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos prio0_ctrl node=@Node3D@41 pos=(1094,5,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos prio0_ctrl node=@Node3D@43 pos=(800,0,0,0,473,5) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos prio0_ctrl node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos prio0_ctrl node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos prio0_ctrl node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+QF2 — pos count prio0_ctrl = 9
+QF2 — captured prio0_ctrl elapsed 11,80 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-4-prio0_ctrl.png
+QF2 — variant 5 nobillboard applied at elapsed 12,00
+Bloomfall sim tick — tick=720
+QF2 — pos nobillboard node=@Node3D@31 pos=(800,0,0,0,444,6) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos nobillboard node=@Node3D@33 pos=(1059,4,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos nobillboard node=@Node3D@37 pos=(995,4,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos nobillboard node=@Node3D@39 pos=(800,0,0,0,444,6) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos nobillboard node=@Node3D@41 pos=(1059,4,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos nobillboard node=@Node3D@43 pos=(800,0,0,0,508,6) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos nobillboard node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos nobillboard node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos nobillboard node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+QF2 — pos count nobillboard = 9
+QF2 — captured nobillboard elapsed 12,90 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-5-nobillboard.png
+Bloomfall sim tick — tick=780
+QF2 — variant 6 lane_nomat applied at elapsed 13,10
+QF2 — pos lane_nomat node=@Node3D@31 pos=(800,0,0,0,479,9) tex=res://res/sprites/enemies/cinderling.png
+QF2 — pos lane_nomat node=@Node3D@33 pos=(1024,1,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF2 — pos lane_nomat node=@Node3D@37 pos=(960,1,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF2 — pos lane_nomat node=@Node3D@39 pos=(800,0,0,0,479,9) tex=res://res/sprites/enemies/corruptor.png
+QF2 — pos lane_nomat node=@Node3D@41 pos=(1024,1,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF2 — pos lane_nomat node=@Node3D@43 pos=(800,0,0,0,543,9) tex=res://res/sprites/enemies/soloist.png
+QF2 — pos lane_nomat node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF2 — pos lane_nomat node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF2 — pos lane_nomat node=@Node3D@77 pos=(800,0,0,0,416,0) tex=-
+QF2 — pos count lane_nomat = 9
+QF2 — captured lane_nomat elapsed 14,00 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF2-6-lane_nomat.png
+Bloomfall sim tick — tick=840
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceSurfaceDataCacheE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceForwardClusteredE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: 2 shaders of type SceneForwardClusteredShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:1252)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 16 RIDs of type "UniformBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 23 RIDs of type "IndexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 23 RIDs of type "IndexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 13 RIDs of type "VertexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 46 RIDs of type "VertexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 6 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:9172)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 23 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 24 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+ERROR: 23 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

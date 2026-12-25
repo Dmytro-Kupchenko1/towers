@@ -1,0 +1,15 @@
+=== TC-05 re-run gate sweep ===
+--- dotnet build BLOOMFALL.sln
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+--- Sim.Tests
+Passed!  - Failed:     0, Passed:   309, Skipped:     0, Total:   309, Duration: 361 ms - Bloomfall.Sim.Tests.dll (net8.0)
+--- Game.Tests
+Passed!  - Failed:     0, Passed:   134, Skipped:     0, Total:   134, Duration: 119 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- Tool.Tests
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)
+--- SpriteCutoutTests filter
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 68 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- SpriteCoverageTests filter
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 14 ms - Bloomfall.Game.Tests.dll (net10.0)

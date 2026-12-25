@@ -1,0 +1,167 @@
+ERROR: No GDExtension library found for current OS and architecture (macos.arm64) in configuration file: res://addons/xo/xo.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:400)
+ERROR: GDExtension dynamic library not found: 'res://addons/xo/xo.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:808)
+ERROR: Error loading extension: 'res://addons/xo/xo.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:339)
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+QF3 — variant 0 baseline applied at elapsed 6,50
+Bloomfall sim tick — tick=420
+QF3 — pos baseline node=@Node3D@31 pos=(800,0,0,0,268,3) tex=res://res/sprites/enemies/cinderling.png
+QF3 — pos baseline node=@Node3D@33 pos=(1235,7,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF3 — pos baseline node=@Node3D@35 pos=(800,0,0,0,332,3) tex=res://res/sprites/enemies/ash_moth.png
+QF3 — pos baseline node=@Node3D@37 pos=(1171,7,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF3 — pos baseline node=@Node3D@39 pos=(800,0,0,0,268,3) tex=res://res/sprites/enemies/corruptor.png
+QF3 — pos baseline node=@Node3D@41 pos=(1235,7,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF3 — pos baseline node=@Node3D@43 pos=(800,0,0,0,332,3) tex=res://res/sprites/enemies/soloist.png
+QF3 — pos baseline node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF3 — pos baseline node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF3 — pos baseline node=@Node3D@69 pos=(794,6,0,0,350,0) tex=-
+QF3 — pos count baseline = 10
+QF3 — captured baseline elapsed 7,40 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF3-0-baseline.png
+QF3 — variant 1 onlylane applied at elapsed 7,61
+Bloomfall sim tick — tick=480
+QF3 — pos onlylane node=@Node3D@31 pos=(800,0,0,0,303,8) tex=res://res/sprites/enemies/cinderling.png
+QF3 — pos onlylane node=@Node3D@33 pos=(1200,2,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF3 — pos onlylane node=@Node3D@35 pos=(800,0,0,0,367,8) tex=res://res/sprites/enemies/ash_moth.png
+QF3 — pos onlylane node=@Node3D@37 pos=(1136,2,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF3 — pos onlylane node=@Node3D@39 pos=(800,0,0,0,303,8) tex=res://res/sprites/enemies/corruptor.png
+QF3 — pos onlylane node=@Node3D@41 pos=(1200,2,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF3 — pos onlylane node=@Node3D@43 pos=(800,0,0,0,367,8) tex=res://res/sprites/enemies/soloist.png
+QF3 — pos onlylane node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF3 — pos onlylane node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF3 — pos count onlylane = 9
+QF3 — captured onlylane elapsed 8,51 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF3-1-onlylane.png
+QF3 — variant 2 notint applied at elapsed 8,71
+Bloomfall sim tick — tick=540
+QF3 — pos notint node=@Node3D@31 pos=(800,0,0,0,339,1) tex=res://res/sprites/enemies/cinderling.png
+QF3 — pos notint node=@Node3D@33 pos=(1164,9,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF3 — pos notint node=@Node3D@35 pos=(800,0,0,0,403,1) tex=res://res/sprites/enemies/ash_moth.png
+QF3 — pos notint node=@Node3D@37 pos=(1100,9,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF3 — pos notint node=@Node3D@39 pos=(800,0,0,0,339,1) tex=res://res/sprites/enemies/corruptor.png
+QF3 — pos notint node=@Node3D@41 pos=(1164,9,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF3 — pos notint node=@Node3D@43 pos=(800,0,0,0,403,1) tex=res://res/sprites/enemies/soloist.png
+QF3 — pos notint node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF3 — pos notint node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF3 — pos notint node=@Node3D@73 pos=(753,6,0,0,505,2) tex=-
+QF3 — pos count notint = 10
+QF3 — captured notint elapsed 9,61 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF3-2-notint.png
+QF3 — variant 3 prio0_ctrl applied at elapsed 9,80
+Bloomfall sim tick — tick=600
+QF3 — pos prio0_ctrl node=@Node3D@31 pos=(800,0,0,0,374,3) tex=res://res/sprites/enemies/cinderling.png
+QF3 — pos prio0_ctrl node=@Node3D@33 pos=(1129,7,0,0,544,0) tex=res://res/sprites/enemies/husk.png
+QF3 — pos prio0_ctrl node=@Node3D@35 pos=(800,0,0,0,438,3) tex=res://res/sprites/enemies/ash_moth.png
+QF3 — pos prio0_ctrl node=@Node3D@37 pos=(1065,7,0,0,544,0) tex=res://res/sprites/enemies/burrower.png
+QF3 — pos prio0_ctrl node=@Node3D@39 pos=(800,0,0,0,374,3) tex=res://res/sprites/enemies/corruptor.png
+QF3 — pos prio0_ctrl node=@Node3D@41 pos=(1129,7,0,0,544,0) tex=res://res/sprites/enemies/spore_thief.png
+QF3 — pos prio0_ctrl node=@Node3D@43 pos=(800,0,0,0,438,3) tex=res://res/sprites/enemies/soloist.png
+QF3 — pos prio0_ctrl node=@Node3D@47 pos=(736,0,0,0,544,0) tex=res://res/sprites/frames/bulb_s2.png
+QF3 — pos prio0_ctrl node=@Node3D@60 pos=(800,0,0,0,480,0) tex=-
+QF3 — pos count prio0_ctrl = 9
+QF3 — captured prio0_ctrl elapsed 10,71 -> /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-001-sprite-cutout-pass/evidence/QF3-3-prio0_ctrl.png
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceSurfaceDataCacheE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N33RendererSceneRenderImplementation22RenderForwardClustered32GeometryInstanceForwardClusteredE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+ERROR: 2 shaders of type SceneForwardClusteredShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:1252)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 17 RIDs of type "UniformBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 17 RIDs of type "IndexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 17 RIDs of type "IndexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 28 RIDs of type "VertexArray" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 34 RIDs of type "VertexBuffer" were leaked.
+   at: _free_rids (servers/rendering/rendering_device.cpp:8958)
+WARNING: 2 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:9172)
+WARNING: 63 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 17 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 23 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+ERROR: 17 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

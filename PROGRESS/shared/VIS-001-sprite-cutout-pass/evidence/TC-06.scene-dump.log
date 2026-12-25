@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+TC06DUMP — ViewSync children: 13
+TC06DUMP — node '@Node3D@31' (Node3D) spriteKey=cinderling pos=(800.0,0.0,148.4) tile~(12, 2) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/cinderling.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@33' (Node3D) spriteKey=husk pos=(1355.6,0.0,544.0) tile~(21, 8) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/husk.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@35' (Node3D) spriteKey=ash_moth pos=(800.0,0.0,212.4) tile~(12, 3) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/ash_moth.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@37' (Node3D) spriteKey=burrower pos=(1291.6,0.0,544.0) tile~(20, 8) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/burrower.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@39' (Node3D) spriteKey=corruptor pos=(800.0,0.0,148.4) tile~(12, 2) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/corruptor.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@41' (Node3D) spriteKey=spore_thief pos=(1355.6,0.0,544.0) tile~(21, 8) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/spore_thief.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@43' (Node3D) spriteKey=soloist pos=(800.0,0.0,212.4) tile~(12, 3) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/soloist.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@47' (Node3D) spriteKey=- pos=(736.0,0.0,544.0) tile~(11, 8) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/frames/bulb_s2.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@51' (Node3D) spriteKey=cinderling pos=(800.0,0.0,541.8) tile~(12, 8) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/cinderling.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@54' (Node3D) spriteKey=cinderling pos=(800.0,0.0,445.8) tile~(12, 6) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/cinderling.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@56' (Node3D) spriteKey=cinderling pos=(800.0,0.0,349.8) tile~(12, 5) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/cinderling.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+TC06DUMP — node '@Node3D@60' (Node3D) spriteKey=- pos=(800.0,0.0,480.0) tile~(12, 7) children=1
+TC06DUMP   - MeshInstance3D placeholder albedo=(0.45, 0.35, 0.2, 1.0) size=(48.0, 24.0)
+TC06DUMP — node '@Node3D@61' (Node3D) spriteKey=cinderling pos=(800.0,0.0,253.8) tile~(12, 3) children=1
+TC06DUMP   - Sprite3D tex=res://res/sprites/enemies/cinderling.png size=(96, 96) pixel_size=1.0000 billboard=2 visible=true global_y=48.0
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 5 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
