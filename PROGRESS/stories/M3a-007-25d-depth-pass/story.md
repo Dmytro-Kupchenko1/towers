@@ -1,8 +1,9 @@
 ---
 story-key: M3a-007-25d-depth-pass
-state: new
+state: in progress
 lane: full
 depends-on: [M3a-003-25d-view-conversion]
+branch: sdlc/M3a-007-25d-depth-pass
 ---
 
 # User Story: 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera
