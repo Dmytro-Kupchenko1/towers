@@ -1,6 +1,6 @@
 ---
 story-key: VIS-001-sprite-cutout-pass
-state: in test
+state: done
 lane: full
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (res/sprites/** asset pipeline + a cut tool + tests/Bloomfall.Game.Tests assertions). Q2–Q5 yes (no sim-rule/GDD changes; sim core untouched — sprites are view assets consumed by SpriteTextures/SpriteRegistry)."

@@ -1,11 +1,11 @@
 {
   "story-key": "VIS-001-sprite-cutout-pass",
   "lane": "full",
-  "state": "in test",
+  "state": "done",
   "branch": "sdlc/VIS-001-sprite-cutout-pass",
-  "head": "877dea5",
+  "head": "a62cd5a",
   "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/25",
-  "updated-at": "2026-12-25 20:37",
+  "updated-at": "2026-12-25 20:45",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-plan.md", "subject-revision": "0f50201 + 944578fe", "loops": 0, "at": "2026-12-25 15:31" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-001-sprite-cutout-pass/story-evaluation.md", "subject-revision": "0f50201 + 944578fe + 84ebaeb4", "loops": 0, "at": "2026-12-25 15:32" },
