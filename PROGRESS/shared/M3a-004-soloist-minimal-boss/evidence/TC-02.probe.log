@@ -1,0 +1,4 @@
+=== TC-02 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:38 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Soloist_SpawnsDueZero_MarchesSealedLaneToHeartwood| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.BossMovement_BeelinesAxisRule_XWinsTies
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 30 ms - Bloomfall.Sim.Tests.dll (net8.0)

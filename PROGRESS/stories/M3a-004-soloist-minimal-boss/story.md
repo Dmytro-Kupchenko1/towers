@@ -1,7 +1,8 @@
 ---
 story-key: M3a-004-soloist-minimal-boss
-state: todo
+state: code review
 depends-on: [M3-002-wave-director-twelve-waves, M3-004-enemy-roster-behaviors]
+branch: sdlc/M3a-004-soloist-minimal-boss
 ---
 
 # User Story: Wave-12 Soloist — minimal viable boss, not a HP sponge

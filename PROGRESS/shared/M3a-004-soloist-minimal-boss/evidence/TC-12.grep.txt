@@ -1,0 +1,16 @@
+=== TC-12 grep checks ===
+-- boot line:
+1
+-- sim tick lines:
+5
+-- error hits (SCRIPT ERROR / Invalid set index / null instance / Cannot instantiate C# script):
+       0
+-- full log:
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300

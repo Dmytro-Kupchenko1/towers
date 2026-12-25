@@ -103,6 +103,29 @@ public sealed class Run
                     && secondaryElement.ValueKind == JsonValueKind.String
                         ? secondaryElement.GetString()!
                         : "";
+                // M3a-004 Cycle 1 (AC 2): boss flag (data `boss`, default
+                // false — same pattern as `soil_poison`; soloist pins true).
+                bool isBoss = entry.TryGetProperty("boss", out JsonElement bossElement)
+                    && bossElement.ValueKind == JsonValueKind.True;
+                // M3a-004 Cycle 1: death payout ints (data `death_compost` /
+                // `corpse_members`, default 0 — fail-fast on present-but-
+                // non-integer, same pattern as `armor`).
+                int deathCompost = 0;
+                if (entry.TryGetProperty("death_compost", out JsonElement compostElement))
+                {
+                    if (compostElement.ValueKind != JsonValueKind.Number
+                        || !compostElement.TryGetInt32(out deathCompost))
+                        throw new MapLoadException(enemiesPath, "death_compost", "enemy_death_compost_invalid",
+                            $"{enemiesPath}: [enemy_death_compost_invalid] death_compost — '{id}' death_compost must be an integer");
+                }
+                int corpseMembers = 0;
+                if (entry.TryGetProperty("corpse_members", out JsonElement membersElement))
+                {
+                    if (membersElement.ValueKind != JsonValueKind.Number
+                        || !membersElement.TryGetInt32(out corpseMembers))
+                        throw new MapLoadException(enemiesPath, "corpse_members", "enemy_corpse_members_invalid",
+                            $"{enemiesPath}: [enemy_corpse_members_invalid] corpse_members — '{id}' corpse_members must be an integer");
+                }
                 stats[id] = new EnemyStats(
                     entry.GetProperty("hp").GetInt32(),
                     entry.GetProperty("leak_damage").GetInt32(),
@@ -112,7 +135,10 @@ public sealed class Run
                     armor,
                     stealsSlottedOrgan,
                     primarySample,
-                    secondarySample);
+                    secondarySample,
+                    isBoss,
+                    deathCompost,
+                    corpseMembers);
             }
 
             // M3-004 Cycle 1 (AC 6 config): the §6.1 sample-drop rules block

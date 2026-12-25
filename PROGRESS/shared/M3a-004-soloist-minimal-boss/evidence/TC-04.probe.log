@@ -1,0 +1,4 @@
+=== TC-04 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:40 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Thresholds_Standard_FireOnceAt300_180_60| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Thresholds_BurstCross_200to50_FiresCrossedThresholdsOnce
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 37 ms - Bloomfall.Sim.Tests.dll (net8.0)

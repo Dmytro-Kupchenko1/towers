@@ -1,0 +1,7 @@
+soloist: hp=300 leak=25 speed=1 movement=boss soilPoison=False armor=0 steals=False primary= secondary= isBoss=True deathCompost=60 corpseMembers=3
+cinderling: hp=20 leak=2 speed=3 movement=ground soilPoison=False armor=0 steals=False primary=thorn secondary=lash isBoss=False deathCompost=0 corpseMembers=0
+husk: hp=90 leak=6 speed=1.5 movement=ground soilPoison=False armor=3 steals=False primary=spit secondary=rootlock isBoss=False deathCompost=0 corpseMembers=0
+ash_moth: hp=25 leak=3 speed=3.5 movement=flying soilPoison=False armor=0 steals=False primary=hum secondary=lure isBoss=False deathCompost=0 corpseMembers=0
+burrower: hp=40 leak=4 speed=2 movement=burrower soilPoison=False armor=0 steals=False primary=rootlock secondary=eye isBoss=False deathCompost=0 corpseMembers=0
+corruptor: hp=50 leak=3 speed=1.5 movement=ground soilPoison=True armor=0 steals=False primary=spit secondary=leech isBoss=False deathCompost=0 corpseMembers=0
+spore_thief: hp=30 leak=2 speed=4 movement=ground soilPoison=False armor=0 steals=True primary=lure secondary=beacon isBoss=False deathCompost=0 corpseMembers=0

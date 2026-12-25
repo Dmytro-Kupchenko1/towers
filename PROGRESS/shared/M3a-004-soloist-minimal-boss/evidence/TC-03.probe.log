@@ -1,0 +1,4 @@
+=== TC-03 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:39 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Soloist_GoldenData_BossFlagsPinned
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 33 ms - Bloomfall.Sim.Tests.dll (net8.0)

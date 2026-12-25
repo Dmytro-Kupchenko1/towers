@@ -1,3 +1,4 @@
+using Bloomfall.Sim.Boss;
 using Bloomfall.Sim.Combat;
 using Bloomfall.Sim.Economy;
 using Bloomfall.Sim.Entities;
@@ -88,11 +89,14 @@ public sealed class Sim
     private static readonly GroundMovement GroundArchetype = new();
     private static readonly FlyingMovement FlyingArchetype = new();
     private static readonly BurrowerMovement BurrowerArchetype = new();
+    // M3a-004 Cycle 1: soloist boss dispatch (beeline, ignores Blocked).
+    private static readonly BossMovement BossArchetype = new();
 
     private static IMovementArchetype MovementFor(string archetype) => archetype switch
     {
         "flying" => FlyingArchetype,
         "burrower" => BurrowerArchetype,
+        "boss" => BossArchetype,
         _ => GroundArchetype,
     };
 
@@ -986,11 +990,18 @@ public sealed class Sim
                     {
                         Id = ++_nextEnemyId,
                         TypeId = entry.EnemyId,
-                        Hp = stats.Hp,
+                        // M3a-004 Cycle 2 (AC 6, pinned decision 6): Enraged
+                        // soloist (SoloistStartHpFraction > 0) spawns at the
+                        // fraction HP (0.4 × 300 = 120); fraction 0 (standard,
+                        // Risk-7 reading) spawns at full stats.Hp.
+                        Hp = stats.IsBoss && RunModifiers.SoloistStartHpFraction > 0
+                            ? Soloist.StartHp(stats.Hp, State.Modifiers)
+                            : stats.Hp,
                         LeakDamage = stats.LeakDamage,
                         SpeedTilesPerSec = stats.SpeedTilesPerSec,
                         Movement = stats.Movement,
                         Armor = stats.Armor, // M3-004 Cycle 2: husk armor pin
+                        IsBoss = stats.IsBoss, // M3a-004 Cycle 2: boss threshold slot keys off this
                         Tile = queue.VentTile,
                         Progress = 0f,
                     });
@@ -1308,6 +1319,21 @@ public sealed class Sim
             Projectile projectile = State.Projectiles[i];
             projectile.Travelled += projectile.Speed * TickClock.Dt;
 
+            if (projectile.TargetEnemyId == 0)
+            {
+                // M3a-004 Cycle 2 (AC 5): soloist copy shot — travels toward
+                // TargetOrganTile and FIZZLES on arrival (Travelled ≥ the
+                // Chebyshev distance): organisms have no HP (GDD C.1), so no
+                // damage is applied anywhere; released to the pool.
+                if (projectile.Travelled >= Vec2i.ChebyshevDistance(
+                        projectile.OriginTile, projectile.TargetOrganTile))
+                {
+                    State.Projectiles.RemoveAt(i);
+                    _projectilePool.Add(projectile);
+                }
+                continue;
+            }
+
             Enemy? target = FindEnemyById(projectile.TargetEnemyId);
             bool arrived = target is null
                 || projectile.Travelled >= Vec2i.ChebyshevDistance(projectile.OriginTile, target.Tile);
@@ -1327,6 +1353,40 @@ public sealed class Sim
             _projectilePool.Add(projectile);
         }
 
+        // (b2) M3a-004 Cycle 2 (ACs 3/6, pinned decision 6): soloist boss
+        // rewrite thresholds. Pinned slot: AFTER projectile travel/hit (b),
+        // BEFORE pile aging (c)/death sweep (d) — the spawn step runs before
+        // CombatStep in the same Step, so the 100% threshold fires on the
+        // spawn tick. Fire loop starts at RewritesFired: a burst crossing
+        // multiple thresholds fires every crossed one exactly once, in
+        // threshold order; each fire re-scans the highest-DPS organ (mid-
+        // fight adaptation, A.9) and launches one copy projectile. ZERO RNG
+        // (threshold order + scan order are the tie-breaks), integer math.
+        foreach (Enemy enemy in State.Enemies)
+        {
+            if (!enemy.IsBoss)
+                continue;
+            if (!EnemyStats.TryGetValue(enemy.TypeId, out EnemyStats stats))
+                continue; // unknown type: runtime-safe skip (mirrors spawn block)
+
+            RunModifiers mods = State.Modifiers;
+            int[] thresholds = Soloist.ThresholdHpPoints(stats.Hp, mods);
+            int count = Math.Min(RunModifiers.SoloistRewriteCount, thresholds.Length);
+            int i = enemy.RewritesFired;
+            while (i < count && enemy.Hp <= thresholds[i])
+            {
+                string? organId = Soloist.HighestDpsOrganId(State.Organisms, Organs);
+                enemy.CopiedOrganId = organId;
+                OrganDef? organ = organId is null ? null : Organs.Find(organId);
+                // No organisms → the shot targets the soloist's own tile
+                // (distance 0 → arrives next tick, fizzles — decision 5/7).
+                Vec2i targetTile = Soloist.NearestOrganismTile(enemy.Tile, State.Organisms)
+                    ?? enemy.Tile;
+                FireSoloistCopy(enemy.Tile, organ, targetTile);
+                enemy.RewritesFired = ++i;
+            }
+        }
+
         // (c) Pile update (aging): piles that existed before this tick's
         // deaths age += Dt. Piles formed/merged this tick start at AgeSeconds
         // 0 and only begin aging the next tick (CorpsePileTests pins).
@@ -1342,7 +1402,24 @@ public sealed class Sim
         foreach (Enemy enemy in dead)
         {
             State.Enemies.Remove(enemy);
-            RecordCorpseDeath(enemy.Tile);
+            // M3a-004 Cycle 3 (AC 8, pinned decision 10): per-dead-enemy
+            // EnemyStats lookup. DeathCompost > 0 pays State.Compost.Grant
+            // BEFORE ResolveDrops (soloist +60); CorpseMembers ≥ 3 direct-
+            // seeds a giant pile { Tile, Members = CorpseMembers, AgeSeconds 0 }
+            // (evaluator note 1 — bypasses the Members-1 solo record; the
+            // pile is formed in step (d), after the step (c) aging pass, so it
+            // begins aging the next tick); otherwise RecordCorpseDeath(tile)
+            // unchanged — zero regression for the other six enemy types.
+            // Unknown type → null stats → solo path (runtime-safe, mirrors the
+            // spawn/b2 skips).
+            EnemyStats.TryGetValue(enemy.TypeId, out EnemyStats stats);
+            if (stats is not null && stats.DeathCompost > 0)
+                State.Compost.Grant(stats.DeathCompost);
+            if (stats is not null && stats.CorpseMembers >= 3)
+                State.CorpsePiles.Add(new CorpsePile
+                { Tile = enemy.Tile, Members = stats.CorpseMembers, AgeSeconds = 0 });
+            else
+                RecordCorpseDeath(enemy.Tile);
             // M3-004 Cycle 6 (AC 6, GDD §6.1): sample drops resolve per dead
             // enemy inside the Id-order sweep — no tick-order change (spawn →
             // move → combat → leak → defeat → trickle).
@@ -1471,6 +1548,40 @@ public sealed class Sim
         projectile.Travelled = 0;
         projectile.Speed = organ.ProjectileSpeed!.Value;
         projectile.OriginTile = organism.Tile;
+        State.Projectiles.Add(projectile);
+    }
+
+    /// <summary>
+    /// M3a-004 Cycle 2 (AC 5, pinned decision 9): launch a soloist copy shot —
+    /// same pool/Id pattern as <see cref="FireProjectile"/>, but the
+    /// <see cref="Projectile.TargetEnemyId"/> == 0 sentinel (enemy Ids start
+    /// at 1) marks it as a copy: it travels toward <paramref name="organTile"/>
+    /// and fizzles on arrival (organisms have no HP, GDD C.1). Dmg is the RAW
+    /// organ dmg (no fertility band scaling — the copy mirrors the organ's
+    /// printed stats, Thorn Dmg 12 not the fertility-scaled value); Speed is
+    /// the organ's projectile_speed (Thorn 10). Null organ (no organisms at
+    /// fire time) → Dmg 0, Speed 0, target tile = the soloist's own tile.
+    /// </summary>
+    private void FireSoloistCopy(Vec2i originTile, OrganDef? organ, Vec2i organTile)
+    {
+        Projectile projectile;
+        if (_projectilePool.Count > 0)
+        {
+            int index = _projectilePool.Count - 1;
+            projectile = _projectilePool[index];
+            _projectilePool.RemoveAt(index);
+        }
+        else
+        {
+            projectile = new Projectile { Id = ++_nextProjectileId };
+        }
+
+        projectile.TargetEnemyId = 0; // copy-shot sentinel
+        projectile.Dmg = organ?.Dmg ?? 0; // raw — no fertility scaling (decision 9)
+        projectile.Travelled = 0;
+        projectile.Speed = organ?.ProjectileSpeed ?? 0;
+        projectile.OriginTile = originTile;
+        projectile.TargetOrganTile = organTile;
         State.Projectiles.Add(projectile);
     }
 }

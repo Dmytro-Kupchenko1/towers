@@ -41,8 +41,12 @@ public static class Targeting
         {
             // M3-004 Cycle 7 (AC 7): ground always eligible; flying eligible
             // only when the firing organ carries hits_air (data-driven, hum).
+            // M3a-004 Cycle 1 (AC 2, pinned decision 2): `Movement == "boss"`
+            // is always eligible — a boss is a ground-walker (ARCHITECTURE
+            // Appendix B arena rule).
             // TODO M4: burrower/taunt/Marked rules (ARCHITECTURE §3.5).
-            if (enemy.Movement != "ground" && !(enemy.Movement == "flying" && hitsAir))
+            if (enemy.Movement != "ground" && enemy.Movement != "boss"
+                && !(enemy.Movement == "flying" && hitsAir))
                 continue;
 
             int distance = Vec2i.ChebyshevDistance(fromTile, enemy.Tile);

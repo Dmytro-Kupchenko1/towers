@@ -1,0 +1,4 @@
+=== TC-07 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:42 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Thresholds_Enraged_Spawn120_Thresholds120_90_60_30_FourRewrites
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 35 ms - Bloomfall.Sim.Tests.dll (net8.0)

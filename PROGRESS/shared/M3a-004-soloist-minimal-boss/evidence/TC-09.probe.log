@@ -1,0 +1,4 @@
+=== TC-09 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:45 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Wave12_SoloistAndEscortsDead_LandsVictory_NoSapReward
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 55 ms - Bloomfall.Sim.Tests.dll (net8.0)

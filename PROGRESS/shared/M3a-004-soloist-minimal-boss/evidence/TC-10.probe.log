@@ -1,0 +1,4 @@
+=== TC-10 — dotnet test (exact-name filter) ===
+Fri Dec 25 00:06:46 CET 2026
+filter: FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.SoloistFight_DrawsNoRng_StreamPositionsUnchanged| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.Determinism_TwoSoloistRuns_IdenticalStateHash| FullyQualifiedName=Bloomfall.Sim.Tests.SoloistTests.MidFightCheckpoint_BossState_RoundTripsBitIdentical
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 91 ms - Bloomfall.Sim.Tests.dll (net8.0)

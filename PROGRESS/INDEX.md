@@ -29,9 +29,10 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3a-001-playable-loop-input | Playable loop input — the full action matrix wired to the view | done | M3-001, M3-002 | sdlc/M3a-001-playable-loop-input | https://github.com/Dmytro-Kupchenko1/towers/pull/18 |
 | M3a-002-hud-fertility-soil | Complete HUD + fertility soil rendering — the readable game face | done | M3a-001, M2-002 | sdlc/M3a-002-hud-fertility-soil | https://github.com/Dmytro-Kupchenko1/towers/pull/19 |
 | M3a-003-25d-view-conversion | 2.5D view conversion — angled camera over a 3D tile grid | done | M1-004 | sdlc/M3a-003-25d-view-conversion | https://github.com/Dmytro-Kupchenko1/towers/pull/20 |
-| M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | todo | M3-002, M3-004 | — | — |
+| M3a-004-soloist-minimal-boss | Wave-12 Soloist — minimal viable boss, not a HP sponge | code review | M3-002, M3-004 | sdlc/M3a-004-soloist-minimal-boss | — |
 | M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | todo | M3a-003 | — | — |
 | M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | todo | — | — | — |
+| M3a-007-25d-depth-pass | 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera | todo | M3a-003 | — | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |
 | M4-003-bench-codex-socket-ui | Graft bench + Codex + socket UI | todo | M4-002 | — | — |
