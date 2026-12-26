@@ -1,0 +1,11 @@
+=== TC-04 (loop 3 final, Sat Dec 26 09:50:45 CET 2026) ===
+--- (1) header comment ---
+16:/// lit StandardMaterial3D albedo is baked kind color × AmbientCompensation(1.5f)
+132:    /// VIS-003 AC 3 (AmbientCompensation resolved) + AC 4: the compensation is
+143:    public void GridRenderer_AmbientCompensation_Retuned()
+147:        Regex compensation = new(@"AmbientCompensation\s*=\s*([\d.]+)f?");
+149:        Assert.True(match.Success, "GridRenderer.cs missing `AmbientCompensation = <num>f` const");
+(2) '(3f)' count (expect 0): 0
+(3) SoilTintView diff (expect empty):
+(4) SoilTintTests:
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 43 ms - Bloomfall.Game.Tests.dll (net10.0)

@@ -1,0 +1,21 @@
+=== TC-07 loop-3 FINAL (GUI, fog ON shipped frame + fog-off control, frame 150, seed 1234, 1152x648) ===
+crop: TC-07.vent.png (vent_north 96x96); pixel measurements: TC-06-07.pil.txt
+TC-07a vent_north 5x5=(96.0, 82.6, 35.8) R-G=13.4; vent_east 5x5=(107.0, 96.0, 38.0) R-G=11.0 (loop-2-final: 24.2/22.7; impl expects ~+23.5; need R>G+8)
+TC-07b bloom ring px count=171 (soil baseline (608,134)=(102, 99, 42) R-B=60; loop-2-final: 181 px; need >=3)
+TC-07c side(544,530)=(63, 52, 24) vs top(551,490)=(98, 96, 39) maxdiff=44 (loop-2-final: 45; need >=6)
+TC-07d row seam(547,502) 3x3 lum=90.3 vs tile-centre mean 92.3 -> delta=-2.0 (loop-2-final: -2.6 PASS; need <= -2)
+TC-07d row seam2(620,510) 3x3 lum=90.0 vs tile-centre mean 92.3 -> delta=-2.3 (loop-2-final: -2.9 PASS; need <= -2)
+TC-07d column seam(180,447) 3x3 lum=88.9 vs tile-centre mean 93.4 -> delta=-4.5 (loop-2-final FAIL: +35.1/+35.6/+31.7; impl expects -25..-55; need <= -2)
+TC-07d column seam(258,456) 3x3 lum=88.7 vs tile-centre mean 93.3 -> delta=-4.6 (loop-2-final FAIL: +35.1/+35.6/+31.7; impl expects -25..-55; need <= -2)
+TC-07d column seam(415,474) 3x3 lum=89.2 vs tile-centre mean 92.5 -> delta=-3.3 (loop-2-final FAIL: +35.1/+35.6/+31.7; impl expects -25..-55; need <= -2)
+TC-07d2 ring E(1039,387) 3x3 lum=88.2 vs soil(780,386) 5x5 lum=93.5 -> delta=-5.3 (loop-2-final FAIL: 135.5 vs 95.7 = +39.8; impl expects 40-55 vs ~95.7; need <= soil-2)
+TC-07d2 west ring(1003,387) lum=89.6 (reference; loop-2-final not recorded separately)
+TC-07d2 ctl fog-off ring E lum=78.7 vs soil lum=86.0 -> delta=-7.3 (loop-2-final FAIL: 88.7 vs 88.2 = +0.6; impl expects 28-35 vs ~86.2; need <= -2)
+TC-07e heartwood fog-on G-R=32.0 (loop-2-final: +25 PASS; impl expects ~+29; need >+6)
+TC-07e heartwood fog-off G-R=39.0 (loop-2-final: +33; need positive)
+TC-07e root fog-on G-R=21.0 (loop-2-final: +11 PASS; impl expects ~+15; need >+3)
+TC-07e root fog-off G-R=29.0 (loop-2-final: +21; need positive)
+TC-07e root lum=125.7 vs adjacent soil(521,305)=(100.0, 97.0, 40.0) lum=93.5 delta=32.2 (loop-2-final: +30.9 PASS; need >=5)
+TC-07e soil(581,234) 5x5=(101.0, 98.0, 41.0) R-G=3.0 (loop-2-final FAIL: 16.0; impl projects ~4.4 TIGHTEST MARGIN ~3.5 pts; need <8 — RECORD EXACT)
+TC-07e soil fog-off 5x5=(88.0, 91.0, 32.0) R-G=-3.0 (loop-2-final: 7.1 PASS; impl expects ~-0.4 G-dominant floor)
+VERDICT: PASS

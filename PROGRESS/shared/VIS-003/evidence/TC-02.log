@@ -1,0 +1,18 @@
+=== TC-02 (loop 3 final, Sat Dec 26 09:49:51 CET 2026) ===
+Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 18 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- rig greps (expect each 1) ---
+RotationDegrees = new Vector3(-55f, 0f, 0f)             1
+LightEnergy = 1.25f                                     1
+LightColor = new Color(0.90f, 0.80f, 0.55f)             1
+Name = "FillLight"                                      1
+RotationDegrees = new Vector3(-90f, 0f, 0f)             1
+LightEnergy = 0.35f                                     1
+ShadowEnabled = false                                   1
+DirectionalShadowMaxDistance = 4000f                    1
+SsaoRadius = 20f                                        1
+SsaoIntensity = 3.0f                                    1
+NightLight (expect 1 comment-only): 1
+236:        // straight-down fill. The M3a-007 straight-down NightLight hit the
+Name = "NightLight" (expect 0): $(grep -c "Name = \"NightLight\"" src/Bloomfall.Game/Scenes/Boot.cs)
+loop-1 SSAO 16/2.0 + key R 0.95 (expect 0): 0 / 0
+Name = "NightLight" (expect 0): 0

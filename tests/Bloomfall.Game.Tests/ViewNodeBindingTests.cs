@@ -142,24 +142,28 @@ public class ViewNodeBindingTests
     }
 
     // ── M3a-007-25d cycle 4: Boot.cs depth-pass source pins ──────────────
-    // NightLight shadows + environment SSAO + camera yaw. RED at cycle start:
-    // Boot.cs has no shadow/SSAO properties and the camera yaw component is 0f.
+    // KeyLight shadows + environment SSAO + camera yaw. VIS-003 cycle 2:
+    // NightLight → angled KeyLight (name-specific anchor — the light pins
+    // anchor on the first DirectionalLight3D initializer block, and KeyLight
+    // is declared before FillLight per the step-4 evaluation note); SSAO
+    // re-tuned to tile scale.
 
-    /// <summary>NightLight must cast shadows with extents covering the grid:
+    /// <summary>KeyLight must cast shadows with extents covering the grid:
     /// ShadowEnabled = true, DirectionalShadowMaxDistance pinned at 4000
-    /// (≥ 2600 = grid view-depth span), DirectionalShadowMode set to an
+    /// (≥ 2600 = grid view-depth span; Risk 4: extents re-checked for the
+    /// angled direction — kept, GUI confirms), DirectionalShadowMode set to an
     /// orthogonal variant (GodotSharp enum spelling is compile-verified by
     /// GREEN — regex accepts any *Ortho* name).</summary>
     [Fact]
     public void Boot_Light_ShadowsEnabled_ExtentsCoverGrid()
     {
         string code = ReadBoot();
-        string light = InitializerBlock(code, @"DirectionalLight3D\s+\w+\s*=\s*new\s*\(\s*\)");
-        Assert.Contains("NightLight", light);
+        string light = InitializerBlock(code, @"DirectionalLight3D\s+keyLight\s*=\s*new\s*\(\s*\)");
+        Assert.Contains("KeyLight", light);
         Assert.Matches(new Regex(@"ShadowEnabled\s*=\s*true"), light);
         Match maxDist = Regex.Match(light, @"DirectionalShadowMaxDistance\s*=\s*(\d+(?:\.\d+)?)f?\b");
         Assert.True(maxDist.Success,
-            "Boot.cs NightLight has no DirectionalShadowMaxDistance assignment");
+            "Boot.cs KeyLight has no DirectionalShadowMaxDistance assignment");
         double dist = double.Parse(maxDist.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(dist >= 2600.0,
             $"DirectionalShadowMaxDistance = {dist} must be ≥ 2600 (grid view-depth span)");
@@ -167,8 +171,18 @@ public class ViewNodeBindingTests
         Assert.Matches(new Regex(@"DirectionalShadowMode\s*=\s*[\w.]*Ortho\w*"), light);
     }
 
-    /// <summary>Environment SSAO on: SsaoEnabled = true and SsaoRadius ≥ 32
-    /// (plan pin: radius 32), SsaoIntensity = 2.0 per the decision record.</summary>
+    /// <summary>Environment SSAO on, re-tuned to tile scale (VIS-003 cycle 2,
+    /// AC 2; BUG-02 re-tune QA loop 1; BUG-06 re-tune QA loop 2): SsaoEnabled =
+    /// true, SsaoRadius ∈ [8, 24] — tile pitch is 64 world units
+    /// (ViewMath.TileSizePx), extrusion depth 16. QA TC-07 loop 2 measured the
+    /// vent_east base ring 62.3/255 BRIGHTER than soil (161.0 vs 98.7 — the
+    /// warm fog + ember glow haze paints it; fog-off control −0.3 = SSAO 16/2.0
+    /// yields no measurable contact darkening at the lifted vent base). The
+    /// re-tune pairs radius 20 (covers the 8-unit ground seam gap — BUG-05 —
+    /// and the marker-base ring) with intensity 3.0 (pinned exact — the contact
+    /// darkening must read ≥ 2/255: expected ring ≤ soil − 2 fog-on ≈ 88–96 vs
+    /// 98.7, fog-off ≈ 66–72 vs 74.8), and GridRenderer gives the tiles a real
+    /// seam (SeamGap inset — GridContrastTests pin).</summary>
     [Fact]
     public void Boot_Environment_SsaoEnabled()
     {
@@ -178,8 +192,11 @@ public class ViewNodeBindingTests
         Match radius = Regex.Match(env, @"SsaoRadius\s*=\s*(\d+(?:\.\d+)?)f?\b");
         Assert.True(radius.Success, "Boot.cs environment has no SsaoRadius assignment");
         double r = double.Parse(radius.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        Assert.True(r >= 32.0, $"SsaoRadius = {r} must be ≥ 32");
-        Assert.Matches(new Regex(@"SsaoIntensity\s*=\s*2(?:\.0)?f?\b"), env);
+        Assert.InRange(r, 8.0, 24.0);
+        Assert.Equal(20.0, r); // BUG-06: 20 covers the 8-unit seam gap + marker-base ring
+        Match intensity = Regex.Match(env, @"SsaoIntensity\s*=\s*(\d+(?:\.\d+)?)f?\b");
+        Assert.True(intensity.Success, "Boot.cs environment has no SsaoIntensity assignment");
+        Assert.Equal(3.0, double.Parse(intensity.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     /// <summary>Camera rotation uses pitch AND yaw:

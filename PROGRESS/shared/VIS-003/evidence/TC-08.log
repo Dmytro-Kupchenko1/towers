@@ -1,0 +1,26 @@
+=== TC-08 (loop 3 final, Sat Dec 26 09:52:08 CET 2026) ===
+(1) changed set (expect exactly 7-file story set + PROGRESS; .local/Library caches ignored):
+ M src/Bloomfall.Game/Scenes/Boot.cs
+ M src/Bloomfall.Game/Ui/HudModel.cs
+ M src/Bloomfall.Game/View/GridRenderer.cs
+ M tests/Bloomfall.Game.Tests/GridContrastTests.cs
+ M tests/Bloomfall.Game.Tests/SoilTintTests.cs
+ M tests/Bloomfall.Game.Tests/ViewNodeBindingTests.cs
+?? tests/Bloomfall.Game.Tests/.local/
+?? tests/Bloomfall.Game.Tests/BootEnvironmentRepinTests.cs
+?? tests/Bloomfall.Sim.Tests/.local/
+?? tests/Bloomfall.Sim.Tests/Library/
+?? tests/Bloomfall.Tool.Tests/.local/
+(2) diff audits:
+GridRenderer diff VoidMargin/GroundVoid/VoidColor hits (>=1): 7
+GridRenderer diff SeamGap hits (>=1): 7
+HudModel diff 6e7a30 hits (>=1): 2
+empty-stat set (expect empty):
+(3) keep-green filters:
+ViewMathTests: Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 33 ms - Bloomfall.Game.Tests.dll (net10.0)
+GridMeshLayoutTests: Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 35 ms - Bloomfall.Game.Tests.dll (net10.0)
+ProjectConfigTests: Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 8 ms - Bloomfall.Game.Tests.dll (net10.0)
+SceneBindingTests: Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 13 ms - Bloomfall.Game.Tests.dll (net10.0)
+GridFeatureLayoutTests: Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 19 ms - Bloomfall.Game.Tests.dll (net10.0)
+RotDecalTests: Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 40 ms - Bloomfall.Game.Tests.dll (net10.0)
+SoilTintTests: Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 32 ms - Bloomfall.Game.Tests.dll (net10.0)

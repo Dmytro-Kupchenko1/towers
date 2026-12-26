@@ -1,0 +1,19 @@
+=== TC-05 (loop 3 final, Sat Dec 26 09:50:54 CET 2026) ===
+(1) build:
+    0 Error(s)
+(2) Sim:
+Passed!  - Failed:     0, Passed:   309, Skipped:     0, Total:   309, Duration: 367 ms - Bloomfall.Sim.Tests.dll (net8.0)
+(3) Game:
+Passed!  - Failed:     0, Passed:   151, Skipped:     0, Total:   151, Duration: 120 ms - Bloomfall.Game.Tests.dll (net10.0)
+(4) Tool:
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 56 ms - Bloomfall.Tool.Tests.dll (net8.0)
+(5) diffs Sim/ViewMath/data (expect empty):
+(6) ViewMathTests:
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 27 ms - Bloomfall.Game.Tests.dll (net10.0)
+(7) headless boot: exit=143 (143 = SIGTERM kill of still-running engine)
+boot lines (expect >=1): 1
+sim tick lines (expect >=2): 5
+SCRIPT ERROR (expect 0): 0
+Invalid set index (expect 0): 0
+null instance (expect 0): 0
+Cannot instantiate C# script (expect 0): 0
