@@ -4,16 +4,16 @@
   "surface": "sim-only",
   "state": "in progress",
   "branch": "sdlc/M1-005-wave-one-killable-tuning",
-  "head": "dea1457",
+  "head": "7ef6c2e",
   "pr": null,
-  "updated-at": "2026-12-26 20:51",
+  "updated-at": "2026-12-26 23:32",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/story-plan.md", "subject-revision": "e59929e + f5bc02e0", "loops": 0, "at": "2026-12-26 19:37" },
     "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/story-evaluation.md", "subject-revision": "8442c3f + a7f27113 + fad69cf2", "loops": 0, "at": "2026-12-26 19:42" },
     "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-plan.md", "subject-revision": "a2f87fa + a7f27113 + fad69cf2 + 119c99af", "loops": 0, "at": "2026-12-26 20:42" },
     "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-plan-evaluation.md", "subject-revision": "2ca6b43 + 267ebf45", "loops": 0, "at": "2026-12-26 20:51" },
-    "5": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "dea1457 + 267ebf45 + 95f837eb", "loops": 0, "at": null },
-    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-report.md", "subject-revision": "dea1457 + 267ebf45 + 95f837eb", "loops": 0, "at": "2026-12-26 23:32" },
+    "6a": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "7ef6c2e + fad69cf2 + 267ebf45 + c8338b2c", "loops": 0, "at": null },
     "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
     "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
   }

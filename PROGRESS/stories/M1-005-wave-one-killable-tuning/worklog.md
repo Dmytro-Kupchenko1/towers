@@ -222,3 +222,25 @@ impl-report.md written (provenance dea1457 + 267ebf45 + 95f837eb). Working tree
 left uncommitted for step 7.
 
 next: step 7 (review, commit, PR)
+
+## 2026-12-26 23:36 — Step 6a (draft manual test plan)
+
+done: test-plan.md written. 11 mechanical cases covering all 7 ACs — all headless
+(sim-only surface, no "see X" ACs → no GUI-only cases): TC-01 AC1+AC6 (3-bulb clean clear
++ 1284-tick feel band, xunit filter WaveOneKillability tests), TC-02 AC2 (1-bulb 4 leaks /
+SapLevel 92), TC-03 AC4 (first engagement (12,4), Chebyshev 4 ≥ 3), TC-04 AC5 wave-2
+(exactly 3 leaks {1596,1620,1626} / SapLevel 94 / wallet 32→68 4th-bulb rejection),
+TC-05 AC5 wave-4 smoke, TC-06 AC3 doc/data audit (3 levers + GDD pins unchanged → no
+CONSISTENCY_AUDIT row), TC-07 AC7 build + Sim 316 / Game 205 / Tool 58 suites, TC-08 AC7
+Godot `-- --scripted-loop` smoke (`--` separator required; exit 143 expected), TC-09
+BACKLOG-005 QA harness canonical dumps (3-bulb chain → tick 1788/Wave 2/Tending/SapLevel
+94/wallet 68; 1-bulb naive → tick 1296/Wave 1/SapLevel 92), TC-10 determinism re-run
+(byte-identical dumps — verified CaptureJson envelope has no timestamp fields), TC-11
+regression: M3a-004 shared evidence re-capture (impl-report open issue 1 — verified
+working-tree evidence is STALE: spawn-log speed=3, Sap Amount 122; post-retune targets
+speed=5 / Sap 121). Environment contract records: working tree UNCOMMITTED (HEAD 7ef6c2e),
+res/data sync verification (`diff -rq data src/Bloomfall.Game/res/data` empty), seed 1234,
+evidence dir PROGRESS/shared/M1-005-wave-one-killable-tuning/evidence/. Provenance:
+7ef6c2e + fad69cf2 + 267ebf45 + c8338b2c, copied from dispatch (shas re-verified).
+
+next: step 6b (execute manual QA)
