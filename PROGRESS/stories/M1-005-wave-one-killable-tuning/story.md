@@ -1,6 +1,6 @@
 ---
 story-key: M1-005-wave-one-killable-tuning
-state: new
+state: in progress
 lane: full
 surface: sim-only
 depends-on: []
