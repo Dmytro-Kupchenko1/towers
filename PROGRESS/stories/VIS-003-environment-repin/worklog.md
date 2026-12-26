@@ -873,3 +873,17 @@
   blocking. NOT merged — human merges daytime; `done` set only after merge.
 - next: none (step 7 complete) — orchestrator: state `code review` → `in test`
   (awaiting CI + human merge), then `done` after merge confirmation.
+
+## 2026-12-26 10:10 — orchestrator (step 7 verify + close-out)
+- done: review.md verified (header provenance matches dispatch; Verdict APPROVED;
+  findings 2 MINOR + 1 NIT non-blocking; commits e582212/00b394a/91ea33f pushed;
+  PR #26 opened, CI pending, not merged).
+- done: manifest — all steps 1–7 done; head 91ea33f; pr recorded; state
+  code review → in test (awaiting CI + human merge; done only after merge).
+- next: human — review/merge PR #26 in daytime; on merge confirmation set state done.
+
+## 2026-12-26 10:34 — orchestrator (merge close-out)
+- done: PR #26 confirmed MERGED (merge commit 33157ef, 2026-12-26T09:33Z);
+  story state in test → done via StoryBoard; manifest updated (state done).
+- next: none — story complete. Knowledge: GroundVoid slab lever + fog R-bias
+  cooling at constant luminance are the reusable view-layer patterns for VIS-002.

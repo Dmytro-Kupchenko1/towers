@@ -1,11 +1,11 @@
 ---
 story-key: VIS-003-environment-repin
-state: code review
+state: done
 lane: full
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (Scenes/Boot.cs environment+light block, WorldEnvironment config, tests/Bloomfall.Game.Tests contrast tests). Q2–Q5 yes (no sim-rule/GDD changes; lighting is view-layer; GridContrastTests thresholds re-pinned deliberately)."
 branch: —
-pr: —
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/26
 ---
 
 # User Story: Environment re-pin — warm Eternal-Summer light, glow, fog, tone map
