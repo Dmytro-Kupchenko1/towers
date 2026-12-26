@@ -45,3 +45,25 @@ CONSISTENCY_AUDIT row; sim code untouched (data-only, no seam). Re-pin surface l
 119c99af (story-evaluation.md), copied from dispatch.
 
 next: step 4 (evaluate implementation plan)
+
+## 2026-12-26 20:45 — Step 4 (evaluate implementation plan)
+
+done: impl-plan-evaluation.md written. VERDICT: APPROVED (checklist 1–6 all PASS; cycle-1
+strict RED→GREEN, cycles 2–3 pin-hardening with documented pre-retune RED evidence — noted
+as sound adaptation for a data-only retune). Verified against repo: all re-pin surfaces exist
+with the claimed pins (WaveOneLoopTests {1,30…150}/289/340, WaveScriptTests spawn+159/+219 +
+289/717/1307/2047 cascade, CombatTests Within150Ticks, WaveDataTests interval-30 pin,
+EnemyStatsDataTests 3.0f pin, PhaseStateMachine ~349, EnemyMarch ~137, QaScriptTests tick-258
++ no-plant timeline, Boot.cs ScriptTickBudget 4000). Arithmetic sanity-checked independently:
+5.0 t/s = 12 ticks/tile → north march 96 (leak spawn+95), east 132 (spawn+131); interval 240 →
+clear 1284 ∈ [1200,2400] = 21.4 s ✓; 1-bulb leaks {336,576,816,1056} = 4 ≥ 3, SapLevel 92 ✓;
+wave-2 3 leaks (N 1524+96=1620, E 1464/1494+132=1596/1626), SapLevel 94 ✓; Sap 32 → wave-2
++1 trickle = 33 < 40 (4th bulb unaffordable ✓); band ×1.25 → 15 DMG/48-tick/2-hit ✓; corruptor
+50 HP → 4 hits ✓. No GDD-pinned lever moved → no CONSISTENCY_AUDIT row required (correct per
+AC 3); wave deltas recorded for M3a-009 ✓. Non-blocking notes passed to step 5: (a) lever-table
+latency approximations (spawn+108/+60) drift from probe numbers (spawn+85/+53–84) — worklog
+record should state measured latencies; (b) PhaseStateMachine ~349 is the single-spawn truncated
+script (re-pin 1+95 = 96, not 1295 — that value is EnemyMarchTests line 137); (c) QaScriptTests
+tick-258 golden shifts to two enemies near (12,1). Provenance: 2ca6b43 + 267ebf45, copied from dispatch.
+
+next: step 5 (implement story, SOLO mode)
