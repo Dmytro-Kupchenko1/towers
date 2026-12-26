@@ -137,32 +137,93 @@ public partial class Boot : Node3D
         };
         AddChild(_camera);
 
-        // M3a-003-25d loop-1 L1-B (BUG-01 part 2): explicit environment —
-        // before this, NO WorldEnvironment existed anywhere (project.godot
-        // has no environment section, Boot.tscn is a bare Node3D), and the
-        // lit Ground_Base albedo rendered pixel-identical to the engine
-        // default clear color (QA TC-10: south-row diff 0 < 10). Solid
-        // dark-night background (~ (10, 13, 23)) contrasts the soil tones;
-        // ambient uses the Color source (there is no sky to sample); the
-        // straight-down DirectionalLight below makes the +Y-facing ground
-        // quads read at full albedo under the ≤ 1.5× baked
-        // AmbientCompensation (GridRenderer). Godot 4.8 API names
-        // (BGMode.Color / AmbientSource.Color — nested enums are NOT
-        // *Enum-suffixed in GodotSharp 4.8) verified by compiling.
+        // VIS-003-environment-repin cycle 1 (AC 1): warm Eternal-Summer rig —
+        // GDD Appendix B line 234 (Heartwood = warm amber, Eternal Summer),
+        // §Maps line 409 ("warm amber light"), §Art line 250 (ember-orange
+        // accent). The GDD pins hue direction only; these values are view
+        // tuning recorded in the worklog decision record. Solid warm
+        // amber-brown background (chosen over gradient/sky per AC 1: no sky
+        // exists to sample, AmbientSource.Color stays consistent; darker than
+        // the lit soil so the grid reads as the bright focal point). Warm
+        // amber ambient replaces the M3a-003 night-navy cool fill. Explicit
+        // tone map: AgX handles saturated warm HDR gracefully; exposure 1.0 is
+        // the neutral baseline (re-pin only if the GUI shows mud — Risk 3).
+        // Glow keeps the ember accent readable without washing the soil: BUG-06
+        // (QA loop 2) darkened the vent albedo to (0.22,0.12,0.08) — Rec.709
+        // lum ≈ 0.138 ≤ soil's ≈ 0.148 — so the base contact ring lands on a
+        // ≤ soil baseline (SSAO 20/3.0 adds the contact crease) instead of the
+        // old bright (196,156,107) glow/fog haze band 62.3/255 above soil.
+        // Strength 0.35 stays in the (0, 0.6] pin band (Risk 2 headroom).
+        // Exponential depth fog — BUG-01 re-derivation (QA loop 1):
+        // world depths are in the thousands (camera ~2020 units out, grid
+        // view-depth ~1800 near → ~2600 far, far plane 6000), so the old
+        // density 0.0008 fogged 76% at the near grid, 88% at the far grid and
+        // 99.2% at the background toward Godot's default COOL FogLightColor —
+        // a cool-gray wash (QA TC-06: bg (84,91,101) R−B = −17, far−near delta
+        // 1.3 < 2, lane_east diff 2.0 < 8). BUG-04/07 (QA loop 2) thinned the
+        // rig further: density 0.00004 (band floor) + FogLightEnergy 1.0 — fog
+        // at lane depth (~1963) ≈ 7.6% (lane_east keeps ≥ 8/255 against fog
+        // transmittance + AgX shoulder), while the near→far fog delta is still
+        // a real depth cue (fog-off 0.6 + fog ≈ 3.5 ≥ 2). FogLightColor is warm
+        // amber (never the default cool (0.518,0.553,0.608)) and FogLightEnergy
+        // 1.0 keeps the fog a warm haze whose luminance still sits well above
+        // the dark soil's (~0.08) — that contrast is what makes the far−near
+        // luminance delta ≥ 2/255 measurable through AgX. Godot 4.8 API names
+        // compile-verified:
+        // BGMode/AmbientSource/ToneMapper nested enums un-suffixed,
+        // FogModeEnum suffixed (GodotSharp 4.8).
         Godot.Environment environment = new()
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
-            BackgroundColor = new Color(0.04f, 0.05f, 0.09f), // dark night ≈ (10, 13, 23)
+            BackgroundColor = new Color(0.30f, 0.21f, 0.12f), // warm amber-brown, solid
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightEnergy = 1.0f,
-            AmbientLightColor = new Color(0.35f, 0.38f, 0.45f), // cool night fill
-            // M3a-007-25d cycle 4 (AC 3): SSAO adds contact shading between
-            // the extruded boxes (plan decision record: radius 32, intensity
-            // 2.0). GodotSharp 4.8 property names SsaoEnabled/SsaoRadius/
-            // SsaoIntensity — compile-verified.
+            // BUG-03 (QA loop 1) + BUG-07 (QA loop 2): R bias cooled twice —
+            // 0.85 → 0.80 → 0.75 (still warm amber R > G > B, R/G = 1.21).
+            // Loop 2 measured heartwood G−R = −2 fog-on / root −21 fog-on /
+            // −11 fog-off and soil R−G = 43: the old R/G ≈ 1.29 ambient plus
+            // AgX yellow-shift flipped the G-dominant markers even fog-off.
+            AmbientLightColor = new Color(0.75f, 0.62f, 0.38f), // warm amber fill
+            TonemapMode = Godot.Environment.ToneMapper.Agx,
+            TonemapExposure = 1.0f,
+            GlowEnabled = true,
+            GlowStrength = 0.35f,
+            GlowBloom = 0.10f,
+            FogEnabled = true,
+            FogMode = Godot.Environment.FogModeEnum.Exponential,
+            // BUG-04/BUG-07 (QA loop 2): density 5e-5 → 4e-5 (band floor) +
+            // energy 2.0 → 1.0 — the old haze raised scene luminance 61.4 →
+            // 101.7 into AgX's shoulder (lane_east diff compressed to 5.0 < 8)
+            // and flipped the G-dominant markers (heartwood fog-on G−R = −2).
+            // fog(lane depth ~1963) ≈ 7.6%; near→far depth cue still reads
+            // (fog-off delta 0.6 + fog contribution ≈ 3.5 ≥ 2, TC-06 c).
+            FogDensity = 0.00004f,
+            // BUG-10 (QA loop 3, TC-07 e): R bias cooled 0.80 → 0.72 (R−G 0.22 →
+            // 0.12, still warm R > G > B) — the old warm fog re-added ≈ +9 R−G
+            // at ~7% fog depth, pushing soil R−G to 16.0 ≥ 8 fog-on (fog-off
+            // floor 7.1 PASS). Rec.709 luminance ≈ 0.609 ≈ unchanged vs 0.610,
+            // so the far−near fog delta (3.6 ≥ 2) and the far R>G>B depth tint
+            // survive without thinning (density/energy pins untouched). Paired
+            // with the G-dominant band-1 hue (HudModel SoilHues[1] "#6e7a30"):
+            // expected soil R−G fog-on ≈ 16.0 − 4.1 (fog) − 7.5 (tint) ≈ 4.4 < 8.
+            FogLightColor = new Color(0.72f, 0.60f, 0.38f), // warm amber haze, R-cooled (never the default cool)
+            FogLightEnergy = 1.0f, // thin warm haze — fog luminance still ≫ soil's ~0.08 scene-linear
+            // M3a-007-25d cycle 4 (AC 3): SSAO contact shading between the
+            // extruded boxes — VIS-003 cycle 2 re-tune (AC 2) + BUG-02
+            // re-tune (QA loop 1) + BUG-06 re-tune (QA loop 2): tile pitch is
+            // 64 world units (ViewMath.TileSizePx), extrusion depth 16. Loop 2
+            // measured the vent_east base ring 62.3/255 BRIGHTER than soil
+            // fog-on (ember-glow/fog haze on the bright vent albedo) and the
+            // fog-off control −0.3 — SSAO 16/2.0 yields no contact darkening
+            // at the lifted vent base. Re-tune: radius 20 (covers the 8-unit
+            // SeamGap crease — BUG-05 — and the marker-base ring), intensity
+            // 3.0 (contact darkening must read ≥ 2/255: expected ring ≈ 88–96
+            // fog-on vs soil 98.7, ≈ 66–72 fog-off vs 74.8); GridRenderer
+            // darkens the vent albedo to (0.22,0.12,0.08) so the glow band
+            // lands on a ≤ soil baseline (GridContrastTests pin).
             SsaoEnabled = true,
-            SsaoRadius = 32f,
-            SsaoIntensity = 2.0f,
+            SsaoRadius = 20f,
+            SsaoIntensity = 3.0f,
         };
         WorldEnvironment worldEnvironment = new()
         {
@@ -171,27 +232,48 @@ public partial class Boot : Node3D
         };
         AddChild(worldEnvironment);
 
-        // Ambient alone leaves the lane-vs-base albedo delta below the QA
-        // threshold; a DirectionalLight pointing straight down (forward
-        // (0,0,−1) rotated −90° about X → (0,−1,0)) hits the +Y-facing
-        // ground boxes at N·L = 1 (energy 1.25 — tuned up from 1.0 so the
-        // lane-vs-base tint delta clears the QA ≥ 8 bar with margin).
-        // M3a-007-25d cycle 4 (AC 3): shadows on — orthogonal mode (the
-        // straight-down light casts the extruded boxes' side/top shading),
-        // max distance 4000 covers the grid's ~2600 view-depth span with
-        // margin. GodotSharp 4.8 enum spelling compile-verified:
-        // DirectionalLight3D.ShadowMode is a NESTED enum with values
-        // Orthogonal/Parallel2Splits/Parallel4Splits (no *Enum suffix).
-        DirectionalLight3D nightLight = new()
+        // VIS-003-environment-repin cycle 2 (AC 2): angled warm key + low
+        // straight-down fill. The M3a-007 straight-down NightLight hit the
+        // +Y-facing ground boxes at N·L = 1 (flat tops, no side shaping).
+        // KeyLight at rotation X = −55° → elevation 55° ∈ [50, 60] band:
+        // forward = (0, −sin55°, −cos55°) → N·L = sin55° ≈ 0.82 on top faces,
+        // box sides get shaping; energy 1.25 keeps the M3a-007 tuned direct
+        // budget, now angled; warm amber color per GDD §Art 250. M3a-007
+        // cycle 4 (AC 3) pins kept: shadows on — orthogonal mode, max distance
+        // 4000 ≥ the grid's ~2600 view-depth span (Risk 4: extents re-checked
+        // for the angled direction, GUI confirms side/contact shadows).
+        // FillLight: straight-down (−90°, 0, 0), energy 0.35 ≤ 0.5 = no
+        // double-brightening (Risk 6: top-face budget ≈ ambient 1.0×0.62G +
+        // key 1.25×0.82×0.80G + fill 0.35×0.90 ≈ 1.76×albedo); shadows off —
+        // the angled key is the single shadow caster (avoids doubled contact
+        // shadows). KeyLight declared first — the light pins anchor on the
+        // first DirectionalLight3D initializer block (step-4 eval note).
+        DirectionalLight3D keyLight = new()
         {
-            Name = "NightLight",
-            RotationDegrees = new Vector3(-90f, 0f, 0f),
+            Name = "KeyLight",
+            RotationDegrees = new Vector3(-55f, 0f, 0f),
             LightEnergy = 1.25f,
+            // BUG-03 (loop 1) + BUG-07 (QA loop 2): R cooled 1.0 → 0.95 → 0.90
+            // (still warm R > G > B, R/G = 1.13) — combined rig R/G drops
+            // ≈ 1.21 → ≈ 1.17 so the lifted G-dominant markers (GridRenderer
+            // G/R 2.4/2.12) keep their hue through AgX + the thin warm fog
+            // (QA TC-07 loop 2: heartwood G−R = −2 fog-on, root −21/−11).
+            LightColor = new Color(0.90f, 0.80f, 0.55f), // warm amber key
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             DirectionalShadowMaxDistance = 4000f,
         };
-        AddChild(nightLight);
+        AddChild(keyLight);
+
+        DirectionalLight3D fillLight = new()
+        {
+            Name = "FillLight",
+            RotationDegrees = new Vector3(-90f, 0f, 0f),
+            LightEnergy = 0.35f,
+            LightColor = new Color(1.0f, 0.90f, 0.75f), // soft warm fill
+            ShadowEnabled = false,
+        };
+        AddChild(fillLight);
 
         // M3-005 D12 (build-verify only): the dream choice modal — shown
         // while a dream is pending (PendingDreamId != ""), option buttons

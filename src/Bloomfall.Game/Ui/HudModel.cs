@@ -148,8 +148,20 @@ public static class HudModel
 
     // View-layer tuning constants (Q5 ruling: GDD pins no colors — identity/
     // stability only). One hue per band, sandy → dark loam → lush progression;
-    // same band always maps to the same hue (stability).
-    private static readonly string[] SoilHues = { "#b0a18c", "#8b5a2b", "#5c4a1e", "#3e6b1f", "#1e7a3c" };
+    // same band always maps to the same hue (stability). BUG-07 (QA loop 2,
+    // TC-07 e): band 1 cooled from the warm brown "#8b5a2b" (sRGB R−G = 49 →
+    // ≈ +24/255 encoded R bias through the 0.5-alpha tint overlay) to the
+    // olive "#7d7a30" (R−G = 3): QA measured the soil ember-warm (R−G = 43
+    // fog-on vs the < 8 bar) — the tint hue was the dominant contributor.
+    // BUG-10 (QA loop 3, TC-07 e): the olive still left soil R−G = 16.0 ≥ 8
+    // fog-on — the warm fog (R−G = 0.22) re-adds ≈ +9 R bias over the 7.1
+    // rig+tint floor. Band 1 pushed G-dominant: "#6e7a30" (olive-green,
+    // sRGB R−G = −12 → −6/255 encoded tint contribution vs +1.5 old, Δ −7.5),
+    // paired with the R-cooled FogLightColor (Boot.cs, R−G 0.22 → 0.12):
+    // expected soil R−G fog-on ≈ 16.0 − 7.5 − 4.1 ≈ 4.4 < 8. Ladder identity
+    // kept: luminance band 0 (0.64) > band 1 (0.43) > band 2 (0.29), all 5
+    // hues distinct (SoilTintTests pins).
+    private static readonly string[] SoilHues = { "#b0a18c", "#6e7a30", "#5c4a1e", "#3e6b1f", "#1e7a3c" };
     private const string SoilHueFallback = "#b0a18c";
 
     /// <summary>

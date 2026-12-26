@@ -1,3 +1,5 @@
+using System;
+using System.Text.RegularExpressions;
 using Bloomfall.Game.Ui;
 using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
@@ -92,5 +94,40 @@ public class SoilTintTests
         }
 
         Assert.Equal(bands.Count, hues.Distinct().Count()); // 5 distinct hues, one per band
+    }
+
+    [Fact]
+    public void Band1_Hue_NotEmberWarm_BUG07()
+    {
+        // BUG-07 (QA loop 2) + BUG-10 (QA loop 3, TC-07 e): the soil baseline
+        // measured R−G = 43 (ember-warm) → loop 2's "#7d7a30" olive (R−G = 3)
+        // cut it to 16.0 fog-on — still ≥ 8, because the warm FogLightColor
+        // (0.80,0.58,0.34, R−G = 0.22) re-adds ≈ +9 R−G at ~7% fog depth on
+        // top of the rig+tint floor of 7.1 (fog-off control PASS). BUG-10 fix:
+        // push the band-1 hue G-dominant so the 0.5-alpha blend cancels the
+        // rig's +7 instead of adding to it. Pinned: band 1 (fertility 0.2–0.4)
+        // hue has sRGB R−G ≤ 0. New hue "#6e7a30" (olive-green, R−G = −12):
+        // tint contribution −6 vs +1.5 old (Δ −7.5), paired with the cooled fog
+        // (BootEnvironmentRepinTests.Boot_FogLightColor_RCool_BUG10, R−G 0.22 →
+        // 0.12, Δ ≈ −4.1): expected soil R−G fog-on ≈ 16.0 − 7.5 − 4.1 ≈ 4.4 < 8.
+        // Ladder identity kept: lum band 0 (0.64) > band 1 (0.43) > band 2
+        // (0.29), all 5 distinct (Tint_Hues_DistinctPerBand).
+        Run run = new(1234, GoldenDataDir);
+        IReadOnlyList<FertilityBand> bands = run.Sim.FertilityBands;
+        Assert.Equal(5, bands.Count);
+
+        HudModel.SoilTint tint = HudModel.SoilTintFor(0.3, bands); // band 1 interior
+        Assert.Equal(1, tint.BandIndex);
+
+        string hue = tint.Hue;
+        Assert.Matches(new Regex(@"^#[0-9a-fA-F]{6}$"), hue);
+        int r = Convert.ToInt32(hue.Substring(1, 2), 16);
+        int g = Convert.ToInt32(hue.Substring(3, 2), 16);
+        Assert.True(r - g <= 0,
+            $"Band-1 hue {hue} has sRGB R−G = {r - g} > 0 — BUG-10: the olive " +
+            "#7d7a30 (R−G = 3) left the soil ember-warm at R−G = 16.0 fog-on " +
+            "(the warm fog re-adds ≈ +9 R bias over the 7.1 rig+tint floor); " +
+            "the band-1 tint must be G-dominant so the 0.5-alpha blend cancels " +
+            "the rig's R bias");
     }
 }
