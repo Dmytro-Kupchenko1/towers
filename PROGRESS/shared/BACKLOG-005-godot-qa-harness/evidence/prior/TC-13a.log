@@ -1,0 +1,3 @@
+=== TC-13a: no Godot editor running ===
+pgrep result: ''
+PASS: empty PID list (exit 0 semantics)

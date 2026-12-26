@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+qa-script error: cannot read /nonexistent/script.txt: Could not find a part of the path '/nonexistent/script.txt'.
+[watchdog] exit=1

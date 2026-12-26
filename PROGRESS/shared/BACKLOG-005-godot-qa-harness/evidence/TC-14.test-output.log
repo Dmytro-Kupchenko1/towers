@@ -1,0 +1,15 @@
+=== TC-14 suite verification (revised build, 2026-12-26 re-run) ===
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   205, Skipped:     0, Total:   205, Duration: 194 ms - Bloomfall.Game.Tests.dll (net10.0)
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   309, Skipped:     0, Total:   309, Duration: 354 ms - Bloomfall.Sim.Tests.dll (net8.0)
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Tool.Tests/bin/Debug/net8.0/Bloomfall.Tool.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 58 ms - Bloomfall.Tool.Tests.dll (net8.0)
+=== git diff --stat -- src/Bloomfall.Sim (must be empty) ===
+(end)

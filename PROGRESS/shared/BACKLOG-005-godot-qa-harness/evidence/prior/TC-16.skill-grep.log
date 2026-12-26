@@ -1,0 +1,16 @@
+=== TC-16: AC-8 mechanical greps of .opencode/skills/sdlc-manual-test/SKILL.md ===
+1. pgrep recipe: 2 hits
+43:   pids=$(pgrep -fl "Godot" | grep -v -- "--headless")
+51:   `pgrep -fl "Godot"` prints every Godot process (PID + command line); the
+2. remedy line: 1 hits
+3. harness as default mode (--qa-script/--qa-screenshot): 4 qa-script hits, 5 qa-screenshot hits
+65:      **Default execution mode (BACKLOG-005 harness):** drive each case with a
+4. §9-state fixture recipes: 6 state-name hits
+5. screencapture fallback: 1 hits
+99:      64×64 fallback), and real golden pixels are **GUI-mode only** (2g below).
+101:      **Fallback (fixture-less cases):** drive via the headless smoke log greps
+128:      proofs, not goldens. Fallback: GUI run + timed `screencapture -x` under
+174:   Verdict rule: `PASS` iff every case PASSes (best-effort GUI fallbacks allowed
+6. stale-assembly checklist: 3 SyncData hits, 4 stale hits
+7. headless-plumbing vs GUI-golden split: 2 plumbing hits, 9 golden hits
+8. exit 0/124 semantics: 2 hits

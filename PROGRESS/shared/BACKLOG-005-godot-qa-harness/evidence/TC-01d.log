@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+qa-script error: line 2: seed 1234 — seed must be the first action
+[watchdog] exit=1

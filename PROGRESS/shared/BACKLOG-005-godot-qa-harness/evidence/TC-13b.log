@@ -1,0 +1,4 @@
+editor PID=22820
+22820 /Applications/Godot_mono.app/Contents/MacOS/Godot -e --path src/Bloomfall.Game
+Godot editor running — close the editor or use a clean shell
+post-kill re-run: clean (no PIDs, exit 0)

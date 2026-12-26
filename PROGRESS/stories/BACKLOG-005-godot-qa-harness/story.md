@@ -1,10 +1,11 @@
 ---
 story-key: BACKLOG-005-godot-qa-harness
-state: todo
+state: code review
 lane: full
+surface: view-ux
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (src/Bloomfall.Game Boot.cs + new QA harness code + xunit tests + .opencode/skills/sdlc-manual-test references). Q2–Q5 yes (no sim-rule/GDD changes; sim core untouched — harness drives Run from the view shell; coverage = new headless tests + scripted QA run)."
-branch: —
+branch: sdlc/BACKLOG-005-godot-qa-harness
 pr: —
 ---
 

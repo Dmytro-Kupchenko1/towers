@@ -1,0 +1,19 @@
+=== TC-14: test suites ===
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:   201, Skipped:     0, Total:   202, Duration: 125 ms - Bloomfall.Game.Tests.dll (net10.0)
+---
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   309, Skipped:     0, Total:   309, Duration: 310 ms - Bloomfall.Sim.Tests.dll (net8.0)
+---
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Tool.Tests/bin/Debug/net8.0/Bloomfall.Tool.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 55 ms - Bloomfall.Tool.Tests.dll (net8.0)
+=== git diff --stat -- src/Bloomfall.Sim ===
+(end of sim diff — empty above = PASS)
+
+Passed!  - Failed:     0, Passed:   202, Skipped:     0, Total:   202, Duration: 95 ms - Bloomfall.Game.Tests.dll (net10.0)

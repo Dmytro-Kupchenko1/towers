@@ -1,0 +1,10 @@
+=== TC-12 GUI golden runs (revised build, 2026-12-26 re-run) ===
+display: Aqua session, console owner admin — no screencapture fallback needed
+editor-PID pre-flight before legs: clean
+/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-wave-combat.log:Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-wave-combat.png tick=258 phase=Combat _animTime=0,150
+/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-tending-hud.log:Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-tending-hud.png tick=309 phase=Tending _animTime=0,000
+/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-modal-open.log:Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-modal-open.png tick=738 phase=Tending _animTime=0,000
+/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-high-fertility-rot.log:Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-high-fertility-rot.png tick=718 phase=Tending _animTime=0,000
+/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-high-fertility-rot.log:DEVIATION: rot state unreachable within budget — fertility 0.56
+dimensions (sips): all four 1152×648
+golden copies: golden-wave-combat.png golden-tending-hud.png golden-modal-open.png golden-high-fertility-rot.png
