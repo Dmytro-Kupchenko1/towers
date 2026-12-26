@@ -10,17 +10,16 @@ namespace Bloomfall.Sim.Tests;
 /// M1-004-wave-one-playable-loop: the wave-1 playable loop pinned end-to-end
 /// on the golden map (AC 1/2/9). Zero sim/data changes — this suite pins what
 /// M0-002/M1-001/M1-002/M1-003 already deliver when played as wave 1:
-/// 6 × cinderling from vent_north [12,0] every 30 ticks, two Bulb+Thorn on
-/// the root ring ([11,8] + [13,8]), 5 kills / 1 leak (M2-002 C10: the
-/// ×1.25 fertility band DPS kills E4/E6 before they can leak), the corpse
-/// pile merge chain, Sap Level drain, wallet, and determinism.
-/// M2-003 Cycle 6 update: the WaveScript director completes wave 1 at tick
-/// 289 (E6 dies before the last due-date leak), grants +30 once, and
-/// activates wave 2 — two more cinderlings spawn at 290/319 and are still
-/// marching at the 340-tick window end.
-/// M3-001 update: wave-1 completion PARKS Tending at 289; the harness
-/// auto-Readys the same tick, re-arming wave 2 with WaveActiveSinceTick = 289
-/// — the spawn pins (290/319) and all economy/kill/leak pins are unchanged.
+/// 6 × cinderling from vent_north [12,0], two Bulb+Thorn on the root ring
+/// ([11,8] + [13,8]), the corpse pile merge chain, Sap Level drain, wallet,
+/// and determinism.
+/// M1-005 re-tune update: cinderling speed 3.0 → 5.0 t/s and the wave-1
+/// spawn interval 30 → 240 ticks. The ×1.25 fertility band thorn DPS now
+/// out-kills the entire re-tuned march: 6 kills / 0 leaks (M2-002 C10's
+/// "5 kills / 1 leak" shape is gone), wave 1 completes (parks Tending) at
+/// tick 1296, grants +30 once, and auto-Ready arms wave 2 at the park tick
+/// — its first cinderling spawns at 1297 (N due 0 at the re-tuned interval
+/// 60) and is still marching at the 1347-tick window end (park + 51).
 /// </summary>
 public class WaveOneLoopTests
 {
@@ -88,13 +87,13 @@ public class WaveOneLoopTests
         int prevPileMembers = 0;
         int prevSapLevel = sim.State.SapLevel;
 
-        const int totalTicks = 340; // wave 1 completes by tick 289 (last removal)
+        const int totalTicks = 1347; // wave 1 completes (parks) at tick 1296; window = park + 51
         for (int t = 1; t <= totalTicks; t++)
         {
             var beforeIds = new HashSet<int>(sim.State.Enemies.Select(e => e.Id));
             sim.Advance(TickClock.Dt);
-            // M3-001: wave-1 completion parks Tending at tick 289 — auto-Ready
-            // re-arms wave 2 the same tick (WaveActiveSinceTick stays 289).
+            // M3-001: wave-1 completion parks Tending at tick 1296 — auto-Ready
+            // re-arms wave 2 the same tick (WaveActiveSinceTick stays 1296).
             if (sim.State.Phase == RunPhase.Tending)
                 sim.Ready();
             long tick = sim.Tick;
@@ -132,62 +131,70 @@ public class WaveOneLoopTests
             prevSapLevel = sim.State.SapLevel;
         }
 
-        // ---- Spawn pins: 6 × cinderling, dues i×30 (GDD Appendix B / M0-002)
-        // + wave 2 activation at tick 289 (wave-1 completion: E6 dies before
-        // leaking, queues exhausted) → dues 0/30 release at 290/319. ----
-        Assert.Equal(new long[] { 1, 30, 60, 90, 120, 150, 290, 319 }, spawnTicks);
+        // ---- Spawn pins: 6 × cinderling, dues i×240 (M1-005 re-tune:
+        // spawn_interval_ticks 30 → 240) + wave 2 activation at tick 1296
+        // (wave-1 completion: all 6 die in the thorn belt, queues exhausted)
+        // → N due 0 releases at 1297. ----
+        Assert.Equal(new long[] { 1, 240, 480, 720, 960, 1200, 1297 }, spawnTicks);
 
         // ---- Wave-script state (M2-003 Cycle 6 + M3-001 park shape): wave 1
-        // rewarded once and parked Tending at 289; auto-Ready armed wave 2 at
-        // the same tick (WaveActiveSinceTick = 289); its two cinderlings
-        // (290/319) are still marching at tick 340 (north lane leak at
-        // spawn+159 = 449/478). ----
+        // rewarded once and parked Tending at 1296; auto-Ready armed wave 2 at
+        // the same tick (WaveActiveSinceTick = 1296); its first cinderling
+        // (1297) is still marching at tick 1347 (north lane leak at
+        // spawn+96 = 1393; the second N spawn releases at 1356). ----
         Assert.True(everSpawned);
-        Assert.Equal(2, sim.State.Enemies.Count);        // wave-2 cinderlings marching
+        Assert.Equal(1, sim.State.Enemies.Count);        // wave-2 cinderling marching
         Assert.Equal(2, sim.State.Wave);
         Assert.Equal(1, sim.State.LastRewardedWave);
-        Assert.Equal(289L, sim.State.WaveActiveSinceTick);
+        Assert.Equal(1296L, sim.State.WaveActiveSinceTick);
         Assert.True(sim.Tick > lastSpawnTick);           // gate: tick > last due tick
 
-        // ---- Kill pins: E1 (spawn 1) dies at [12,5] tick 100; E2 (30) at
-        // [12,6] tick 149; E3 (60) at [12,6] tick 197 (young 3-member merge,
-        // timer starts at 0). E4 (90) dies at [12,7] tick 240 and E6 (150)
-        // at [12,7] tick 289 — both join the formed pile (Members ≥ 3 clock
-        // survives joins, no fresh age-0 formation), pinned via the final
-        // 5-member pile + per-tick gone accounting. E5 (120) leaks untouched
-        // at tick 279 (the ×1.25 band DPS out-kills its march: 20 HP dies in
-        // 2 hits at 15 dmg). ----
+        // ---- Kill pins (M1-005 re-tune: 6 kills / 0 leaks — the ×1.25 band
+        // thorn DPS out-kills the whole re-tuned march; 20 HP cinderlings die
+        // in 2 hits at 15 dmg): E1 (spawn 1) dies at [12,5] tick 66; E2 (240)
+        // at [12,7] tick 324; E3 (480) at [12,8] tick 576; E4 (720) dies at
+        // [12,8] tick 816, triggering the merge with the adjacent [12,7] pile
+        // (cluster 3 → fresh [12,8] 3-member formation); E5 (960) at tick 1056
+        // and E6 (1200) at tick 1296 join the [12,8] pile (formation clock
+        // survives joins), pinned via the final 5-member pile + per-tick gone
+        // accounting. ----
         Assert.Equal(
             new[]
             {
-                new Kill(100, new Vec2i(12, 5)),
-                new Kill(149, new Vec2i(12, 6)),
-                new Kill(197, new Vec2i(12, 6)),
+                new Kill(66, new Vec2i(12, 5)),
+                new Kill(324, new Vec2i(12, 7)),
+                new Kill(576, new Vec2i(12, 8)),
+                new Kill(816, new Vec2i(12, 8)),
             },
             kills);
 
-        // ---- Leak pins: E5 at tick 279 (−2 Sap; the only leak — E4/E6 die
-        // at [12,7] just before reaching the heartwood) ----
-        Assert.Equal(new[] { (279L, 2) }, leaks);
+        // ---- Leak pins: NONE (M1-005 re-tune — every cinderling dies in the
+        // thorn belt before reaching the heartwood; SapLevel stays 100) ----
+        Assert.Empty(leaks);
 
-        // ---- Corpse pile chain (M1-003): E1 solo [12,5] (tick 100) + E2 solo
-        // [12,6] (tick 149) stay solo (2 members < 3 merge threshold); E3's
-        // death at [12,6] (tick 197) triggers the first merge → [12,6] 3
-        // members, timer 0; E4 (tick 240, trigger [12,7]) and E6 (tick 289,
-        // trigger [12,7]) join — the ≥3-member formation clock survives the
-        // joins (age from tick 197), pile ends at [12,7]. ----
-        CorpsePile merged = Assert.Single(sim.State.CorpsePiles);
-        Assert.Equal(new Vec2i(12, 7), merged.Tile);
-        Assert.Equal(5, merged.Members);                 // E1 + E2 + E3 + E4 + E6
-        Assert.Equal(143.0 / 60.0, merged.AgeSeconds, 3); // formed tick 197 → 143 ticks
+        // ---- Corpse pile chain (M1-003): E1 solo [12,5] (tick 66) stays solo
+        // (1 member < 3 merge threshold); E2 solo [12,7] (tick 324) + E3 solo
+        // [12,8] (tick 576) stay solo; E4's death at [12,8] (tick 816) joins
+        // the [12,8] pile (2 members) and triggers the merge with the adjacent
+        // [12,7] pile → fresh [12,8] 3-member formation (clock from 816); E5
+        // (tick 1056) and E6 (tick 1296) join — the ≥3-member formation clock
+        // survives the joins, pile ends at [12,8] 5 members. ----
+        Assert.Equal(2, sim.State.CorpsePiles.Count);
+        CorpsePile solo = sim.State.CorpsePiles.Single(p => p.Tile == new Vec2i(12, 5));
+        Assert.Equal(1, solo.Members);
+        Assert.Equal(1281.0 / 60.0, solo.AgeSeconds, 3); // formed tick 66 → 1281 ticks
+        CorpsePile merged = sim.State.CorpsePiles.Single(p => p.Tile == new Vec2i(12, 8));
+        Assert.Equal(5, merged.Members);                 // E2 + E3 + E4 + E5 + E6
+        Assert.Equal(531.0 / 60.0, merged.AgeSeconds, 3); // formed tick 816 → 531 ticks
 
         // ---- Economy pins ----
-        Assert.Equal(98, sim.State.SapLevel);            // 100 − 1 leak × 2 (no defeat)
-        Assert.Equal(70, sim.State.Sap.Amount);          // 120 starting − 2 × 40 Bulb + 30
-                                                         // wave-1 reward; trickle (0.125/s ×
-                                                         // 5.67 s ≈ 0.708) never crosses 1.0
+        Assert.Equal(100, sim.State.SapLevel);           // 0 leaks (no drain)
+        Assert.Equal(72, sim.State.Sap.Amount);          // 120 starting − 2 × 40 Bulb + 30
+                                                         // wave-1 reward + 2 whole trickle
+                                                         // emits (0.125/s × 22.45 s ≈ 2.806;
+                                                         // emits at ticks 480/960)
         Assert.Equal(2, sim.State.Organisms.Count);
-        Assert.Empty(sim.State.Projectiles);             // all resolved by tick 340
+        Assert.Empty(sim.State.Projectiles);             // all resolved by tick 1347
     }
 
     [Fact]
@@ -197,8 +204,8 @@ public class WaveOneLoopTests
         // RunState (enemies, projectiles, corpse piles, wallets included).
         var a = MakeWaveOneRun();
         var b = MakeWaveOneRun();
-        AdvanceTicks(a.Sim, 340);
-        AdvanceTicks(b.Sim, 340);
+        AdvanceTicks(a.Sim, 1347);
+        AdvanceTicks(b.Sim, 1347);
 
         Assert.Equal(a.Sim.Tick, b.Sim.Tick);
         Assert.NotEmpty(a.Sim.State.CorpsePiles); // comparison is meaningful

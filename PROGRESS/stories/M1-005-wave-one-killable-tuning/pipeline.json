@@ -4,7 +4,7 @@
   "surface": "sim-only",
   "state": "code review",
   "branch": "sdlc/M1-005-wave-one-killable-tuning",
-  "head": "ebe90cc",
+  "head": "5341aeb",
   "pr": null,
   "updated-at": "2026-12-26 23:52",
   "steps": {
@@ -15,6 +15,6 @@
     "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-report.md", "subject-revision": "dea1457 + 267ebf45 + 95f837eb", "loops": 0, "at": "2026-12-26 23:32" },
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/test-plan.md", "subject-revision": "7ef6c2e + fad69cf2 + 267ebf45 + c8338b2c", "loops": 0, "at": "2026-12-26 23:39" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/test-report.md", "subject-revision": "247b690 + ab88b690 + c8338b2c", "loops": 0, "at": "2026-12-26 23:52" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "ebe90cc + c8338b2c + 44d4238d", "loops": 0, "at": null }
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "5341aeb + c8338b2c + 44d4238d", "loops": 0, "at": null }
   }
 }

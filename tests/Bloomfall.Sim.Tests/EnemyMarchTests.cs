@@ -10,9 +10,12 @@ using SimType = Bloomfall.Sim.Core.Sim;
 namespace Bloomfall.Sim.Tests;
 
 /// <summary>
-/// Enemy march contract (M0-002): SpawnQueue due-tick semantics, Ground
-/// movement accumulation (3.0 tiles/sec × 1/60 → exactly 20 ticks/tile),
-/// leak rule, defeat transition, and data wiring (Cycle 6+).
+/// Enemy march contract (M0-002, M1-005 re-tune): SpawnQueue due-tick
+/// semantics, Ground movement accumulation (5.0 tiles/sec × 1/60 → exactly
+/// 12 ticks/tile for the cinderling), leak rule, defeat transition, and data
+/// wiring (Cycle 6+). The hand-built cycle-4/5/7 fixtures keep their own
+/// 3.0 t/s / interval-30 pins (they pin the movement contract, not the
+/// re-tuned data); the data-driven tests carry the M1-005 numbers.
 /// </summary>
 public class EnemyMarchTests
 {
@@ -98,9 +101,10 @@ public class EnemyMarchTests
 
     // ------------------------------------------------------------- Cycle 5
 
-    /// <summary>Golden map + hand-built wave-1 queue (6 × cinderling, dues
-    /// 0/30/…/150, vent_north [12,0]) + inline Cinderling stats (Cycle 6
-    /// replaces them with real data).</summary>
+    /// <summary>Golden map + hand-built wave-1 queue (M1-005 re-tune: 6 ×
+    /// cinderling, dues 0/240/…/1200, vent_north [12,0]) + inline Cinderling
+    /// stats at the re-tuned 5.0 t/s (Cycle 6 replaces them with real data
+    /// in the data-driven tests).</summary>
     private static SimType NewMarchSim()
     {
         SimType sim = new(seed: 7, GoldenGrid());
@@ -112,12 +116,12 @@ public class EnemyMarchTests
             {
                 new SpawnQueue(
                     new Vec2i(12, 0),
-                    Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 30))),
+                    Enumerable.Range(0, 6).Select(i => new SpawnEntry("cinderling", i * 240))),
             }),
         });
         sim.EnemyStats = new Dictionary<string, EnemyStats>
         {
-            ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 3.0f),
+            ["cinderling"] = new EnemyStats(Hp: 20, LeakDamage: 2, SpeedTilesPerSec: 5.0f),
         };
         return sim;
     }
@@ -128,15 +132,16 @@ public class EnemyMarchTests
         SimType sim = NewMarchSim();
         Assert.Equal(100, sim.State.SapLevel); // initialized from Heartwood Sap Level
 
-        // Tick 160 = first spawn (tick 1) + 8 tiles × 20 ticks/tile → first leak.
-        AdvanceTicks(sim, 160);
-        Assert.Equal(160, sim.Tick);
+        // Tick 240 = second spawn's due tick; #1 leaked at tick 97 (spawn 1 +
+        // 8 tiles × 12 ticks/tile at 5.0 t/s). One cinderling marching.
+        AdvanceTicks(sim, 240);
+        Assert.Equal(240, sim.Tick);
         Assert.Equal(98, sim.State.SapLevel);
-        Assert.Equal(5, sim.State.Enemies.Count); // 6 spawned by tick 150, 1 consumed
+        Assert.Single(sim.State.Enemies); // #2 marching; #1 leaked at 97
 
-        // Tick 309 = last spawn (tick 150) + 159 → last leak.
-        AdvanceTicks(sim, 149);
-        Assert.Equal(309, sim.Tick);
+        // Tick 1296 = last spawn (tick 1200) + 96 → last leak.
+        AdvanceTicks(sim, 1056);
+        Assert.Equal(1296, sim.Tick);
         Assert.Equal(88, sim.State.SapLevel);     // 100 − 6 × 2
         Assert.Empty(sim.State.Enemies);
     }
@@ -148,11 +153,11 @@ public class EnemyMarchTests
         SimType sim = NewMarchSim();
         sim.State.SapLevel = 4;
 
-        AdvanceTicks(sim, 160); // leak tick 160: 4 → 2
+        AdvanceTicks(sim, 97); // leak tick 97: 4 → 2
         Assert.Equal(2, sim.State.SapLevel);
-        Assert.Equal(RunPhase.Combat, sim.Phase); // wave 1 still active (last leak at 309)
+        Assert.Equal(RunPhase.Combat, sim.Phase); // wave 1 still active (last leak at 1296)
 
-        AdvanceTicks(sim, 29);  // leak tick 189: 2 → 0 → Defeat
+        AdvanceTicks(sim, 239); // leak tick 336 (#2): 2 → 0 → Defeat
         Assert.Equal(0, sim.State.SapLevel);
         Assert.Equal(RunPhase.Defeat, sim.Phase);
 
@@ -180,21 +185,25 @@ public class EnemyMarchTests
         Assert.Equal("cinderling", first.TypeId);
         Assert.Equal(20, first.Hp);
         Assert.Equal(2, first.LeakDamage);
-        Assert.Equal(3.0f, first.SpeedTilesPerSec);
+        Assert.Equal(5.0f, first.SpeedTilesPerSec); // M1-005 re-tune: 3.0 → 5.0
         Assert.Equal(new Vec2i(12, 0), first.Tile); // vent_north
 
-        AdvanceTicks(run.Sim, 29); // tick 30: second spawn
-        Assert.Equal(30, run.Sim.Tick);
-        Assert.Equal(2, run.Sim.State.Enemies.Count);
+        // Tick 240: second spawn (due 240, M1-005 interval); #1 leaked at
+        // tick 97 (spawn 1 + 8 tiles × 12 ticks/tile).
+        AdvanceTicks(run.Sim, 239);
+        Assert.Equal(240, run.Sim.Tick);
+        Assert.Single(run.Sim.State.Enemies);
 
-        AdvanceTicks(run.Sim, 120); // tick 150: sixth spawn (due 150)
-        Assert.Equal(150, run.Sim.Tick);
-        Assert.Equal(6, run.Sim.State.Enemies.Count);
+        // Tick 1200: sixth spawn (due 1200); #5 leaked at tick 1056.
+        AdvanceTicks(run.Sim, 960);
+        Assert.Equal(1200, run.Sim.Tick);
+        Assert.Single(run.Sim.State.Enemies);
 
-        AdvanceTicks(run.Sim, 30); // tick 180: first leak happened at tick 160
-        Assert.Equal(180, run.Sim.Tick);
-        Assert.Equal(5, run.Sim.State.Enemies.Count);
-        Assert.Equal(98, run.Sim.State.SapLevel);
+        // Tick 1296: #6 leaks (spawn 1200 + 96) — wave fully consumed.
+        AdvanceTicks(run.Sim, 96);
+        Assert.Equal(1296, run.Sim.Tick);
+        Assert.Empty(run.Sim.State.Enemies);
+        Assert.Equal(88, run.Sim.State.SapLevel); // 100 − 6 × 2
     }
 
     [Fact]
@@ -210,14 +219,14 @@ public class EnemyMarchTests
             e.GetProperty("id").GetString() == "cinderling");
         Assert.Equal(20, cinderling.GetProperty("hp").GetInt32());
         Assert.Equal(2, cinderling.GetProperty("leak_damage").GetInt32());
-        Assert.Equal(3.0, cinderling.GetProperty("speed_tiles_per_sec").GetDouble());
+        Assert.Equal(5.0, cinderling.GetProperty("speed_tiles_per_sec").GetDouble()); // M1-005
         Assert.Equal("ground", cinderling.GetProperty("movement").GetString());
 
         using JsonDocument waves = JsonDocument.Parse(File.ReadAllText(wavesPath));
         Assert.True(waves.RootElement.TryGetProperty("waves", out JsonElement waveList));
         JsonElement wave1 = waveList.EnumerateArray().First(w => w.GetProperty("wave").GetInt32() == 1);
         Assert.Equal("vent_north", wave1.GetProperty("vent").GetString());
-        Assert.Equal(30, wave1.GetProperty("spawn_interval_ticks").GetInt32());
+        Assert.Equal(240, wave1.GetProperty("spawn_interval_ticks").GetInt32()); // M1-005
         JsonElement composition = wave1.GetProperty("composition");
         Assert.Equal(1, composition.GetArrayLength());
         Assert.Equal("cinderling", composition[0].GetProperty("enemy").GetString());

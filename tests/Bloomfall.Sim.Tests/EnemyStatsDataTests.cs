@@ -43,8 +43,9 @@ public class EnemyStatsDataTests
             stats["corruptor"]);
         Assert.True(stats["corruptor"].SoilPoison);
 
-        // Cinderling unchanged from M0-002 pins (+ M3-004 sample keys).
-        Assert.Equal(new EnemyStats(20, 2, 3.0f, "ground", false, 0, false, "thorn", "lash"),
+        // Cinderling: M1-005 re-tune — speed 3.0 → 5.0 t/s (the only stat
+        // moved; hp/leak/movement/sample keys unchanged from M0-002 pins).
+        Assert.Equal(new EnemyStats(20, 2, 5.0f, "ground", false, 0, false, "thorn", "lash"),
             stats["cinderling"]);
         Assert.False(stats["cinderling"].SoilPoison);
     }
@@ -97,8 +98,9 @@ public class EnemyStatsDataTests
         Run run = new(seed: 1234);
         IReadOnlyDictionary<string, EnemyStats> stats = run.Sim.EnemyStats;
 
-        // §10 pins: hp / leak / speed / movement for all six MVP enemies.
-        Assert.Equal(new EnemyStats(20, 2, 3.0f, "ground", false, 0, false, "thorn", "lash"),
+        // §10 pins: hp / leak / speed / movement for all six MVP enemies
+        // (cinderling speed re-tuned 3.0 → 5.0 by M1-005).
+        Assert.Equal(new EnemyStats(20, 2, 5.0f, "ground", false, 0, false, "thorn", "lash"),
             stats["cinderling"]);
         Assert.Equal(new EnemyStats(90, 6, 1.5f, "ground", false, 3, false, "spit", "rootlock"),
             stats["husk"]);

@@ -1,12 +1,13 @@
 {
   "$comment": "GDD §10 roster + §6.1 organ sample drop table. TODO: full §10 stats (HP, speed, leak damage, behaviors).",
-  "$comment_m0_tuning": "M0-002 pins cinderling at 3.0 tiles/sec (GDD §10 only says 'Fast'), hp 20, leak_damage 2 — invented tuning target; balance passes may retune without code changes.",
+  "$comment_m0_tuning": "M0-002 pinned cinderling at 3.0 tiles/sec (superseded by M1-005 below), hp 20, leak_damage 2 — invented tuning target; balance passes may retune without code changes.",
+  "$comment_m1_005_tuning": "M1-005 retunes cinderling speed to 5.0 t/s (GDD §10 'Fast' is qualitative only — invented tuning, M0-002 precedent): 5.0 t/s = 12 ticks/tile → north march 8 tiles = 96 ticks (leak at spawn+96), east 11 tiles = 132 ticks. Solo thorn kill latency (contact+~50-85) exceeds the march for spread spawns → naive play leaks structurally; the 3-bulb front-row volley still kills pre-march.",
   "$comment_m2_003_tuning": "M2-003 pins husk {hp 90, leak_damage 6} and corruptor {hp 50, leak_damage 3} at 1.5 tiles/sec — GDD §10 gives only qualitative roles ('slow tanky brute' / 'poisons the soil as it walks'), speeds are invented tuning; balance passes may retune without code changes.",
   "$comment_m3_002_tuning": "M3-002 pins the waves 5–12 roster: ash_moth {hp 25, leak 3, 3.5 t/s flying}, burrower {hp 40, leak 4, 2.0 t/s}, spore_thief {hp 30, leak 2, 4.0 t/s ground}, soloist {hp 300, leak 25, 1.0 t/s ground, boss}. GDD §10/Appendix B give qualitative roles only; speeds/HP are invented tuning (story-plan Risk: soloist stays a plain stat-block until M6 behaviors).",
   "$comment_m3_004_tuning": "M3-004 pins husk armor at 3 — GDD §10 says only '90 (armored)'; the flat value is invented tuning (target arithmetic: Thorn 12 DMG − armor 3 = 9 per hit). Balance passes may retune without code changes.",
   "$comment_m3a_004_tuning": "M3a-004 pins the soloist boss block: movement 'boss' (axis-rule beeline, ignores Blocked), death_compost 60 + corpse_members 3 (death payout — GDD Appendix B boss payout; invented tuning until M6 behaviors land). boss: true stays as the boss-flag pin.",
   "enemies": [
-    { "id": "cinderling",   "primary_sample": "thorn",    "secondary_sample": "lash", "hp": 20, "leak_damage": 2, "speed_tiles_per_sec": 3.0, "movement": "ground" },
+    { "id": "cinderling",   "primary_sample": "thorn",    "secondary_sample": "lash", "hp": 20, "leak_damage": 2, "speed_tiles_per_sec": 5.0, "movement": "ground" },
     { "id": "husk",         "armor": 3,                    "primary_sample": "spit",     "secondary_sample": "rootlock", "hp": 90, "leak_damage": 6, "speed_tiles_per_sec": 1.5, "movement": "ground" },
     { "id": "ash_moth",     "primary_sample": "hum",      "secondary_sample": "lure", "hp": 25, "leak_damage": 3, "speed_tiles_per_sec": 3.5, "movement": "flying" },
     { "id": "burrower",     "primary_sample": "rootlock", "secondary_sample": "eye",  "hp": 40, "leak_damage": 4, "speed_tiles_per_sec": 2.0, "movement": "burrower" },

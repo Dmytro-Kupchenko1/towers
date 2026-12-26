@@ -36,7 +36,7 @@ public class DeterminismTests
     /// fires. Waves 1–4 drain SapLevel 100 → 7 (12 + 20 + 36 + 25 = 93);
     /// M3-002 scripts wave 5+, whose drain (38–97/wave) would defeat the run,
     /// so the harness heals SapLevel to 100 on every Ready that arms wave ≥ 5.
-    /// Leak-only completions: 309 / 738 / 1328 / 2068 / 2677 / 3226 (wave 7
+    /// M1-005 leak-only completions: 1296 / 1812 / 2402 / 3142 / 3664 (wave 6
     /// in progress at the 4000 cap). Corruptors (wave 4) lay corruptor-source
     /// rot along the east lane.</summary>
     [Fact]
@@ -53,8 +53,8 @@ public class DeterminismTests
         var a = MakeRun();
         var b = MakeRun();
 
-        // Drive both to the 4000 cap — well into scripted wave 7 (armed at the
-        // wave-6 completion 3226). M3-002 auto-Ready: each park re-arms the
+        // Drive both to the 4000 cap — well into scripted wave 6 (armed at the
+        // wave-5 completion 3664). M3-002 auto-Ready: each park re-arms the
         // next wave the same tick, so Combat runs continuously; waves ≥ 5 heal
         // SapLevel to 100 on arm (the scripted drain would otherwise defeat).
         for (int t = 1; t <= 4000; t++)
@@ -73,32 +73,34 @@ public class DeterminismTests
             }
         }
 
-        // Same tick, same wave, same terminal state: wave 7 armed at the
-        // wave-6 completion (3226), in progress at the cap.
+        // Same tick, same wave, same terminal state: wave 6 armed at the
+        // wave-5 completion (3664), in progress at the cap.
         Assert.Equal(4000, a.Sim.Tick);
         Assert.Equal(a.Sim.Tick, b.Sim.Tick);
-        Assert.Equal(7, a.Sim.State.Wave);
-        Assert.Equal(7, b.Sim.State.Wave);
-        Assert.Equal(6, a.Sim.State.LastRewardedWave); // waves 1–6 rewarded once
-        Assert.Equal(3226L, a.Sim.State.WaveActiveSinceTick); // wave-7 arm anchor
+        Assert.Equal(6, a.Sim.State.Wave);
+        Assert.Equal(6, b.Sim.State.Wave);
+        Assert.Equal(5, a.Sim.State.LastRewardedWave); // waves 1–5 rewarded once
+        Assert.Equal(3664L, a.Sim.State.WaveActiveSinceTick); // wave-6 arm anchor
         Assert.Equal(RunPhase.Combat, a.Sim.State.Phase);
-        // SapLevel: 100 healed at the wave-7 arm − wave-7 leaks so far
-        // (5 burrowers × 4 + 6 cinderlings × 2 + 1 husk × 6 = 38) = 62.
-        Assert.Equal(62, a.Sim.State.SapLevel);
-        Assert.Equal(62, b.Sim.State.SapLevel);
+        // SapLevel: 100 healed at the wave-6 arm − wave-6 leaks so far
+        // (1 husk × 6 leaked at 3985 + 1 cinderling × 2 leaked at 4000) = 92.
+        Assert.Equal(92, a.Sim.State.SapLevel);
+        Assert.Equal(92, b.Sim.State.SapLevel);
         Assert.False(a.Sim.State.FirstRotBloomFired);         // no piles → no bloom
-        // Wave 7 in progress: the last husk (spawned 3586) leaks at 4026 —
-        // one enemy still on the field at the 4000 cap.
-        Assert.Equal(1, a.Sim.State.Enemies.Count);
-        Assert.Equal(1, b.Sim.State.Enemies.Count);
+        // Wave 6 in progress (8 husks dues 0–210 + 6 cinderlings dues 240–390,
+        // anchor 3664): the first husk (spawn 3665) leaked at 3985; the first
+        // cinderling (spawn 3904) leaks exactly at 4000. 7 husks + 3
+        // cinderlings still on the field at the cap.
+        Assert.Equal(10, a.Sim.State.Enemies.Count);
+        Assert.Equal(10, b.Sim.State.Enemies.Count);
 
         // Corruptor rot trail from Cycle 3: corruptors crossed the east lane.
-        Assert.NotEmpty(a.Sim.State.RotTiles);
+        Assert.Equal(11, a.Sim.State.RotTiles.Count);
         Assert.All(a.Sim.State.RotTiles, rot => Assert.Equal("corruptor", rot.Source));
 
-        // Wallet: 120 starting + 30+35+40+45+50+55 wave rewards, trickle zeroed.
-        Assert.Equal(375, a.Sim.State.Sap.Amount);
-        Assert.Equal(375, b.Sim.State.Sap.Amount);
+        // Wallet: 120 starting + 30+35+40+45+50 wave rewards, trickle zeroed.
+        Assert.Equal(320, a.Sim.State.Sap.Amount);
+        Assert.Equal(320, b.Sim.State.Sap.Amount);
 
         // Full RunState equality via JSON (spawn history, rot tiles + sources,
         // wallets, SapLevel, WaveActiveSinceTick, LastRewardedWave,
@@ -150,8 +152,9 @@ public class DeterminismTests
 
         // Root-ring tiles, planted as BARE bulbs (no organs → no fire, no
         // kills): organisms don't block the flow field, so the leak-only drain
-        // and the 309/738/1328/2068 park pins stay intact (thorn at [13,8]
-        // would kill the wave-4 corruptors marching row 8 and park early).
+        // and the M1-005 1296/1812/2402/3142 park pins stay intact (thorn at
+        // [13,8] would kill the wave-4 corruptors marching row 8 and park
+        // early).
         var plantTiles = new[] { new Vec2i(13, 7), new Vec2i(11, 7), new Vec2i(13, 8) };
         var sampleTicks = new List<long>();
         var sampleJsonA = new List<string>();
@@ -164,7 +167,7 @@ public class DeterminismTests
             long parkA = DriveToPark(a.Sim);
             long parkB = DriveToPark(b.Sim);
             Assert.Equal(parkA, parkB);
-            Assert.Equal(new long[] { 309, 738, 1328, 2068 }[wave - 1], parkA); // leak-only pins
+            Assert.Equal(new long[] { 1296, 1812, 2402, 3142 }[wave - 1], parkA); // M1-005 leak-only pins
             Assert.Equal(RunPhase.Tending, a.Sim.State.Phase);
             Assert.Equal(wave, a.Sim.State.Wave);        // parked, not advanced
             Assert.Equal(wave, a.Sim.State.LastRewardedWave);
@@ -205,16 +208,16 @@ public class DeterminismTests
             }
         }
 
-        // Final state: wave 4 parked at 2068 → Ready armed sap-only wave 5;
+        // Final state: wave 4 parked at 3142 → Ready armed sap-only wave 5;
         // its gate (SapLevel 7 < 54) stays unmet → Combat, wave 5 armed.
-        Assert.Equal(2068 + 30, a.Sim.Tick); // 30 lockstep ticks past the last Ready
+        Assert.Equal(3142 + 30, a.Sim.Tick); // 30 lockstep ticks past the last Ready
         Assert.Equal(a.Sim.Tick, b.Sim.Tick);
         Assert.Equal(RunPhase.Combat, a.Sim.State.Phase);
         Assert.Equal(5, a.Sim.State.Wave);
         Assert.Equal(5, b.Sim.State.Wave);
         Assert.Equal(4, a.Sim.State.LastRewardedWave);
         Assert.Equal(4, b.Sim.State.LastRewardedWave);
-        Assert.Equal(2068L, a.Sim.State.WaveActiveSinceTick);
+        Assert.Equal(3142L, a.Sim.State.WaveActiveSinceTick);
         Assert.Equal(7, a.Sim.State.SapLevel);          // 100 − 93 leak drain (off-lane plants)
         Assert.Equal(3, a.Sim.State.Organisms.Count);   // waves 1–3 planted
         Assert.Equal(3, b.Sim.State.Organisms.Count);
@@ -311,7 +314,9 @@ public class DeterminismTests
 
         var a = MakeRun();
         var b = MakeRun();
-        AdvanceTicks(a.Sim, 130); // enemy 1 dies ~tick 127 → first-kill guarantee
+        AdvanceTicks(a.Sim, 130); // enemy 1 dies ~tick 85 (M1-005: 5.0 t/s march
+                                  // enters the thorn range-4 at tick 37; first
+                                  // shot fires there, second at tick 85) → first-kill guarantee
         AdvanceTicks(b.Sim, 130);
 
         // Direct repeat kill on both: same seed → identical drops draw.

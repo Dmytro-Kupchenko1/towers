@@ -608,11 +608,12 @@ public class QaCheckpointTests
             Assert.Equal(1, h.Run.Sim.State.Wave);
             Assert.Equal(0L, h.Run.Sim.State.WaveActiveSinceTick);
 
-            // `advance 60` → tick 60. Wave 1's last spawn due is 150
-            // (heartwood.json) → the wave is still armed and in Combat, so
-            // Capture's Debug.Assert(Tick >= WaveActiveSinceTick + 1) applies:
-            // 60 >= 0 + 1. xunit runs Debug — the assert fires otherwise
-            // (evaluator note 4, RunCheckpoint.cs:154-161).
+            // `advance 60` → tick 60. Wave 1's last spawn due is 1200
+            // (heartwood.json, M1-005 interval-240 retune) → the wave is still
+            // armed and in Combat, so Capture's Debug.Assert(Tick >=
+            // WaveActiveSinceTick + 1) applies: 60 >= 0 + 1. xunit runs Debug
+            // — the assert fires otherwise (evaluator note 4,
+            // RunCheckpoint.cs:154-161).
             h.Runner.Execute(QaScriptParser.Parse($"""
                 seed 1234
                 advance 60
@@ -650,13 +651,16 @@ public class QaCheckpointTests
 /// <list type="bullet">
 /// <item><c>Fixture_WaveCombat</c> — mid-armed-wave Combat dump: phase Combat,
 /// Tick ≥ WaveActiveSinceTick + 1 (evaluator note 4 / RunCheckpoint.cs:154-161),
-/// wave-1 cinderlings on the field (dues 0/30/…/150, heartwood.json).
+/// wave-1 cinderling on the field (M1-005 retune: due-0 spawn at tick 1, next
+/// spawn due 240 — heartwood.json).
 /// Revision loop 1 (6c defect 2): the fixture places a thorn bulb on a root
-/// node and advances to tick 258 so combat juice is in the frame — two
-/// cinderlings mid-lane (12,6 / 12,5, not a tick-60 spawn clump), one thorn
-/// projectile in flight (Projectiles ≥ 1), and the feed attempt logged
-/// honestly (compost 0 during wave-1 Combat — the corpse-pile decay latch
-/// needs 2700 aged ticks, unreachable inside the combat window).</item>
+/// node and advances to tick 52 so combat juice is in the frame — one
+/// cinderling mid-lane at (12,4) (not the tick-60 spawn clump), one thorn
+/// projectile in flight (Projectiles ≥ 1, M1-005 re-pin: the interval-240
+/// retune leaves exactly one cinderling on the lane at any time), and the
+/// feed attempt logged honestly (compost 0 during wave-1 Combat — the
+/// corpse-pile decay latch needs 2700 aged ticks, unreachable inside the
+/// combat window).</item>
 /// <item><c>Fixture_TendingHud</c> — wave-1 clear parks Tending within the
 /// Boot.cs:62 4000-tick budget precedent.</item>
 /// <item><c>Fixture_ModalOpen</c> — wave 2 is a dream wave (Sim.cs:1160-1162):
@@ -699,15 +703,17 @@ public class QaFixtureTests
             // The runner ctor arms wave 1 (Scouting→Combat, WaveActiveSinceTick 0).
             // Revision loop 1 (6c defect 2): place a thorn bulb on a root node
             // beside lane_north, attempt the feed (honestly rejected — compost 0
-            // in wave-1 Combat), and advance to tick 258 so the golden carries
-            // combat juice: cinderlings mid-lane + a thorn projectile in flight
-            // (probe-pinned: tick 258 → 2 enemies at 12,6/12,5, 1 projectile).
+            // in wave-1 Combat), and advance to tick 52 so the golden carries
+            // combat juice: cinderling mid-lane + a thorn projectile in flight
+            // (M1-005 re-pin: tick 52 → 1 cinderling at (12,4) hp 20, 1
+            // projectile in flight; the interval-240 retune leaves one
+            // cinderling on the lane at a time and the first thorn hit lands
+            // at tick 54).
             h.Runner.Execute(QaScriptParser.Parse($"""
                 seed 1234
                 place bulb 12 7
-                advance 100
+                advance 52
                 feed 12 7
-                advance 158
                 dump-state {path}
                 """));
 
@@ -716,35 +722,41 @@ public class QaFixtureTests
 
             Assert.Equal(1, doc.RootElement.GetProperty("schema_version").GetInt32());
             Assert.Equal(1234, doc.RootElement.GetProperty("seed").GetInt32());
-            Assert.Equal(258L, doc.RootElement.GetProperty("tick").GetInt64());
+            Assert.Equal(52L, doc.RootElement.GetProperty("tick").GetInt64());
 
-            // Phase Combat, mid-wave (wave 1's last spawn due is 150 — the wave
-            // is still armed at tick 258; the first cinderling died at ~250 and
-            // the wave completes only when every queue is exhausted AND the
-            // field is empty, Sim.cs CombatStep).
+            // Phase Combat, mid-wave (wave 1's last spawn due is 1200 — the
+            // wave is still armed at tick 52; the first cinderling (spawn 1)
+            // takes its first hit at 54 and dies at 86, and the wave completes
+            // only when every queue is exhausted AND the field is empty,
+            // Sim.cs CombatStep).
             Assert.Equal((int)RunPhase.Combat, runState.GetProperty("Phase").GetInt32());
             Assert.Equal(1, runState.GetProperty("Wave").GetInt32());
 
             // Capture convention (evaluator note 4, RunCheckpoint.cs:154-161):
-            // Tick >= WaveActiveSinceTick + 1 — 258 >= 0 + 1; the Debug.Assert in
+            // Tick >= WaveActiveSinceTick + 1 — 52 >= 0 + 1; the Debug.Assert in
             // Capture did not trip (xunit runs Debug).
             long tick = doc.RootElement.GetProperty("tick").GetInt64();
             long armedSince = runState.GetProperty("WaveActiveSinceTick").GetInt64();
             Assert.True(tick >= armedSince + 1,
                 $"capture convention: Tick >= WaveActiveSinceTick + 1 (tick {tick}, armed {armedSince})");
 
-            // Wave-1 cinderlings spawned and killed by the bulb: dues
-            // 0/30/60…/150 (heartwood.json). At tick 258 two remain, mid-lane
-            // (probe: 12,6 and 12,5) — not the tick-60 spawn clump the 6c
-            // evaluation flagged.
-            Assert.Equal(2, runState.GetProperty("Enemies").GetArrayLength());
+            // Wave-1 cinderling spawned (due 0 → tick 1) and marched mid-lane:
+            // at tick 52 it sits at (12,4) on lane_north (probe: hp 20, first
+            // hit at 54) — not the tick-60 spawn clump the 6c evaluation
+            // flagged. The interval-240 retune keeps exactly one cinderling on
+            // the lane at any time.
+            JsonElement enemies = runState.GetProperty("Enemies");
+            Assert.Equal(1, enemies.GetArrayLength());
+            Assert.Equal("cinderling", enemies[0].GetProperty("TypeId").GetString());
+            Assert.Equal(12, enemies[0].GetProperty("Tile").GetProperty("X").GetInt32());
+            Assert.Equal(4, enemies[0].GetProperty("Tile").GetProperty("Y").GetInt32());
 
             // Combat juice (ux-spec wave-combat checklist, bible §5): the thorn
             // bulb fired and a projectile is mid-flight at the dump tick
-            // (probe: travelled ≈ 0.5 tiles between bulb and target).
+            // (probe: fired ≈ tick 40, in flight toward the (12,4) cinderling).
             Assert.Equal(1, runState.GetProperty("Organisms").GetArrayLength());
             Assert.True(runState.GetProperty("Projectiles").GetArrayLength() >= 1,
-                "a thorn projectile must be in flight at tick 258 (combat juice)");
+                "a thorn projectile must be in flight at tick 52 (combat juice)");
 
             // Runner log: the feed attempt is honest — compost starts at 0 and
             // the only in-run compost source (corpse-pile Fresh→Decaying latch,
@@ -752,8 +764,8 @@ public class QaFixtureTests
             Assert.Contains("qa-script: line 2 place ok", h.Log);
             Assert.True(h.Log.Any(l => l.StartsWith("qa-script: line 4 feed rejected: InsufficientCompost")),
                 "the feed attempt must log its honest InsufficientCompost rejection (compost 0 in wave-1 Combat)");
-            Assert.Contains("qa-script: line 5 advance ok", h.Log);
-            Assert.Contains("qa-script: line 6 dump-state ok", h.Log);
+            Assert.Contains("qa-script: line 3 advance ok", h.Log);
+            Assert.Contains("qa-script: line 5 dump-state ok", h.Log);
         }
         finally
         {

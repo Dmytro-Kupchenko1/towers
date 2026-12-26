@@ -73,25 +73,26 @@ public class WaveDataTests
     {
         using JsonDocument doc = GoldenWaves();
 
-        // Wave 1 unchanged (regression guard, M0-002: 6 × cinderling from
-        // vent_north every 30 ticks, +30 Sap).
+        // Wave 1 (M0-002 shape, M1-005 pacing retune: 6 × cinderling from
+        // vent_north every 240 ticks, +30 Sap — interval 30 → 240 makes the
+        // re-tuned 5.0 t/s march killable by the root-ring thorn belt).
         JsonElement wave1 = Wave(doc, 1);
         Assert.Equal(30, wave1.GetProperty("sap_reward").GetInt32());
         Assert.Equal("vent_north", wave1.GetProperty("vent").GetString());
-        Assert.Equal(30, wave1.GetProperty("spawn_interval_ticks").GetInt32());
+        Assert.Equal(240, wave1.GetProperty("spawn_interval_ticks").GetInt32());
         JsonElement comp1 = Assert.Single(wave1.GetProperty("composition").EnumerateArray());
         Assert.Equal("cinderling", comp1.GetProperty("enemy").GetString());
         Assert.Equal(6, comp1.GetProperty("count").GetInt32());
 
-        // Wave 2: 10 cinderlings — 8 vent_north at dues 0/30/…/210 (the 6
-        // singles + 2 pair-members) + 2 vent_east at dues 180/210 (the pairs
-        // release same-tick, story-plan Risk 1 pin); sap_reward 35; dream.
+        // Wave 2 (M1-005 retune): 10 cinderlings — 8 vent_north at dues
+        // 0/60/…/420 (interval 30 → 60, the 3-leak budget at 5.0 t/s) +
+        // 2 vent_east at dues 180/210 (unchanged); sap_reward 35; dream.
         JsonElement wave2 = Wave(doc, 2);
         Assert.Equal(35, wave2.GetProperty("sap_reward").GetInt32());
         Assert.True(wave2.GetProperty("dream").GetBoolean());
         JsonElement[] groups2 = wave2.GetProperty("vent_groups").EnumerateArray().ToArray();
         Assert.Equal(2, groups2.Length);
-        AssertGroup(groups2[0], "vent_north", 0, 30, ("cinderling", 8), 0, 30, 60, 90, 120, 150, 180, 210);
+        AssertGroup(groups2[0], "vent_north", 0, 60, ("cinderling", 8), 0, 60, 120, 180, 240, 300, 360, 420);
         AssertGroup(groups2[1], "vent_east", 180, 30, ("cinderling", 2), 180, 210);
 
         // Wave 3: 6 vent_north cinderlings dues 0/30/…/150 + 4 vent_north husks

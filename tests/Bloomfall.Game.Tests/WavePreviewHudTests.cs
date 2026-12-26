@@ -78,7 +78,8 @@ public class WavePreviewHudTests
     [Fact]
     public void Preview_Tending_Wave2()
     {
-        // Drive wave 1 to its Tending park (tick 309 — the
+        // Drive wave 1 to its Tending park (tick 1296 — the leak-only completion
+        // after the M1-005 interval-240 retune; the
         // HudLabelTests.Hud_PhaseLabelUpdatesOnTransition pattern). During
         // Tending State.Wave is still 1 and wave 2 arms only on Ready(), so
         // PreviewNextWave previews wave 2 (Sim.cs:488: Tending → Wave + 1);
@@ -92,7 +93,7 @@ public class WavePreviewHudTests
             run.Sim.Advance(TickClock.Dt);
             park = run.Sim.Tick;
         }
-        Assert.Equal(309, park);
+        Assert.Equal(1296, park);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(1, run.Sim.State.Wave); // wave 2 arms on Ready(), not park
 

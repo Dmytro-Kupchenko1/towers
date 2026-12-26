@@ -148,16 +148,25 @@ public class ToolBeltHudTests
         double spent = run.Sim.State.ToolCooldowns["sickle"];
         Assert.True(spent > 0);
 
-        // Drive wave 1 to its leak-only park (tick 309 — HudLabelTests pin).
-        // Combat ticks the belt down: 309 ticks × (1/60)s ≈ 5.15s, so the
-        // sickle cooldown (7s attuned / 10s base) is still nonzero at park.
+        // Drive wave 1 to its leak-only park (tick 1296 — the M1-005
+        // interval-240 retune; HudLabelTests pin). The 7s attuned sickle
+        // cooldown (420 ticks) would burn out long before the park, so re-spend
+        // it late: ready again at tick 420, re-spent at tick 1000 → runs to
+        // 1420, still nonzero at the 1296 park (296 Combat ticks ≈ 4.93s down).
         long park = 0;
+        bool respent = false;
         while (run.Sim.State.Phase != RunPhase.Tending)
         {
+            if (!respent && run.Sim.Tick >= 1000)
+            {
+                ToolOutcome use2 = run.Sim.UseTool(new GameCommandUseTool("sickle", new Vec2i(12, 7)));
+                Assert.True(use2.Ok, use2.Detail);
+                respent = true;
+            }
             run.Sim.Advance(TickClock.Dt);
             park = run.Sim.Tick;
         }
-        Assert.Equal(309, park);
+        Assert.Equal(1296, park);
         double frozen = run.Sim.State.ToolCooldowns["sickle"];
         Assert.True(frozen > 0, $"cooldown must survive the park (spent {spent}s, parked at tick {park})");
 

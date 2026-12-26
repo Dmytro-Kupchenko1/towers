@@ -82,10 +82,11 @@ public class PhaseStateMachineTests
         Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
         Assert.Equal(1, run.Sim.State.Wave);
 
-        // Drive the leak-only wave 1 to completion → park Tending (empirical
-        // M2-003 pin: wave 1 completes at tick 309).
+        // Drive the leak-only wave 1 to completion → park Tending (M1-005
+        // re-pin: wave 1 completes at tick 1296 — last spawn 1200 + 96-tick
+        // north march at cinderling 5.0 t/s).
         long parkTick = AdvanceUntilParked(run);
-        Assert.Equal(309, parkTick);
+        Assert.Equal(1296, parkTick);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(1, run.Sim.State.Wave); // no auto-advance
         Assert.Equal(1, run.Sim.State.LastRewardedWave);
@@ -122,7 +123,7 @@ public class PhaseStateMachineTests
         var run = MakeRun();
 
         long parkTick = AdvanceUntilParked(run);
-        Assert.Equal(309, parkTick); // leak-only pin (M2-003)
+        Assert.Equal(1296, parkTick); // leak-only pin (M1-005 re-pin)
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(1, run.Sim.State.Wave);
         Assert.Equal(1, run.Sim.State.LastRewardedWave);
@@ -138,15 +139,15 @@ public class PhaseStateMachineTests
         Assert.Equal(2, run.Sim.State.Wave);
         Assert.Equal(parkTick, run.Sim.State.WaveActiveSinceTick);
 
-        // Wave 2's N-vent dues are relative to the anchor: north dues 0/30/…
-        // release at anchor+1/anchor+30/… (the anchor tick's spawn block already
-        // ran under wave 1).
+        // Wave 2's N-vent dues are relative to the anchor: north dues 0/60/…
+        // release at anchor+1/anchor+60/… (the anchor tick's spawn block already
+        // ran under wave 1). M1-005 re-pin: vent_north group interval 30 → 60.
         run.Sim.Advance(1f / TickClock.TickRate);
         Assert.Equal(parkTick + 1, run.Sim.Tick);
         Assert.Single(run.Sim.State.Enemies); // first north cinderling (due 0)
-        run.Sim.Advance(29f / TickClock.TickRate); // to anchor+30
-        Assert.Equal(parkTick + 30, run.Sim.Tick);
-        Assert.Equal(2, run.Sim.State.Enemies.Count); // second north cinderling (due 30)
+        run.Sim.Advance(59f / TickClock.TickRate); // to anchor+60
+        Assert.Equal(parkTick + 60, run.Sim.Tick);
+        Assert.Equal(2, run.Sim.State.Enemies.Count); // second north cinderling (due 60)
     }
 
     [Fact]
@@ -154,15 +155,16 @@ public class PhaseStateMachineTests
     {
         var run = MakeRun();
 
-        // Wave 1 parks at 309 → Ready → wave 2 armed at 309.
+        // Wave 1 parks at 1296 → Ready → wave 2 armed at 1296.
         long park1 = AdvanceUntilParked(run);
-        Assert.Equal(309, park1);
+        Assert.Equal(1296, park1);
         Ready(run);
 
-        // Wave 2 (leak-only) completes at the empirical pin 738: last vent_east
-        // cinderling spawns at 309+210 = 519 and leaks after 219 ticks of march.
+        // Wave 2 (leak-only) completes at the empirical pin 1812 (M1-005
+        // re-pin): last vent_north cinderling spawns at 1296+420 = 1716 (due 420
+        // at the re-tuned interval 60) and leaks after 96 ticks of north march.
         long park2 = AdvanceUntilParked(run);
-        Assert.Equal(738, park2);
+        Assert.Equal(1812, park2);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(2, run.Sim.State.Wave); // parked, not advanced
         Assert.Equal(2, run.Sim.State.LastRewardedWave);
@@ -184,18 +186,18 @@ public class PhaseStateMachineTests
     {
         var run = MakeRun();
 
-        // Full chain: waves 1–4 park/Ready (leak-only pins 309/738/1328/2068).
+        // Full chain: waves 1–4 park/Ready (M1-005 leak-only pins 1296/1812/2402/3142).
         long park1 = AdvanceUntilParked(run);
-        Assert.Equal(309, park1);
+        Assert.Equal(1296, park1);
         Ready(run);
         long park2 = AdvanceUntilParked(run);
-        Assert.Equal(738, park2);
+        Assert.Equal(1812, park2);
         Ready(run);
         long park3 = AdvanceUntilParked(run);
-        Assert.Equal(1328, park3);
+        Assert.Equal(2402, park3);
         Ready(run);
         long park4 = AdvanceUntilParked(run);
-        Assert.Equal(2068, park4);
+        Assert.Equal(3142, park4);
         Assert.Equal(4, run.Sim.State.LastRewardedWave);
 
         // Ready arms wave 5 — M3-002: scripted on Heartwood (spawn schedule,
@@ -211,14 +213,14 @@ public class PhaseStateMachineTests
         // Scripted completion: the wave stays armed in Combat while its spawn
         // queues run and enemies march/leak; completion lands when every queue
         // is exhausted and the field is empty (last E-vent cinderling spawns
-        // 2068+390 = 2458 and leaks after 219 ticks of march → 2677).
+        // 3142+390 = 3532 and leaks after 132 ticks of east march → 3664).
         long park5 = AdvanceUntilParked(run);
-        Assert.Equal(2677, park5);
+        Assert.Equal(3664, park5);
         Assert.Equal(5, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
         Assert.Equal(5, run.Sim.State.Wave); // parked, not advanced
         Assert.Equal(120 + 30 + 35 + 40 + 45 + 50, run.Sim.State.Sap.Amount); // granted once
-        Assert.Equal(62, run.Sim.State.SapLevel); // 100 healed − 38 wave-5 leaks
+        Assert.Equal(62, run.Sim.State.SapLevel); // 100 healed − 38 wave-5 leaks (10 ash_moths ×3 + 4 cinderlings ×2)
 
         // Locked while Tending: the completion is inert (frozen — no
         // re-evaluation, no re-grant).
@@ -227,15 +229,16 @@ public class PhaseStateMachineTests
         Assert.Equal(5, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
 
-        // Ready re-arms: wave 6 (scripted). Heal again — the wave-6 drain (60)
-        // against SapLevel 62 would leave the run one leak from defeat.
+        // Ready re-arms: wave 6 (scripted). Heal again — the wave-6 drain (60:
+        // 8 husks ×6 + 6 cinderlings ×2) against SapLevel 62 would leave the
+        // run one leak from defeat.
         Ready(run);
         Assert.Equal(RunPhase.Combat, run.Sim.State.Phase);
         Assert.Equal(6, run.Sim.State.Wave);
         Assert.Equal(55, run.Sim.WaveSapRewards[6]);
         run.Sim.State.SapLevel = 100;
         long park6 = AdvanceUntilParked(run);
-        Assert.Equal(3226, park6); // wave-6 completion pin
+        Assert.Equal(4194, park6); // wave-6 completion pin (M1-005 re-pin)
         Assert.Equal(6, run.Sim.State.LastRewardedWave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
     }
@@ -311,7 +314,7 @@ public class PhaseStateMachineTests
         // the full leak-only chain with SapLevel healing at every wave-≥5 arm
         // (the scripted drains 38–97/wave would otherwise defeat).
         var run = MakeRun();
-        long[] parks = { 309, 738, 1328, 2068, 2677, 3226, 4026, 4766, 5716, 6393, 7553 };
+        long[] parks = { 1296, 1812, 2402, 3142, 3664, 4194, 4994, 5734, 6684, 7361, 8521 }; // M1-005 re-pin
         for (int wave = 1; wave <= 11; wave++)
         {
             long park = AdvanceUntilParked(run);
@@ -326,7 +329,7 @@ public class PhaseStateMachineTests
         Assert.Equal(12, run.Sim.State.Wave);
 
         long terminal = AdvanceUntilParked(run); // wave 12 completes → Victory
-        Assert.Equal(8522, terminal);
+        Assert.Equal(9403, terminal); // M1-005 re-pin: last escort spawns 8521+750 = 9271, leaks after 132-tick east march
         Assert.Equal(12, run.Sim.State.LastRewardedWave); // gate marked (no reward)
         Assert.Equal(12, run.Sim.State.Wave); // no wave past the table end
         Assert.False(run.Sim.Script!.HasWave(13)); // table-driven terminal check
@@ -346,7 +349,7 @@ public class PhaseStateMachineTests
         });
         truncated.Sim.BeginWave();
         long terminal1 = AdvanceUntilParked(truncated); // single cinderling leaks → wave 1 terminal
-        Assert.Equal(160, terminal1); // spawn 1 + 159-tick north march
+        Assert.Equal(97, terminal1); // spawn 1 + 96-tick north march (M1-005 re-pin: 5.0 t/s)
         Assert.Equal(1, truncated.Sim.State.LastRewardedWave);
         Assert.Equal(1, truncated.Sim.State.Wave); // terminal: no wave 2
         Assert.False(truncated.Sim.Script.HasWave(2));
@@ -508,10 +511,10 @@ public class PhaseStateMachineTests
         Assert.Equal(RunPhase.Scouting, run.Sim.State.Phase); // no transition
         Assert.Equal(1, run.Sim.State.Wave); // Run ctor pre-arm untouched
 
-        // BeginWave → Combat; drive wave 1 to its leak-only park (309).
+        // BeginWave → Combat; drive wave 1 to its leak-only park (1296).
         run.Sim.BeginWave();
         long park = AdvanceUntilParked(run);
-        Assert.Equal(309, park);
+        Assert.Equal(1296, park);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
 
         // Tending: Ready accepted — the Tending → Combat seam via the command.
@@ -627,11 +630,11 @@ public class PhaseStateMachineTests
 
         // Drive to the wave-3 park (Tending, Wave = 3): the preview is wave 4 —
         // the wave Ready will arm.
-        AdvanceUntilParked(run); // wave 1 parks (309)
+        AdvanceUntilParked(run); // wave 1 parks (1296)
         Ready(run);
-        AdvanceUntilParked(run); // wave 2 parks (738)
+        AdvanceUntilParked(run); // wave 2 parks (1812)
         Ready(run);
-        AdvanceUntilParked(run); // wave 3 parks (1328)
+        AdvanceUntilParked(run); // wave 3 parks (2402)
         Assert.Equal(3, run.Sim.State.Wave);
         Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
 
@@ -647,7 +650,7 @@ public class PhaseStateMachineTests
         // scripted on Heartwood (spawn schedule, not a sap-only entry).
         Ready(run);
         long park4 = AdvanceUntilParked(run);
-        Assert.Equal(2068, park4);
+        Assert.Equal(3142, park4); // M1-005 re-pin
         Assert.Equal(4, run.Sim.State.Wave);
         WavePreview w5 = run.Sim.PreviewNextWave();
         Assert.Equal(5, w5.WaveNumber);
@@ -675,7 +678,7 @@ public class PhaseStateMachineTests
             Assert.NotEmpty(preview.Vents); // scripted spawn schedule
 
             long park = AdvanceUntilParked(run); // scripted completion → Tending
-            Assert.Equal(new[] { 2677, 3226, 4026, 4766, 5716, 6393, 7553 }[wave - 5], park);
+            Assert.Equal(new[] { 3664, 4194, 4994, 5734, 6684, 7361, 8521 }[wave - 5], park); // M1-005 re-pin
             Assert.Equal(wave, run.Sim.State.LastRewardedWave);
             Assert.Equal(RunPhase.Tending, run.Sim.State.Phase);
 
