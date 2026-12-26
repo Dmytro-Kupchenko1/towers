@@ -86,7 +86,8 @@ Re-run fresh at review (2026-12-26 10:05):
   `PROGRESS/shared/VIS-003/evidence/` (TC-06.day.png, TC-07.vent.png,
   TC-06b.day-nofog.png), frame 150 seed 1234, stale-assembly checklist documented
   in test-report.md. Step 7 did not re-capture (QA evidence is fresh, < 1 h old).
-- CI: not checked — PR opened after this review; merge gate waits on CI green.
+- CI: checked once after PR creation (best effort) — build-test / data-sync /
+  godot-boot all **pending** at 2026-12-26 10:08; merge gate waits on CI green.
 
 ## Manual QA
 
@@ -119,17 +120,20 @@ Re-run fresh at review (2026-12-26 10:05):
 
 ## Commit
 
-See worklog — conventional commit(s) on `sdlc/VIS-003-environment-repin` staging
-the 7-file story set + PROGRESS artifacts (story dir incl. bugs/, ESCALATION.md,
-pipeline.json; shared/VIS-003/evidence/; INDEX.md + story.md state transitions
-included as-is). `.local/`/`Library/` caches excluded. SHA recorded in the
-worklog entry below.
+- `e582212` — feat(game): warm Eternal-Summer environment re-pin — AgX rig,
+  angled key, void slab (VIS-003-environment-repin) — the 7-file story set
+  (Boot.cs, HudModel.cs, GridRenderer.cs; GridContrastTests.cs,
+  SoilTintTests.cs, ViewNodeBindingTests.cs, new BootEnvironmentRepinTests.cs).
+- `00b394a` — docs(progress): VIS-003-environment-repin step 7 — review
+  APPROVED, QA PASS 8/8, evidence + artifacts — story dir (incl. bugs/,
+  ESCALATION.md, pipeline.json), PROGRESS/shared/VIS-003/evidence/, INDEX.md +
+  story.md state transitions as-is. `.local/`/`Library/` caches excluded.
 
 ## PR
 
-Not yet created at review time — opened immediately after this review; URL
-recorded in the worklog and final reply. NOT merged: human merges in daytime;
-`done` is set only after merge confirmation.
+https://github.com/Dmytro-Kupchenko1/towers/pull/26 — opened 2026-12-26,
+base main. NOT merged: human merges in daytime after CI green; `done` is set
+only after merge confirmation.
 
 ## Escalation
 
