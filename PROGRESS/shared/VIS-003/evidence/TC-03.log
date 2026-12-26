@@ -1,0 +1,27 @@
+=== TC-03 (loop 3 final, Sat Dec 26 09:50:36 CET 2026) ===
+Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 18 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- greps ---
+comp 1.0f (expect 1): 1
+comp 1.5f (expect 0): 0
+SeamGap = 8f (expect 1): 1
+SeamGap = 4f loop-1 (expect 0): 0
+Heartwood (0.30,0.72,0.26) (expect 1): 1
+RootNode (0.26,0.55,0.28) (expect 1): 1
+Lane (0.34,0.26,0.16) (expect 1): 1
+Vent (0.22,0.12,0.08) (expect 1): 1
+TileSizePx - SeamGap (expect 1): 1
+--- loop-3 slab greps (each 1; GroundVoid=0 means pre-loop-3 assembly) ---
+VoidMargin = 96f (expect 1): 1
+VoidColor (0.045,0.05,0.04) (expect 1): 1
+gridW + 2f * VoidMargin (expect 1): 1
+AddChild(slabNode) (expect 1): 1
+ExtrusionDepth - 0.25f (expect 1): 1
+Name = GroundVoid (expect 1): 1
+--- hue greps ---
+#6e7a30 (expect 2 = value+comment): 2
+#7d7a30 (expect 1 comment-only): 1
+#8b5a2b (expect 1 comment-only): 1
+152:    // TC-07 e): band 1 cooled from the warm brown "#8b5a2b" (sRGB R−G = 49 →
+154:    // olive "#7d7a30" (R−G = 3): QA measured the soil ember-warm (R−G = 43
+158:    // rig+tint floor. Band 1 pushed G-dominant: "#6e7a30" (olive-green,
+164:    private static readonly string[] SoilHues = { "#b0a18c", "#6e7a30", "#5c4a1e", "#3e6b1f", "#1e7a3c" };

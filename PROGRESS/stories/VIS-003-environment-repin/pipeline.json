@@ -1,0 +1,19 @@
+{
+  "story-key": "VIS-003-environment-repin",
+  "lane": "full",
+  "state": "in progress",
+  "branch": "sdlc/VIS-003-environment-repin",
+  "head": "03610e5",
+  "pr": null,
+  "updated-at": "2026-12-26 10:05",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-003-environment-repin/story-plan.md", "subject-revision": "03610e5 + 0a08aed3", "loops": 0, "at": "2026-12-25 20:48" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-003-environment-repin/story-evaluation.md", "subject-revision": "03610e5 + a55f57b8 + eb8c9a02", "loops": 0, "at": "2026-12-25 21:12" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-003-environment-repin/impl-plan.md", "subject-revision": "03610e5 + a55f57b8 + eb8c9a02 + 92d553b2", "loops": 0, "at": "2026-12-25 21:00" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-003-environment-repin/impl-plan-evaluation.md", "subject-revision": "03610e5 + 3f54123e", "loops": 0, "at": "2026-12-25 21:30" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-003-environment-repin/impl-report.md", "subject-revision": "03610e5 + 3f54123e", "loops": 3, "at": "2026-12-26 09:34" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-003-environment-repin/test-plan.md", "subject-revision": "03610e5 + eb8c9a02 + 3f54123e + 3b8c7828", "loops": 0, "at": "2026-12-26 09:46" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/VIS-003-environment-repin/test-report.md", "subject-revision": "03610e5 + 3f929a22 + 3b8c7828", "loops": 3, "at": "2026-12-26 10:02" },
+    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "03610e5 + 3f54123e + 3b8c7828 + eada69e7", "loops": 0, "at": null }
+  }
+}

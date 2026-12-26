@@ -1,0 +1,13 @@
+=== TC-06 loop-3 FINAL (GUI, fog ON shipped frame + fog-off control, frame 150, seed 1234, 1152x648) ===
+run logs: TC-06.run.log (fog-on), TC-06b.run.log (fog-off); pixel measurements: TC-06-07.pil.txt
+TC-06a bg(5,5)=(171, 147, 102) R>G>B=True R-B=69 (loop-2-final: (184,144,94) R-B=90; impl expects ~82; need R>G>B, R-B>=12; slab margin 96 must not leak into corner)
+TC-06b heartwood 5x5=(124.0, 156.0, 59.0) |diff vs bg|=47.0 (loop-2-final: 53; need >=10)
+TC-06c far strip mean=(102.4, 98.3, 41.8) lum=95.1; near strip mean=(98.1, 95.9, 38.6) lum=92.2
+TC-06c far-near lum delta=2.9 (loop-2-final: 3.6; impl expects ~3.6 preserved by construction; need >=2); far R>G>B=True
+TC-06d lane_north(620,238)=(101, 69, 34) vs soil(581,234)=(101, 98, 41) maxdiff=29 (loop-2-final: 45; impl expects preserved ~45; need >=8)
+TC-06d lane_east(826,365)=(121, 104, 43) vs soil(780,386)=(100, 97, 40) maxdiff=21 (loop-2-final: 19; impl expects preserved ~19; need >=8)
+TC-06e soil(581,234) lum=94.5 (loop-2-final: 96.2 fog-on / 88.2 fog-off; need [40,200])
+TC-06b ctl bg(5,5)=(72, 46, 21) R-B=51 (loop-2-final: 51; need >=12)
+TC-06b ctl lane_east fog-off diff=25 lane=(113, 99, 34) soil=(88, 91, 31) (loop-2-final: 23; need >=8)
+TC-06b ctl soil lum=86.1 (loop-2-final: 88.2)
+VERDICT: PASS

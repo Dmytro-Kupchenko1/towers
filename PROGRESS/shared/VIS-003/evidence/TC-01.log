@@ -1,0 +1,18 @@
+=== TC-01 (loop 3 final, Sat Dec 26 09:49:38 CET 2026) ===
+Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 32 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- env greps (expect each 1 unless noted) ---
+BackgroundColor = new Color(0.30f, 0.21f, 0.12f)        1
+AmbientLightColor = new Color(0.75f, 0.62f, 0.38f)      1
+ToneMapper.Agx                                          1
+TonemapExposure = 1.0f                                  1
+GlowEnabled = true                                      1
+GlowStrength = 0.35f                                    1
+GlowBloom = 0.10f                                       1
+FogEnabled = true                                       1
+FogDensity = 0.00004f                                   1
+FogLightColor = new Color(0.72f, 0.60f, 0.38f)          1
+FogLightEnergy = 1.0f                                   1
+BGMode.Color (expect 1): 1
+loop-2-final FogLightColor (0.80,0.58,0.34) (expect 0): 0
+loop-1 fog values 5e-5/2.0 as assignments (expect 0): 0
+0.0008 occurrences (comment-only expected): 160:        // density 0.0008 fogged 76% at the near grid, 88% at the far grid and

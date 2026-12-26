@@ -1,6 +1,6 @@
 ---
 story-key: VIS-003-environment-repin
-state: todo
+state: code review
 lane: full
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (Scenes/Boot.cs environment+light block, WorldEnvironment config, tests/Bloomfall.Game.Tests contrast tests). Q2–Q5 yes (no sim-rule/GDD changes; lighting is view-layer; GridContrastTests thresholds re-pinned deliberately)."
