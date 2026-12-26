@@ -104,8 +104,12 @@ Re-run independently at step 7 (2026-12-26 ~13:35–13:39, branch
 
 ## PR
 
-See worklog / final verdict line — PR created on push
-(`sdlc/VIS-004-juice-pass` → main). Daytime mode: PR opened only, not merged.
+- https://github.com/Dmytro-Kupchenko1/towers/pull/27 (OPEN,
+  `sdlc/VIS-004-juice-pass` → main). Daytime mode: PR opened only, not merged
+  (merge gate runs on green CI).
+- CI status (best-effort, checked once at ~13:41): `build-test`, `data-sync`,
+  `godot-boot` all **pending** — not blocking; the `in test` board state
+  covers awaiting CI/human verification.
 
 ## Escalation
 
