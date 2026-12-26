@@ -16,7 +16,9 @@ mechanically. No code edits.
   its last `next:` line.
 - Read `brief.md` (distilled context incl. verification commands) **before**
   the full corpus; then `story.md`, `story-plan.md`, `impl-plan.md`,
-  `impl-report.md` in `PROGRESS/stories/<story-key>/`. Grep `PROGRESS/knowledge/`
+  `impl-report.md` in `PROGRESS/stories/<story-key>/` — plus `ux-spec.md` when
+  the story is `surface: view-ux` (its **Testable hooks** section is the menu
+  of mechanical proxies for visual ACs). Grep `PROGRESS/knowledge/`
   for QA learnings (flaky captures, stale-assembly traps, GUI-vs-headless
   gotchas) matching the story's `systems:` tags — don't read the whole corpus.
 - Write: `test-plan.md` in the story directory; append a `worklog.md` entry.
@@ -36,7 +38,12 @@ mechanically. No code edits.
 3. **Make every case mechanical.** Each case needs a pass criterion that is
    checkable without human judgment: a grep-able log line, a `RunState`/state-dump
    value, a screenshot comparison target, or an exit code. "Looks right" is not
-   a pass criterion.
+   a pass criterion. For `surface: view-ux` stories, visual ACs get their
+   mechanical proxy from `ux-spec.md`'s Testable hooks (pixel probes, contrast
+   deltas, geometry/state pins, golden-frame comparison targets); the purely
+   aesthetic judgment is NOT skipped — it is delegated to step 6c
+   (`sdlc-visual-critic`): list it under **Out of scope** as "aesthetic
+   grading → step 6c (visual-evaluation.md)".
 4. **Pick the execution mode per case:**
    - `headless` — default. The sim is deterministic and seeded; scripted runs are
      reproducible. Use the QA harness once BACKLOG-005 lands (`--qa-script`,
@@ -45,7 +52,11 @@ mechanically. No code edits.
      core, scripted `RunState` assertions) — say so explicitly in the case.
    - `gui` — only for "see X" ACs (same trigger as the review step's frame-capture
      rule). Note the capture method and that it is best-effort (no display →
-     record the reason; the headless equivalent must still exist).
+     record the reason; the headless equivalent must still exist). For
+     `surface: view-ux` stories, plan the canonical **1152×648 golden frames**
+     (standard states per `VISUAL_UX_BIBLE.md` §9: *wave-combat*,
+     *tending-hud*, *high-fertility-rot*, *modal-open* — whatever the story's
+     ACs need) as `gui` cases; step 6b captures them and step 6c grades them.
 5. **Fix the environment contract.** Every case runs against branch
    `sdlc/<story-key>` after the stale-assembly checklist (SyncData →
    `dotnet build` → fresh run). Record the seed(s) each case uses — determinism

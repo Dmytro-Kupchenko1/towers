@@ -29,6 +29,11 @@ Push `sdlc/<story-key>` and open a PR. Never merge; a human reviews and merges.
 - Build: dotnet build BLOOMFALL.sln — <result>
 - Tests: dotnet test tests/Bloomfall.Sim.Tests — <result>
 
+## Visual evidence (view-ux stories only — omit for sim-only)
+- Golden frames: <links to PROGRESS/shared/<story-key>/evidence/golden-*.png
+  (before/after where the story changed a shipped state) — 10-second human review>
+- Visual gate: <visual-evaluation.md verdict: APPROVED/REVISE>
+
 ## Deviations from plan
 <any, or "none">
 

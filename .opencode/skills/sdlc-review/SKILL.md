@@ -35,6 +35,12 @@ You are an isolated SDLC sub-agent and the final gate.
      FAIL `test-report.md` on a full-lane story → fix or re-dispatch QA first;
      if unfixable → verdict `NEEDS_HUMAN`. (Fast-lane stories skip QA; note
      it in `review.md`.)
+   - **visual gate (step 6c, surface: view-ux only):** `visual-evaluation.md`
+     must exist with verdict `APPROVED` (a `REVISE` that exhausted its loops,
+     or a missing evaluation → treat like a failed QA gate: re-dispatch or
+     `NEEDS_HUMAN`); spot-check its graded golden PNGs exist under
+     `PROGRESS/shared/<story-key>/evidence/` and that the PR body carries the
+     before/after links (sdlc-create-pr's Visual evidence section).
    - AGENTS.md conventions: Sim has zero Godot deps, numbers in `data/`, seeded Rng
      streams, fixed-tick assumptions, `RunState` serializable,
    - dead code, scope creep, missing data-schema sync (`tools/SyncData` if `data/` changed).
@@ -52,7 +58,10 @@ You are an isolated SDLC sub-agent and the final gate.
    - Load `sdlc-create-pr` to push `sdlc/<story-key>` and open the PR with the
      standard SDLC description (story summary, acceptance criteria checklist,
      verification results, manual QA results — link `test-report.md` and its
-     evidence dir — plan deviations, artifact links).
+     evidence dir — plan deviations, artifact links). For `surface: view-ux`
+     stories, fill the PR's **Visual evidence** section too: before/after
+     golden PNG links + the `visual-evaluation.md` verdict (10-second human
+     review).
    If either helper reports a problem (missing `gh`, auth failure, push rejected,
    no remote configured), keep the local commits and end with verdict `NEEDS_HUMAN`.
    Do not escalate to the human yourself — return the blocker to the orchestrator,

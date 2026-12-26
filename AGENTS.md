@@ -31,6 +31,7 @@ most later sim systems are still TODO stubs.
 - `BLOOMFALL_GDD.md` (v1.3) is the source of truth for **all game numbers**. `§` references in other docs point into the GDD.
 - `ARCHITECTURE.md` is the technical plan: solution layout (§2), sim contracts (§3), milestone plan M0–M7 (§8).
 - `CONSISTENCY_AUDIT.md` records resolved doc contradictions (e.g. Leacher drain 2/s, Feral HP ×2, Lantern 2-tile radius). When docs seem to conflict, check its resolution table before changing anything.
+- `VISUAL_UX_BIBLE.md` is the pinned view-layer source of truth (camera/projection math, palettes, z-layers, Tending-freeze rules, Godot 4.8 gotchas). View/UX stories quote ~15 relevant lines into `brief.md`; if code and the bible disagree, code wins and the bible gets updated (same rule as `CONSISTENCY_AUDIT.md`).
 
 ## Sim contracts (easy to break)
 

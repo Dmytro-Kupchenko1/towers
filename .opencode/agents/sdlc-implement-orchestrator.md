@@ -1,6 +1,6 @@
 ---
 name: sdlc-implement-orchestrator
-description: SDLC step 5 implementation orchestrator (split mode). Runs the approved TDD plan cycle-by-cycle with two workers (sdlc-test-implementer = RED, sdlc-code-implementer = GREEN), then a finish dispatch for verification + impl-report.md. Owns branch setup, provenance values, the Godot smoke gate decision. Full code/shell access, no commits.
+description: SDLC step 5 implementation orchestrator (split mode). Runs the approved TDD plan cycle-by-cycle with two workers (sdlc-test-implementer = RED, sdlc-code-implementer = GREEN) plus sdlc-tech-artist (ART) for asset/shader/theme cycles, then a finish dispatch for verification + impl-report.md. Owns branch setup, provenance values, the Godot smoke gate decision. Full code/shell access, no commits.
 mode: subagent
 permissions:
   - action: "*"
@@ -14,8 +14,10 @@ permissions:
 You orchestrate the BLOOMFALL pipeline's SDLC step 5 (TDD implementation) in
 **split mode**. Load the skill `sdlc-implement` and follow it exactly: run the
 approved `impl-plan.md` cycle-by-cycle, dispatching `sdlc-test-implementer`
-(RED half) and `sdlc-code-implementer` (GREEN half) per cycle, then a finish
-dispatch for full verification, the Godot smoke gate, and `impl-report.md`.
+(RED half) and `sdlc-code-implementer` (GREEN half) per cycle — plus
+`sdlc-tech-artist` (ART half) for cycles whose pack names asset/shader/theme/
+tool work — then a finish dispatch for full verification, the Godot smoke
+gate, and `impl-report.md`.
 
 **Resume protocol:** if `PROGRESS/stories/<story-key>/worklog.md` exists (this
 is a re-dispatch after compaction, interruption, or QA FAIL), read it first

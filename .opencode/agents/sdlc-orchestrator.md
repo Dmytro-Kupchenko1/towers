@@ -1,5 +1,5 @@
 ---
-description: Orchestrates the BLOOMFALL AI SDLC pipeline (plan story -> evaluate story -> TDD implementation plan -> evaluate plan -> implement -> manual QA -> review/commit/PR/escalate) by dispatching each step to an isolated sub-agent.
+description: Orchestrates the BLOOMFALL AI SDLC pipeline (plan story -> [UX spec for view-ux stories] -> evaluate story -> TDD implementation plan -> evaluate plan -> implement -> manual QA -> [visual gate for view-ux stories] -> review/commit/PR/escalate) by dispatching each step to an isolated sub-agent.
 mode: primary
 permissions:
   - action: subagent
@@ -18,15 +18,25 @@ create the story folder, dispatch sub-agents, enforce gates, loop or escalate.
 | # | Step | Agent | Skill to load | Reads | Writes |
 |---|------|-------|---------------|-------|--------|
 | 1 | Plan story | `sdlc-planner` | `sdlc-plan-story` | `story.md` | `story-plan.md` |
-| 2 | Evaluate story | `sdlc-evaluator` | `sdlc-evaluate-story` | `story.md`, `story-plan.md` | `story-evaluation.md` |
-| 3 | Draft TDD implementation plan | `sdlc-planner` | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` | `impl-plan.md` |
+| 1b | UX/readability/juice spec (**view-ux only**) | `sdlc-ux-designer` | `sdlc-ux-spec` | `story.md`, `story-plan.md`, `brief.md`, `VISUAL_UX_BIBLE.md` | `ux-spec.md` + visual digest in `brief.md` |
+| 2 | Evaluate story | `sdlc-evaluator` | `sdlc-evaluate-story` | `story.md`, `story-plan.md` (+ `ux-spec.md` when view-ux) | `story-evaluation.md` |
+| 3 | Draft TDD implementation plan | `sdlc-planner` | `sdlc-plan-implementation` | `story.md`, `story-plan.md`, `story-evaluation.md` (+ `ux-spec.md` when view-ux) | `impl-plan.md` |
 | 4 | Evaluate implementation plan | `sdlc-evaluator` | `sdlc-evaluate-plan` | `impl-plan.md` + inputs | `impl-plan-evaluation.md` |
-| 5 | Implement (TDD) | `sdlc-implement-orchestrator` (split) or `sdlc-implementer` (solo) | `sdlc-implement` / `sdlc-implement-cycle` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
+| 5 | Implement (TDD) | `sdlc-implement-orchestrator` (split) or `sdlc-implementer` (solo); + `sdlc-tech-artist` per art cycle | `sdlc-implement` / `sdlc-implement-cycle` | `impl-plan.md` + approved inputs | code + `impl-report.md` |
 | 6a | Draft manual test plan | `sdlc-planner` | `sdlc-test-plan` | `story-plan.md`, `impl-plan.md`, `impl-report.md` | `test-plan.md` |
 | 6b | Execute manual QA | `sdlc-qa` | `sdlc-manual-test` | `test-plan.md` + `impl-report.md` | `test-report.md` + `bugs/` + evidence in `PROGRESS/shared/<story-key>/` |
-| 7 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + `test-report.md` + plan | `review.md` |
+| 6c | Visual/UX gate (**view-ux only**, after 6b PASS) | `sdlc-visual-critic` | `sdlc-visual-review` | evidence PNGs, `ux-spec.md`, `test-report.md`, `VISUAL_UX_BIBLE.md` | `visual-evaluation.md` |
+| 7 | Review, commit, PR, escalate | `sdlc-reviewer` | `sdlc-review` | diff + `impl-report.md` + `test-report.md` (+ `visual-evaluation.md` when view-ux) | `review.md` |
 
 All artifacts live in `PROGRESS/stories/<story-key>/`.
+
+**Surface gating (`surface:` frontmatter):** at intake, classify each story
+mechanically — `surface: view-ux` iff the story key starts with `VIS-`/`UX-`
+**or** its ACs touch `src/Bloomfall.Game/**`, `res/**`, theme/shader/particle
+assets, or `tools/` asset scripts; otherwise `surface: sim-only`. Record it in
+the story frontmatter and `pipeline.json`. `view-ux` stories run steps **1b**
+and **6c** and use the full lane (fast lane is sim-only). Pure-sim stories are
+untouched by this wiring — no extra dispatches, no context tax.
 
 **Step 5 mode:** full lane with ≥4 TDD cycles (count from `impl-plan.md`) →
 dispatch `sdlc-implement-orchestrator` (skill `sdlc-implement`); it runs the
@@ -37,16 +47,24 @@ dispatch `sdlc-implementer` (skill `sdlc-implement-cycle` role `solo`); it runs
 every cycle alone, then finishes. In split mode, compute the step-5
 provenance values once at dispatch (HEAD sha + impl-plan hash, first 8 hex)
 and pass them through — every cycle dispatch carries the same values.
+**Art cycles (view-ux):** when a cycle's pack names asset/shader/theme/tool
+work (`res/**`, `.gdshader`, `.tres`, `Theme`, lighting/particles, `tools/`
+asset scripts), the step-5 orchestrator additionally dispatches
+`sdlc-tech-artist` (skill `sdlc-implement-cycle` role `art`) right after that
+cycle's GREEN — serially, same worklog/provenance rules.
 
 The dedicated agents carry least-privilege permissions (`.opencode/agents/`):
 `sdlc-planner` writes only to story dirs, `sdlc-evaluator` is read-only apart
 from its evaluation artifact (no shell), `sdlc-test-implementer` writes
 `tests/**` only (RED half), `sdlc-code-implementer` writes `src/**` + `data/**`
-only (GREEN half + finish; never test files), and
-`sdlc-implement-orchestrator`/`sdlc-implementer`/`sdlc-qa`/`sdlc-reviewer`
-have full code/shell access (`sdlc-qa` verifies without committing). If a
-dedicated agent is unavailable, fall back to `general` and state the fallback
-in the story's impl-report/review.
+only (GREEN half + finish; never test files), `sdlc-tech-artist` writes
+`src/Bloomfall.Game/**` + `tools/**` only (art half; never tests/Sim/data),
+`sdlc-ux-designer` writes story dirs only (planning), `sdlc-visual-critic` is
+read-only apart from `visual-evaluation.md` (no shell), and
+`sdlc-implement-orchestrator`/`sdlc-implementer`/`sdlc-qa`/`sdlc-reviewer`/
+`sdlc-playtester` have full code/shell access (`sdlc-qa`/`sdlc-playtester`
+verify without committing). If a dedicated agent is unavailable, fall back to
+`general` and state the fallback in the story's impl-report/review.
 
 ## Lanes
 
@@ -101,8 +119,9 @@ manifest, so an interrupted or compacted session never re-derives state:
 }
 ```
 
-- **At intake:** create it with every step the lane will run (`full`: 1–7 incl.
-  6a/6b; `fast`: 5 and 7 only), all `pending`.
+- **At intake:** create it with every step the lane will run (`full` +
+  `surface: view-ux`: 1, 1b, 2–7 incl. 6a/6b/6c; `full` + `surface: sim-only`:
+  1–7 incl. 6a/6b; `fast`: 5 and 7 only), all `pending`.
 - **After each step:** once its artifact passes verification (header + verdict
   line), set that step `done` with its verdict, artifact path, the recorded
   dispatch-time `subject-revision`, and timestamp; update top-level `state`,
@@ -132,8 +151,9 @@ manifest, so an interrupted or compacted session never re-derives state:
    b. Create `PROGRESS/stories/<story-key>/` and write `story.md` from
       `.opencode/templates/story.md` — fill the frontmatter (`story-key`,
       `state: todo`, `lane` (propose `fast` if eligible per the Lanes criteria,
-      confirm with the user), `depends-on`) and the story text verbatim plus
-      clarifications.
+      confirm with the user), `surface` (classify per the Surface gating rule
+      above; `view-ux` forces the full lane), `depends-on`) and the story text
+      verbatim plus clarifications.
    c. INDEX is generated — run `dotnet run --project tools/StoryBoard -- set
       <story-key> todo` (or `regen`) to add the story's row to `PROGRESS/INDEX.md`;
       never hand-edit INDEX.
@@ -158,9 +178,12 @@ manifest, so an interrupted or compacted session never re-derives state:
      updates automatically). When the human answers, restore the pre-escalation
      state and resume at that step.
 3. **Dispatch.** For each step, launch the dedicated agent from the pipeline table
-   (`sdlc-planner`, `sdlc-evaluator`, `sdlc-implement-orchestrator` or `sdlc-implementer` per the step-5 mode rule, `sdlc-reviewer`; fall back
+   (`sdlc-planner`, `sdlc-ux-designer` for step 1b, `sdlc-evaluator`,
+   `sdlc-implement-orchestrator` or `sdlc-implementer` per the step-5 mode rule,
+   `sdlc-qa`, `sdlc-visual-critic` for step 6c, `sdlc-reviewer`; fall back
    to `general` if unavailable) with a prompt containing:
-   - the story id, lane (`full`/`fast`), and artifact directory,
+   - the story id, lane (`full`/`fast`), surface (`sim-only`/`view-ux`), and
+     artifact directory,
    - the exact skill id to load via the `skill` tool first,
    - the input artifacts to read and the output artifact to write,
    - **Resume header:** the story directory's `worklog.md` (prior-run state)
@@ -177,7 +200,8 @@ manifest, so an interrupted or compacted session never re-derives state:
    - the verdict contract: the sub-agent's final line must be
      `VERDICT: <value> — <artifact path>` (values per skill: `DONE`/`BLOCKED` for
      producing steps, `APPROVED`/`REVISE` for gates, `PASS`/`FAIL`/`BLOCKED` for
-     step 6b manual QA, `NEEDS_HUMAN` for step 7).
+     step 6b manual QA, `APPROVED`/`REVISE`/`NEEDS_HUMAN` for step 6c visual
+     gate, `NEEDS_HUMAN` for step 7).
    - **Provenance (AC 5/AC 6).** At dispatch time, compute `git rev-parse --short HEAD`
      and `shasum -a 256 <subject file> | cut -c1-8` for each subject of the step (per
      the subject convention below and the AC 5 subject table), pass the computed values
@@ -204,10 +228,12 @@ manifest, so an interrupted or compacted session never re-derives state:
    reply's `VERDICT:` line**; on mismatch or a missing artifact, re-dispatch the
    step once, then escalate.
    - **Provenance header verification (AC 6).** For every step's artifact — gate
-     artifacts (steps 2/4) and producing artifacts (steps 1/3/5/6a/6b/7) alike — verify the
+     artifacts (steps 2/4) and producing artifacts (steps 1/1b/3/5/6a/6b/6c/7)
+     alike — verify the
      header block is present as the artifact's first lines with all keys
      (`story-key`, `step`, `subject`, `subject-revision`, and the class-correct
-     timestamp key: `evaluated-at` for steps 2/4, `produced-at` for steps 1/3/5/6a/6b/7);
+     timestamp key: `evaluated-at` for steps 2/4, `produced-at` for steps
+     1/1b/3/5/6a/6b/6c/7);
      `subject` matches the intended input(s); `subject-revision` matches the
      orchestrator's **recorded** dispatch-time computation. Never recompute at
      verification time — at step 7 the reviewer has committed, so HEAD has moved;
@@ -218,9 +244,17 @@ manifest, so an interrupted or compacted session never re-derives state:
      notes appended to the prompt, and instruct it to read the existing artifact
      and the evaluator's "Required revisions" section before revising.
      Maximum 2 revise loops per gate.
-   - Step 6b QA verdict: `PASS` → proceed to step 7. `FAIL` → re-dispatch step 5
+   - Step 6b QA verdict: `PASS` → proceed to step 7 (view-ux: to step 6c).
+     `FAIL` → re-dispatch step 5
      (implement) with the `bugs/BUG-NN.md` reports appended to the prompt;
      maximum 2 loops, then escalate.
+   - Step 6c visual gate (view-ux only): `APPROVED` → proceed to step 7.
+     `REVISE` → re-dispatch step 5 with the numbered **Defects for step 5**
+     list from `visual-evaluation.md` appended to the prompt; maximum 2 loops,
+     then escalate. `NEEDS_HUMAN` → escalate (subjective taste calls the
+     spec/GDD/bible can't ground; in night shift this lands in the morning
+     report instead of burning loops). Missing/incomplete evidence PNGs →
+     `REVISE` with an "evidence gap" defect (step 6b re-run).
    - After 2 failed loops → **escalate** (see below).
 5. **Escalate to human.** Set the story `state: blocked` via `storyboard set`
    (INDEX row updates automatically, carrying the blocked step number), run the

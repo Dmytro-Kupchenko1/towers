@@ -32,6 +32,26 @@ screenshot — instead of relying on headless log greps alone.
   can exercise without the scene tree.
 - No dependency on BACKLOG-003/004 (merged/in-flight CI + provenance work);
   this story is orthogonal tooling.
+- **Priority (2026-12-26): pulled forward — run before M4-003 and VIS-004.**
+  The visual/UX pipeline (step 6c `sdlc-visual-critic`, golden-frame evidence
+  in step 6b, `sdlc-playtester` milestone audits) needs deterministic eyes:
+  `--qa-script` input driving + viewport-native `--qa-screenshot` at the
+  standardized states (*wave-combat*, *tending-hud*, *high-fertility-rot*,
+  *modal-open*, per `VISUAL_UX_BIBLE.md` §9). VIS-001's QA had to improvise a
+  throwaway GDScript scene (`tc06_dump.tscn`), hit GDScript parse canaries, and
+  battled an open Godot editor PID stripping `project.godot` — add a
+  **pre-flight check for running Godot editor PIDs** (fail loudly with the
+  offending PID rather than fighting it) to the harness ACs.
+- **Priority (2026-12-26): pulled forward — run before M4-003 and VIS-004.**
+  The visual/UX pipeline (step 6c `sdlc-visual-critic`, golden-frame evidence
+  in step 6b, `sdlc-playtester` milestone audits) needs deterministic eyes:
+  `--qa-script` input driving + viewport-native `--qa-screenshot` at the
+  standardized states (*wave-combat*, *tending-hud*, *high-fertility-rot*,
+  *modal-open*, per `VISUAL_UX_BIBLE.md` §9). VIS-001's QA had to improvise a
+  throwaway GDScript scene (`tc06_dump.tscn`), hit GDScript parse canaries, and
+  battled an open Godot editor PID stripping `project.godot` — add a
+  **pre-flight check for running Godot editor PIDs** (fail loudly with the
+  offending PID rather than fighting it) to the harness ACs.
 
 ## Acceptance criteria (draft — refined in step 1)
 

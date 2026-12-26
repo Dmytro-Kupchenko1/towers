@@ -65,6 +65,15 @@ against the story branch. You verify; you do not fix code and you do not commit.
    f. **Append a terse `worklog.md` entry** (per `.opencode/SDLC.md` Resume
       protocol): `done: TC-NN <PASS|FAIL|BLOCKED>`, `next: TC-NN+1` (or the
       report). One line each — this is your crash/compaction insurance.
+   g. **Golden evidence (surface: view-ux only).** After the cases, capture the
+      canonical **1152×648** golden PNGs for the states the plan names
+      (standard set per `VISUAL_UX_BIBLE.md` §9: *wave-combat*, *tending-hud*,
+      *high-fertility-rot*, *modal-open* — whatever this story's plan produced)
+      into `PROGRESS/shared/<story-key>/evidence/golden-<state>.png`. Use
+      `--qa-screenshot` once BACKLOG-005's harness lands; until then, GUI run +
+      timed `screencapture -x` under `caffeinate` (assert frontmost via
+      `osascript` first). These are what step 6c (`sdlc-visual-critic`) grades —
+      list them in the report's `## Golden evidence` section.
 
 3. **File bugs for failures.** For each FAIL, write `bugs/BUG-NN.md`:
 
@@ -103,6 +112,7 @@ against the story branch. You verify; you do not fix code and you do not commit.
    | TC-01 | AC1 | headless | PASS | evidence/TC-01.log |
 
    ## Bugs found          (BUG-NN links + severity)
+   ## Golden evidence     (view-ux only: golden-<state>.png paths + states covered)
    ## Deviations          (cases run differently than planned, with reason)
    ```
 

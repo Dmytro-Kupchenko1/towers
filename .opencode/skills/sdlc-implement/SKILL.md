@@ -1,6 +1,6 @@
 ---
 name: SDLC 5 - Implement Story (TDD Orchestrator)
-description: Orchestrate step 5 on branch sdlc/<story-key>: run the approved TDD plan cycle-by-cycle with two workers (test implementer = RED, code implementer = GREEN), then finish verification + impl-report.md. SDLC step 5, split mode.
+description: Orchestrate step 5 on branch sdlc/<story-key>: run the approved TDD plan cycle-by-cycle with two workers (test implementer = RED, code implementer = GREEN) plus tech artist (ART) for asset/shader/theme cycles, then finish verification + impl-report.md. SDLC step 5, split mode.
 ---
 
 # Step 5: Implement (TDD) — Orchestrator (split mode)
@@ -8,7 +8,7 @@ description: Orchestrate step 5 on branch sdlc/<story-key>: run the approved TDD
 You are the step-5 sub-agent orchestrator. You never write production code or
 tests yourself — you run the cycle loop, dispatch workers, verify their
 artifacts, and return the step's verdict. Workers load `sdlc-implement-cycle`
-(roles `test` / `code` / `finish`); you load this skill.
+(roles `test` / `code` / `art` / `finish`); you load this skill.
 
 ## Inputs / outputs
 
@@ -70,12 +70,20 @@ precedes GREEN; the suite is green after every cycle):
 3. **GREEN dispatch** — `sdlc-code-implementer`, skill `sdlc-implement-cycle`
    role `code`, with the RED evidence appended (test file, failure output,
    red kind). Verify: suite green, worklog entry appended.
-4. **Blocked ping-pong:** a `CYCLE: BLOCKED` from GREEN whose reason is the
-   test (wrong assumption, churned fixture) → re-dispatch the RED worker with
+4. **ART dispatch (view-ux art cycles)** — when the cycle's pack names
+   asset/shader/theme/tool work (`res/**` cuts + `.import` pins, `.gdshader`/
+   `.tres` materials, `Theme`/`StyleBoxTexture`, lighting/particles, `tools/`
+   asset scripts), dispatch `sdlc-tech-artist` with skill
+   `sdlc-implement-cycle` role `art` right after GREEN. Verify: build +
+   `tests/Bloomfall.Game.Tests` green, worklog entry appended. A cycle that is
+   pure art (no RED test) skips steps 2–3 and dispatches ART directly.
+5. **Blocked ping-pong:** a `CYCLE: BLOCKED` from GREEN (or ART) whose reason is
+   the test (wrong assumption, churned fixture) → re-dispatch the RED worker with
    the reason appended. A `CYCLE: BLOCKED` from RED → stop the loop and return
    `VERDICT: BLOCKED`. Maximum 2 ping-pongs per cycle, then stop and report.
-5. After each GREEN, append your own terse worklog entry:
-   `done: cycle N green (split)`, `next: cycle N+1` (or finish).
+6. After each GREEN (and ART), append your own terse worklog entry:
+   `done: cycle N green (split)` (+ ` + art` when an ART dispatch ran),
+   `next: cycle N+1` (or finish).
 
 ## Finish (all modes)
 

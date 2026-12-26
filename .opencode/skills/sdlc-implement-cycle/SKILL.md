@@ -1,13 +1,14 @@
 ---
-name: SDLC 5 - TDD Cycle Worker (RED / GREEN / FINISH / SOLO)
-description: Per-cycle worker contract for step 5. role=test writes the failing test and confirms RED (tests/** only); role=code writes the minimal implementation and confirms GREEN (src/ + data/ only, never tests); role=finish runs full verification + Godot smoke gate + impl-report.md; role=solo runs every cycle alone (fast lane / ≤3 cycles). Loaded by sdlc-test-implementer / sdlc-code-implementer / sdlc-implementer.
+name: SDLC 5 - TDD Cycle Worker (RED / GREEN / ART / FINISH / SOLO)
+description: Per-cycle worker contract for step 5. role=test writes the failing test and confirms RED (tests/** only); role=code writes the minimal implementation and confirms GREEN (src/ + data/ only, never tests); role=art does the cycle's asset/shader/theme/tool work (src/Bloomfall.Game view-side + tools/ only, never tests/Sim/data); role=finish runs full verification + Godot smoke gate + impl-report.md; role=solo runs every cycle alone (fast lane / ≤3 cycles). Loaded by sdlc-test-implementer / sdlc-code-implementer / sdlc-tech-artist / sdlc-implementer.
 ---
 
 # Step 5: TDD Cycle Worker
 
 You execute one dispatch of BLOOMFALL step 5. The dispatch prompt tells you
-your role (`test`, `code`, `finish`, or `solo`), the story key, the branch,
-the cycle number, and the **cycle pack**. Follow your role section exactly.
+your role (`test`, `code`, `art`, `finish`, or `solo`), the story key, the
+branch, the cycle number, and the **cycle pack**. Follow your role section
+exactly.
 
 ## Cycle pack (what the dispatch carries)
 
@@ -59,6 +60,32 @@ when the pack doesn't answer the question.
 4. Append a terse worklog entry:
    `done: cycle N green (<suite counts>)`, `next: cycle N+1` (or finish).
 5. Final line: `CYCLE: GREEN — <suite summary>` or `CYCLE: BLOCKED — <reason>`.
+
+## Role: art (asset/shader/theme half — `sdlc-tech-artist`)
+
+Dispatched after the cycle's GREEN (the pack names asset/shader/theme/tool
+work for this cycle), or standalone when the cycle is pure art. The RED test —
+if one exists — is fixed; make the cycle's visual work real around it.
+
+1. Do the cycle pack's art work: slice/produce sheets via `tools/` (e.g.
+   `tools/sprite_cut/cut.py` — extend the tool, never hand-edit sheets;
+   idempotent on unchanged input), pin `.import` files per `VISUAL_UX_BIBLE.md`
+   §7, author `.gdshader`/`.tres` materials and `Theme`/`StyleBoxTexture`
+   resources, wire lighting/particles, keep `HudModel`/`ViewMath`-style pure
+   cores zero-Godot-types.
+2. Write `src/Bloomfall.Game/**` (res, View, Ui, Scenes) and `tools/**` only.
+   **Never** `tests/**`, `src/Bloomfall.Sim/**`, or `data/**`.
+3. Verify: `dotnet build BLOOMFALL.sln` + `dotnet test
+   tests/Bloomfall.Game.Tests` green (you run tests, never edit them). If the
+   diff touches `src/Bloomfall.Game/**`, also run the headless smoke gate
+   (SyncData → `dotnet build src/Bloomfall.Game` → `timeout 15 ... --headless .`,
+   exit 0/124, no `SCRIPT ERROR`, `Bloomfall sim tick` present) — the proven
+   pattern in role `finish`.
+4. Append a terse worklog entry:
+   `done: cycle N art (<assets/shaders/tools touched>)`, `next: cycle N+1`
+   (or finish).
+5. Final line: `CYCLE: GREEN — <asset/suite summary>` or
+   `CYCLE: BLOCKED — <reason>`.
 
 ## Role: finish (`sdlc-code-implementer`, final dispatch)
 
