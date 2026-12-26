@@ -1,0 +1,19 @@
+{
+  "story-key": "VIS-004-juice-pass",
+  "lane": "full",
+  "state": "in test",
+  "branch": "sdlc/VIS-004-juice-pass",
+  "head": "71fa24c",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/27",
+  "updated-at": "2026-12-26 13:45",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-004-juice-pass/story-plan.md", "subject-revision": "897733a + 04221022", "loops": 0, "at": "2026-12-26 10:48" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-004-juice-pass/story-evaluation.md", "subject-revision": "897733a + 04221022 + c119bd41", "loops": 0, "at": "2026-12-26 11:02" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-004-juice-pass/impl-plan.md", "subject-revision": "897733a + d9558312 + c119bd41 + 63fd4ffe", "loops": 0, "at": "2026-12-26 11:12" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-004-juice-pass/impl-plan-evaluation.md", "subject-revision": "897733a + 0b8e35dd", "loops": 0, "at": "2026-12-26 11:18" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-004-juice-pass/impl-report.md", "subject-revision": "897733a + 0b8e35dd", "loops": 0, "at": "2026-12-26 13:05" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/VIS-004-juice-pass/test-plan.md", "subject-revision": "897733a + c119bd41 + 0b8e35dd + ab842af0", "loops": 0, "at": "2026-12-26 13:14" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/VIS-004-juice-pass/test-report.md", "subject-revision": "897733a + 636f0269 + ab842af0", "loops": 0, "at": "2026-12-26 13:32" },
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/VIS-004-juice-pass/review.md", "subject-revision": "897733a + 0b8e35dd + ab842af0 + b841acde", "loops": 0, "at": "2026-12-26 13:45" }
+  }
+}

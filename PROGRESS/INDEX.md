@@ -48,5 +48,5 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | VIS-001-sprite-cutout-pass | Sprite cutout pass — entities stop being pasted cards | done | — | sdlc/VIS-001-sprite-cutout-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/25 |
 | VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | todo | — | — | — |
 | VIS-003-environment-repin | Environment re-pin — warm Eternal-Summer light, glow, fog, tone map | done | — | — | https://github.com/Dmytro-Kupchenko1/towers/pull/26 |
-| VIS-004-juice-pass | Juice pass — growth is the star juice | todo | — | — | — |
+| VIS-004-juice-pass | Juice pass — growth is the star juice | in test | — | sdlc/VIS-004-juice-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/27 |
 | VIS-005-hud-bark-theme | HUD grown, not drawn — bark panels, seed-pod buttons, display font | todo | — | — | — |
