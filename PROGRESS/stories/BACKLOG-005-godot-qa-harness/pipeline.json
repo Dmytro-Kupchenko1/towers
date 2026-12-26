@@ -2,10 +2,10 @@
   "story-key": "BACKLOG-005-godot-qa-harness",
   "lane": "full",
   "surface": "view-ux",
-  "state": "code review",
+  "state": "in test",
   "branch": "sdlc/BACKLOG-005-godot-qa-harness",
-  "head": "ff62309",
-  "pr": null,
+  "head": "2223af9",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/28",
   "updated-at": "2026-12-26 21:45",
   "steps": {
     "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/BACKLOG-005-godot-qa-harness/story-plan.md", "subject-revision": "ff62309 + b6bd3f5f", "loops": 0, "at": "2026-12-26 15:05" },
@@ -17,6 +17,6 @@
     "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/BACKLOG-005-godot-qa-harness/test-plan.md", "subject-revision": "ff62309 + 3891ebb6 + fe531fc7 + 4dc9c76c", "loops": 0, "at": "2026-12-26 18:25" },
     "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/BACKLOG-005-godot-qa-harness/test-report.md", "subject-revision": "ff62309 + ff346cf7 + f70110d0", "loops": 2, "at": "2026-12-26 21:25" },
     "6c": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/BACKLOG-005-godot-qa-harness/visual-evaluation.md", "subject-revision": "ff62309 + f30af72c + ed481d34", "loops": 2, "at": "2026-12-26 21:45" },
-    "7": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "ff62309 + fe531fc7 + f70110d0 + f30af72c", "loops": 0, "at": null }
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/BACKLOG-005-godot-qa-harness/review.md", "subject-revision": "ff62309 + fe531fc7 + f70110d0 + f30af72c", "loops": 0, "at": "2026-12-26 22:10" }
   }
 }
