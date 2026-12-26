@@ -1,12 +1,12 @@
 ---
 story-key: M1-005-wave-one-killable-tuning
-state: code review
+state: in test
 lane: full
 surface: sim-only
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (data/organs.json + data/enemies.json + data/fertility.json + Sim combat/targeting seams + new headless bot-feasibility tests in Bloomfall.Sim.Tests). Q2–Q5 yes (no GDD rewrite — Appendix B re-pin recorded worklog/audit-style per M3-002 precedent; sim rules unchanged, only data + test harness)."
 branch: sdlc/M1-005-wave-one-killable-tuning
-pr: —
+pr: https://github.com/Dmytro-Kupchenko1/towers/pull/29
 ---
 
 # User Story: Wave 1 is actually killable — a clean clear is achievable play
