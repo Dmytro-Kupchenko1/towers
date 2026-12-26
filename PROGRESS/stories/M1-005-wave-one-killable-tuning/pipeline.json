@@ -1,0 +1,20 @@
+{
+  "story-key": "M1-005-wave-one-killable-tuning",
+  "lane": "full",
+  "surface": "sim-only",
+  "state": "new",
+  "branch": "sdlc/M1-005-wave-one-killable-tuning",
+  "head": "e59929e",
+  "pr": null,
+  "updated-at": "2026-12-26 19:30",
+  "steps": {
+    "1": { "status": "in-progress", "verdict": null, "artifact": null, "subject-revision": "e59929e + f5bc02e0", "loops": 0, "at": null },
+    "2": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "3": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "4": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "5": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6a": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "6b": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null },
+    "7": { "status": "pending", "verdict": null, "artifact": null, "subject-revision": null, "loops": 0, "at": null }
+  }
+}
