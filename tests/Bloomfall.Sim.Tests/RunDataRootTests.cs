@@ -33,20 +33,25 @@ public class RunDataRootTests
     [Fact]
     public void ExplicitDataRoot_ConstructsAndMarchesIdentically()
     {
-        // M0-002 knowledge note 1 pins: 160 ticks → Sap 98, 5 enemies;
-        // 309 ticks → Sap 88, 0 enemies. M3-001: arm wave 1 via BeginWave
-        // (fresh runs start Scouting, frozen).
+        // M1-005 re-tune pins: 160 ticks → Sap 98, 0 enemies (#1 leaked at
+        // tick 97; the next spawn's due is 240); 309 ticks → Sap 98, 1 enemy
+        // (#2 spawned at 240, marching — 69 ticks × 5.0 t/s ≈ 5.75 tiles →
+        // [12,5]). M3-001: arm wave 1 via BeginWave (fresh runs start
+        // Scouting, frozen).
         var run = new Run(seed: 1234, dataRoot: GoldenDataDir);
         run.Sim.BeginWave();
         AdvanceTicks(run, 160);
         Assert.Equal(160, run.Sim.Tick);
         Assert.Equal(98, run.Sim.State.SapLevel);
-        Assert.Equal(5, run.Sim.State.Enemies.Count);
+        Assert.Empty(run.Sim.State.Enemies);
 
         AdvanceTicks(run, 149);
         Assert.Equal(309, run.Sim.Tick);
-        Assert.Equal(88, run.Sim.State.SapLevel);
-        Assert.Empty(run.Sim.State.Enemies);
+        Assert.Equal(98, run.Sim.State.SapLevel);
+        Assert.Single(run.Sim.State.Enemies);
+        Assert.Equal(2, run.Sim.State.Enemies[0].Id);
+        Assert.Equal("cinderling", run.Sim.State.Enemies[0].TypeId);
+        Assert.Equal(new Vec2i(12, 5), run.Sim.State.Enemies[0].Tile);
     }
 
     [Fact]

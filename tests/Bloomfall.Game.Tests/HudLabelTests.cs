@@ -116,14 +116,15 @@ public class HudLabelTests
             HudLabels.Format(run.Sim.State.SapLevel, run.Sim.State.Wave,
                 (int)run.Sim.Tick, run.Sim.State.Phase).Phase);
 
-        // Drive wave 1 to its leak-only park (tick 309, pinned in Sim tests).
+        // Drive wave 1 to its leak-only park (tick 1296 — M1-005 interval-240
+        // retune; pinned in Sim tests).
         long park = 0;
         while (run.Sim.State.Phase != RunPhase.Tending)
         {
             run.Sim.Advance(TickClock.Dt);
             park = run.Sim.Tick;
         }
-        Assert.Equal(309, park);
+        Assert.Equal(1296, park);
         Assert.Equal("Phase: Tending",
             HudLabels.Format(run.Sim.State.SapLevel, run.Sim.State.Wave,
                 (int)run.Sim.Tick, run.Sim.State.Phase).Phase);

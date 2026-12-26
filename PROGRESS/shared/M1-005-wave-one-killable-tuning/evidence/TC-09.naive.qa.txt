@@ -1,0 +1,4 @@
+seed 1234
+place bulb 12 7
+advance 1300
+dump-state /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/../../PROGRESS/shared/M1-005-wave-one-killable-tuning/evidence/TC-09.naive.json

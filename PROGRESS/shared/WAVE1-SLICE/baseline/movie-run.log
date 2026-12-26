@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Movie Maker mode enabled, recording movie in 1152×648 @ 60 FPS...
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2
+Bloomfall sprite QA — plant (11,8) ok=True
+Bloomfall juice QA — embers at vents, spores drifting
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:110)
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.8.stable.mono.official (6b1d9928daae3867beddb1110a99468b4b09cf34)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 100948000
+
+[0] 10095c3c4 (main+143c4) - Godot + 82884
+[1] 1104b6ca8 (libcoreclr.dylib+39eca8) - invoke_previous_action(sigaction*, int, __siginfo*, void*, bool)
+[2] 18a4eb744 (libsystem_platform.dylib+3744) - _sigtramp + 56
+[3] 104c353e8 (main+42ed3e8) - bool gl::ValidateSamplerParameterBase<unsigned int>(gl::Context const*, angle::EntryPoint, gl::SamplerID, gl::SamplerParameter, unsigned int const*)
+[4] 100cb0af4 (main+368af4) - Godot + 3574516
+[5] 100954fd4 (main+cfd4) - Godot + 53204
+[6] 100c934fc (main+34b4fc) - Godot + 3454204
+[7] 18a123e00 (dyld+1fe00) - start + 6992
+-- END OF C++ BACKTRACE --
+================================================================

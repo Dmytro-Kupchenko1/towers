@@ -12,11 +12,11 @@ namespace Bloomfall.Sim.Tests;
 /// rewards (30/35/40/45/50/55/60/65/70/80/90 for waves 1–11, data/waves/
 /// heartwood.json; wave 12 carries none), dream triggers on waves 2/6/10,
 /// and wave-12 terminality landing Victory. Leak-only playthroughs (no
-/// planting): march durations pinned empirically (float drift: speed 3.0
-/// crosses at spawn+19/39/… every 20 ticks; speed 1.5 crosses at
-/// spawn+40/80/… every 40) — north 8 tiles @ 3.0 → leak at spawn+159; east
-/// 11 tiles @ 3.0 → spawn+219; north 8 tiles @ 1.5 (husk) → spawn+320; east
-/// 11 tiles @ 1.5 (corruptor) → spawn+440; burrower east @ 2.0 → +330;
+/// planting): march durations pinned empirically (M1-005 re-tune: cinderling
+/// speed 3.0 → 5.0 t/s crosses at spawn+11/23/… every 12 ticks — north 8
+/// tiles → leak at spawn+96; east 11 tiles → spawn+132; speed 1.5 crosses
+/// at spawn+40/80/… every 40) — north 8 tiles @ 1.5 (husk) → spawn+320;
+/// east 11 tiles @ 1.5 (corruptor) → spawn+440; burrower east @ 2.0 → +330;
 /// ash_moth north @ 3.5 → +137; spore_thief north @ 4.0 → +120. A wave
 /// activating at tick T releases due 0 at T+1 and due d ≥ 30 at T+d (the
 /// spawn block runs before the completion check, so the activation tick
@@ -68,227 +68,230 @@ public class WaveScriptTests
 
     private readonly record struct Spawn(long Tick, string EnemyId, Vec2i Tile);
 
-    /// <summary>Wave-1..12 leak-only timeline (empirical pins). Completions:
-    /// 309 / 738 / 1328 / 2068 / 2677 / 3226 / 4026 / 4766 / 5716 / 6393 /
-    /// 7553 / 8522 (wave 12 → Victory). Each wave arms at the previous
-    /// completion tick via Ready; dues are anchor-relative (due 0 at +1).</summary>
+    /// <summary>Wave-1..12 leak-only timeline (empirical pins, M1-005
+    /// re-tune). Completions: 1296 / 1812 / 2402 / 3142 / 3664 / 4194 /
+    /// 4994 / 5734 / 6684 / 7361 / 8521 / 9403 (wave 12 → Victory). Each
+    /// wave arms at the previous completion tick via Ready; dues are
+    /// anchor-relative (due 0 at +1).</summary>
     private static readonly Spawn[] ExpectedSpawns =
     {
-        // Wave 1 (armed at 0): 6 × cinderling, vent_north [12,0], dues i×30.
+        // Wave 1 (armed at 0): 6 × cinderling, vent_north [12,0], M1-005
+        // re-tune: dues i×240 (spawn_interval_ticks 30 → 240).
         new(1, "cinderling", new Vec2i(12, 0)),
-        new(30, "cinderling", new Vec2i(12, 0)),
-        new(60, "cinderling", new Vec2i(12, 0)),
-        new(90, "cinderling", new Vec2i(12, 0)),
-        new(120, "cinderling", new Vec2i(12, 0)),
-        new(150, "cinderling", new Vec2i(12, 0)),
-        // Wave 2 (armed at 309): N cinderlings dues 0–210 + E pair dues
-        // 180/210 (same-tick pairs, N queue first per vent_groups order).
-        new(310, "cinderling", new Vec2i(12, 0)),
-        new(339, "cinderling", new Vec2i(12, 0)),
-        new(369, "cinderling", new Vec2i(12, 0)),
-        new(399, "cinderling", new Vec2i(12, 0)),
-        new(429, "cinderling", new Vec2i(12, 0)),
-        new(459, "cinderling", new Vec2i(12, 0)),
-        new(489, "cinderling", new Vec2i(12, 0)),
-        new(489, "cinderling", new Vec2i(23, 8)),
-        new(519, "cinderling", new Vec2i(12, 0)),
-        new(519, "cinderling", new Vec2i(23, 8)),
-        // Wave 3 (armed at 738): N cinderlings dues 0–150 + N husks dues 180–270.
-        new(739, "cinderling", new Vec2i(12, 0)),
-        new(768, "cinderling", new Vec2i(12, 0)),
-        new(798, "cinderling", new Vec2i(12, 0)),
-        new(828, "cinderling", new Vec2i(12, 0)),
-        new(858, "cinderling", new Vec2i(12, 0)),
-        new(888, "cinderling", new Vec2i(12, 0)),
-        new(918, "husk", new Vec2i(12, 0)),
-        new(948, "husk", new Vec2i(12, 0)),
-        new(978, "husk", new Vec2i(12, 0)),
-        new(1008, "husk", new Vec2i(12, 0)),
-        // Wave 4 (armed at 1328): E cinderlings dues 0–210 + E corruptors
+        new(240, "cinderling", new Vec2i(12, 0)),
+        new(480, "cinderling", new Vec2i(12, 0)),
+        new(720, "cinderling", new Vec2i(12, 0)),
+        new(960, "cinderling", new Vec2i(12, 0)),
+        new(1200, "cinderling", new Vec2i(12, 0)),
+        // Wave 2 (armed at 1296): N cinderlings dues 0–420 at the re-tuned
+        // interval 60 + E pair dues 180/210 (same-tick pairs, N queue first
+        // per vent_groups order).
+        new(1297, "cinderling", new Vec2i(12, 0)),
+        new(1356, "cinderling", new Vec2i(12, 0)),
+        new(1416, "cinderling", new Vec2i(12, 0)),
+        new(1476, "cinderling", new Vec2i(12, 0)),
+        new(1476, "cinderling", new Vec2i(23, 8)),
+        new(1506, "cinderling", new Vec2i(23, 8)),
+        new(1536, "cinderling", new Vec2i(12, 0)),
+        new(1596, "cinderling", new Vec2i(12, 0)),
+        new(1656, "cinderling", new Vec2i(12, 0)),
+        new(1716, "cinderling", new Vec2i(12, 0)),
+        // Wave 3 (armed at 1812): N cinderlings dues 0–150 + N husks dues 180–270.
+        new(1813, "cinderling", new Vec2i(12, 0)),
+        new(1842, "cinderling", new Vec2i(12, 0)),
+        new(1872, "cinderling", new Vec2i(12, 0)),
+        new(1902, "cinderling", new Vec2i(12, 0)),
+        new(1932, "cinderling", new Vec2i(12, 0)),
+        new(1962, "cinderling", new Vec2i(12, 0)),
+        new(1992, "husk", new Vec2i(12, 0)),
+        new(2022, "husk", new Vec2i(12, 0)),
+        new(2052, "husk", new Vec2i(12, 0)),
+        new(2082, "husk", new Vec2i(12, 0)),
+        // Wave 4 (armed at 2402): E cinderlings dues 0–210 + E corruptors
         // dues 240/270/300.
-        new(1329, "cinderling", new Vec2i(23, 8)),
-        new(1358, "cinderling", new Vec2i(23, 8)),
-        new(1388, "cinderling", new Vec2i(23, 8)),
-        new(1418, "cinderling", new Vec2i(23, 8)),
-        new(1448, "cinderling", new Vec2i(23, 8)),
-        new(1478, "cinderling", new Vec2i(23, 8)),
-        new(1508, "cinderling", new Vec2i(23, 8)),
-        new(1538, "cinderling", new Vec2i(23, 8)),
-        new(1568, "corruptor", new Vec2i(23, 8)),
-        new(1598, "corruptor", new Vec2i(23, 8)),
-        new(1628, "corruptor", new Vec2i(23, 8)),
-        // Wave 5 (armed at 2068): N ash_moths dues 0–270 + E cinderlings
+        new(2403, "cinderling", new Vec2i(23, 8)),
+        new(2432, "cinderling", new Vec2i(23, 8)),
+        new(2462, "cinderling", new Vec2i(23, 8)),
+        new(2492, "cinderling", new Vec2i(23, 8)),
+        new(2522, "cinderling", new Vec2i(23, 8)),
+        new(2552, "cinderling", new Vec2i(23, 8)),
+        new(2582, "cinderling", new Vec2i(23, 8)),
+        new(2612, "cinderling", new Vec2i(23, 8)),
+        new(2642, "corruptor", new Vec2i(23, 8)),
+        new(2672, "corruptor", new Vec2i(23, 8)),
+        new(2702, "corruptor", new Vec2i(23, 8)),
+        // Wave 5 (armed at 3142): N ash_moths dues 0–270 + E cinderlings
         // dues 300–390.
-        new(2069, "ash_moth", new Vec2i(12, 0)),
-        new(2098, "ash_moth", new Vec2i(12, 0)),
-        new(2128, "ash_moth", new Vec2i(12, 0)),
-        new(2158, "ash_moth", new Vec2i(12, 0)),
-        new(2188, "ash_moth", new Vec2i(12, 0)),
-        new(2218, "ash_moth", new Vec2i(12, 0)),
-        new(2248, "ash_moth", new Vec2i(12, 0)),
-        new(2278, "ash_moth", new Vec2i(12, 0)),
-        new(2308, "ash_moth", new Vec2i(12, 0)),
-        new(2338, "ash_moth", new Vec2i(12, 0)),
-        new(2368, "cinderling", new Vec2i(23, 8)),
-        new(2398, "cinderling", new Vec2i(23, 8)),
-        new(2428, "cinderling", new Vec2i(23, 8)),
-        new(2458, "cinderling", new Vec2i(23, 8)),
-        // Wave 6 (armed at 2677): N husks dues 0–210 + N cinderlings
+        new(3143, "ash_moth", new Vec2i(12, 0)),
+        new(3172, "ash_moth", new Vec2i(12, 0)),
+        new(3202, "ash_moth", new Vec2i(12, 0)),
+        new(3232, "ash_moth", new Vec2i(12, 0)),
+        new(3262, "ash_moth", new Vec2i(12, 0)),
+        new(3292, "ash_moth", new Vec2i(12, 0)),
+        new(3322, "ash_moth", new Vec2i(12, 0)),
+        new(3352, "ash_moth", new Vec2i(12, 0)),
+        new(3382, "ash_moth", new Vec2i(12, 0)),
+        new(3412, "ash_moth", new Vec2i(12, 0)),
+        new(3442, "cinderling", new Vec2i(23, 8)),
+        new(3472, "cinderling", new Vec2i(23, 8)),
+        new(3502, "cinderling", new Vec2i(23, 8)),
+        new(3532, "cinderling", new Vec2i(23, 8)),
+        // Wave 6 (armed at 3664): N husks dues 0–210 + N cinderlings
         // dues 240–390.
-        new(2678, "husk", new Vec2i(12, 0)),
-        new(2707, "husk", new Vec2i(12, 0)),
-        new(2737, "husk", new Vec2i(12, 0)),
-        new(2767, "husk", new Vec2i(12, 0)),
-        new(2797, "husk", new Vec2i(12, 0)),
-        new(2827, "husk", new Vec2i(12, 0)),
-        new(2857, "husk", new Vec2i(12, 0)),
-        new(2887, "husk", new Vec2i(12, 0)),
-        new(2917, "cinderling", new Vec2i(12, 0)),
-        new(2947, "cinderling", new Vec2i(12, 0)),
-        new(2977, "cinderling", new Vec2i(12, 0)),
-        new(3007, "cinderling", new Vec2i(12, 0)),
-        new(3037, "cinderling", new Vec2i(12, 0)),
-        new(3067, "cinderling", new Vec2i(12, 0)),
-        // Wave 7 (armed at 3226): E burrowers dues 0–120 + E cinderlings
+        new(3665, "husk", new Vec2i(12, 0)),
+        new(3694, "husk", new Vec2i(12, 0)),
+        new(3724, "husk", new Vec2i(12, 0)),
+        new(3754, "husk", new Vec2i(12, 0)),
+        new(3784, "husk", new Vec2i(12, 0)),
+        new(3814, "husk", new Vec2i(12, 0)),
+        new(3844, "husk", new Vec2i(12, 0)),
+        new(3874, "husk", new Vec2i(12, 0)),
+        new(3904, "cinderling", new Vec2i(12, 0)),
+        new(3934, "cinderling", new Vec2i(12, 0)),
+        new(3964, "cinderling", new Vec2i(12, 0)),
+        new(3994, "cinderling", new Vec2i(12, 0)),
+        new(4024, "cinderling", new Vec2i(12, 0)),
+        new(4054, "cinderling", new Vec2i(12, 0)),
+        // Wave 7 (armed at 4194): E burrowers dues 0–120 + E cinderlings
         // dues 150–300 + E husks dues 330/360.
-        new(3227, "burrower", new Vec2i(23, 8)),
-        new(3256, "burrower", new Vec2i(23, 8)),
-        new(3286, "burrower", new Vec2i(23, 8)),
-        new(3316, "burrower", new Vec2i(23, 8)),
-        new(3346, "burrower", new Vec2i(23, 8)),
-        new(3376, "cinderling", new Vec2i(23, 8)),
-        new(3406, "cinderling", new Vec2i(23, 8)),
-        new(3436, "cinderling", new Vec2i(23, 8)),
-        new(3466, "cinderling", new Vec2i(23, 8)),
-        new(3496, "cinderling", new Vec2i(23, 8)),
-        new(3526, "cinderling", new Vec2i(23, 8)),
-        new(3556, "husk", new Vec2i(23, 8)),
-        new(3586, "husk", new Vec2i(23, 8)),
-        // Wave 8 (armed at 4026): N spore_thieves dues 0–90 + E cinderlings
+        new(4195, "burrower", new Vec2i(23, 8)),
+        new(4224, "burrower", new Vec2i(23, 8)),
+        new(4254, "burrower", new Vec2i(23, 8)),
+        new(4284, "burrower", new Vec2i(23, 8)),
+        new(4314, "burrower", new Vec2i(23, 8)),
+        new(4344, "cinderling", new Vec2i(23, 8)),
+        new(4374, "cinderling", new Vec2i(23, 8)),
+        new(4404, "cinderling", new Vec2i(23, 8)),
+        new(4434, "cinderling", new Vec2i(23, 8)),
+        new(4464, "cinderling", new Vec2i(23, 8)),
+        new(4494, "cinderling", new Vec2i(23, 8)),
+        new(4524, "husk", new Vec2i(23, 8)),
+        new(4554, "husk", new Vec2i(23, 8)),
+        // Wave 8 (armed at 4994): N spore_thieves dues 0–90 + E cinderlings
         // dues 120–330 + N husks dues 360/390/420.
-        new(4027, "spore_thief", new Vec2i(12, 0)),
-        new(4056, "spore_thief", new Vec2i(12, 0)),
-        new(4086, "spore_thief", new Vec2i(12, 0)),
-        new(4116, "spore_thief", new Vec2i(12, 0)),
-        new(4146, "cinderling", new Vec2i(23, 8)),
-        new(4176, "cinderling", new Vec2i(23, 8)),
-        new(4206, "cinderling", new Vec2i(23, 8)),
-        new(4236, "cinderling", new Vec2i(23, 8)),
-        new(4266, "cinderling", new Vec2i(23, 8)),
-        new(4296, "cinderling", new Vec2i(23, 8)),
-        new(4326, "cinderling", new Vec2i(23, 8)),
-        new(4356, "cinderling", new Vec2i(23, 8)),
-        new(4386, "husk", new Vec2i(12, 0)),
-        new(4416, "husk", new Vec2i(12, 0)),
-        new(4446, "husk", new Vec2i(12, 0)),
-        // Wave 9 (armed at 4766): N cinderlings dues 0–330 + E husks dues
+        new(4995, "spore_thief", new Vec2i(12, 0)),
+        new(5024, "spore_thief", new Vec2i(12, 0)),
+        new(5054, "spore_thief", new Vec2i(12, 0)),
+        new(5084, "spore_thief", new Vec2i(12, 0)),
+        new(5114, "cinderling", new Vec2i(23, 8)),
+        new(5144, "cinderling", new Vec2i(23, 8)),
+        new(5174, "cinderling", new Vec2i(23, 8)),
+        new(5204, "cinderling", new Vec2i(23, 8)),
+        new(5234, "cinderling", new Vec2i(23, 8)),
+        new(5264, "cinderling", new Vec2i(23, 8)),
+        new(5294, "cinderling", new Vec2i(23, 8)),
+        new(5324, "cinderling", new Vec2i(23, 8)),
+        new(5354, "husk", new Vec2i(12, 0)),
+        new(5384, "husk", new Vec2i(12, 0)),
+        new(5414, "husk", new Vec2i(12, 0)),
+        // Wave 9 (armed at 5734): N cinderlings dues 0–330 + E husks dues
         // 360–510 + N ash_moths dues 540–630.
-        new(4767, "cinderling", new Vec2i(12, 0)),
-        new(4796, "cinderling", new Vec2i(12, 0)),
-        new(4826, "cinderling", new Vec2i(12, 0)),
-        new(4856, "cinderling", new Vec2i(12, 0)),
-        new(4886, "cinderling", new Vec2i(12, 0)),
-        new(4916, "cinderling", new Vec2i(12, 0)),
-        new(4946, "cinderling", new Vec2i(12, 0)),
-        new(4976, "cinderling", new Vec2i(12, 0)),
-        new(5006, "cinderling", new Vec2i(12, 0)),
-        new(5036, "cinderling", new Vec2i(12, 0)),
-        new(5066, "cinderling", new Vec2i(12, 0)),
-        new(5096, "cinderling", new Vec2i(12, 0)),
-        new(5126, "husk", new Vec2i(23, 8)),
-        new(5156, "husk", new Vec2i(23, 8)),
-        new(5186, "husk", new Vec2i(23, 8)),
-        new(5216, "husk", new Vec2i(23, 8)),
-        new(5246, "husk", new Vec2i(23, 8)),
-        new(5276, "husk", new Vec2i(23, 8)),
-        new(5306, "ash_moth", new Vec2i(12, 0)),
-        new(5336, "ash_moth", new Vec2i(12, 0)),
-        new(5366, "ash_moth", new Vec2i(12, 0)),
-        new(5396, "ash_moth", new Vec2i(12, 0)),
-        // Wave 10 (armed at 5716): N corruptors dues 0–150 + E burrowers
+        new(5735, "cinderling", new Vec2i(12, 0)),
+        new(5764, "cinderling", new Vec2i(12, 0)),
+        new(5794, "cinderling", new Vec2i(12, 0)),
+        new(5824, "cinderling", new Vec2i(12, 0)),
+        new(5854, "cinderling", new Vec2i(12, 0)),
+        new(5884, "cinderling", new Vec2i(12, 0)),
+        new(5914, "cinderling", new Vec2i(12, 0)),
+        new(5944, "cinderling", new Vec2i(12, 0)),
+        new(5974, "cinderling", new Vec2i(12, 0)),
+        new(6004, "cinderling", new Vec2i(12, 0)),
+        new(6034, "cinderling", new Vec2i(12, 0)),
+        new(6064, "cinderling", new Vec2i(12, 0)),
+        new(6094, "husk", new Vec2i(23, 8)),
+        new(6124, "husk", new Vec2i(23, 8)),
+        new(6154, "husk", new Vec2i(23, 8)),
+        new(6184, "husk", new Vec2i(23, 8)),
+        new(6214, "husk", new Vec2i(23, 8)),
+        new(6244, "husk", new Vec2i(23, 8)),
+        new(6274, "ash_moth", new Vec2i(12, 0)),
+        new(6304, "ash_moth", new Vec2i(12, 0)),
+        new(6334, "ash_moth", new Vec2i(12, 0)),
+        new(6364, "ash_moth", new Vec2i(12, 0)),
+        // Wave 10 (armed at 6684): N corruptors dues 0–150 + E burrowers
         // dues 180–300 + N ash_moths dues 330–540.
-        new(5717, "corruptor", new Vec2i(12, 0)),
-        new(5746, "corruptor", new Vec2i(12, 0)),
-        new(5776, "corruptor", new Vec2i(12, 0)),
-        new(5806, "corruptor", new Vec2i(12, 0)),
-        new(5836, "corruptor", new Vec2i(12, 0)),
-        new(5866, "corruptor", new Vec2i(12, 0)),
-        new(5896, "burrower", new Vec2i(23, 8)),
-        new(5926, "burrower", new Vec2i(23, 8)),
-        new(5956, "burrower", new Vec2i(23, 8)),
-        new(5986, "burrower", new Vec2i(23, 8)),
-        new(6016, "burrower", new Vec2i(23, 8)),
-        new(6046, "ash_moth", new Vec2i(12, 0)),
-        new(6076, "ash_moth", new Vec2i(12, 0)),
-        new(6106, "ash_moth", new Vec2i(12, 0)),
-        new(6136, "ash_moth", new Vec2i(12, 0)),
-        new(6166, "ash_moth", new Vec2i(12, 0)),
-        new(6196, "ash_moth", new Vec2i(12, 0)),
-        new(6226, "ash_moth", new Vec2i(12, 0)),
-        new(6256, "ash_moth", new Vec2i(12, 0)),
-        // Wave 11 (armed at 6393): N husks dues 0–270 + E cinderlings dues
+        new(6685, "corruptor", new Vec2i(12, 0)),
+        new(6714, "corruptor", new Vec2i(12, 0)),
+        new(6744, "corruptor", new Vec2i(12, 0)),
+        new(6774, "corruptor", new Vec2i(12, 0)),
+        new(6804, "corruptor", new Vec2i(12, 0)),
+        new(6834, "corruptor", new Vec2i(12, 0)),
+        new(6864, "burrower", new Vec2i(23, 8)),
+        new(6894, "burrower", new Vec2i(23, 8)),
+        new(6924, "burrower", new Vec2i(23, 8)),
+        new(6954, "burrower", new Vec2i(23, 8)),
+        new(6984, "burrower", new Vec2i(23, 8)),
+        new(7014, "ash_moth", new Vec2i(12, 0)),
+        new(7044, "ash_moth", new Vec2i(12, 0)),
+        new(7074, "ash_moth", new Vec2i(12, 0)),
+        new(7104, "ash_moth", new Vec2i(12, 0)),
+        new(7134, "ash_moth", new Vec2i(12, 0)),
+        new(7164, "ash_moth", new Vec2i(12, 0)),
+        new(7194, "ash_moth", new Vec2i(12, 0)),
+        new(7224, "ash_moth", new Vec2i(12, 0)),
+        // Wave 11 (armed at 7361): N husks dues 0–270 + E cinderlings dues
         // 300–510 + N ash_moths dues 540–660 + E corruptors dues 690/720.
-        new(6394, "husk", new Vec2i(12, 0)),
-        new(6423, "husk", new Vec2i(12, 0)),
-        new(6453, "husk", new Vec2i(12, 0)),
-        new(6483, "husk", new Vec2i(12, 0)),
-        new(6513, "husk", new Vec2i(12, 0)),
-        new(6543, "husk", new Vec2i(12, 0)),
-        new(6573, "husk", new Vec2i(12, 0)),
-        new(6603, "husk", new Vec2i(12, 0)),
-        new(6633, "husk", new Vec2i(12, 0)),
-        new(6663, "husk", new Vec2i(12, 0)),
-        new(6693, "cinderling", new Vec2i(23, 8)),
-        new(6723, "cinderling", new Vec2i(23, 8)),
-        new(6753, "cinderling", new Vec2i(23, 8)),
-        new(6783, "cinderling", new Vec2i(23, 8)),
-        new(6813, "cinderling", new Vec2i(23, 8)),
-        new(6843, "cinderling", new Vec2i(23, 8)),
-        new(6873, "cinderling", new Vec2i(23, 8)),
-        new(6903, "cinderling", new Vec2i(23, 8)),
-        new(6933, "ash_moth", new Vec2i(12, 0)),
-        new(6963, "ash_moth", new Vec2i(12, 0)),
-        new(6993, "ash_moth", new Vec2i(12, 0)),
-        new(7023, "ash_moth", new Vec2i(12, 0)),
-        new(7053, "ash_moth", new Vec2i(12, 0)),
-        new(7083, "corruptor", new Vec2i(23, 8)),
-        new(7113, "corruptor", new Vec2i(23, 8)),
-        // Wave 12 (armed at 7553): N soloist due 0 (boss entrance) + E
+        new(7362, "husk", new Vec2i(12, 0)),
+        new(7391, "husk", new Vec2i(12, 0)),
+        new(7421, "husk", new Vec2i(12, 0)),
+        new(7451, "husk", new Vec2i(12, 0)),
+        new(7481, "husk", new Vec2i(12, 0)),
+        new(7511, "husk", new Vec2i(12, 0)),
+        new(7541, "husk", new Vec2i(12, 0)),
+        new(7571, "husk", new Vec2i(12, 0)),
+        new(7601, "husk", new Vec2i(12, 0)),
+        new(7631, "husk", new Vec2i(12, 0)),
+        new(7661, "cinderling", new Vec2i(23, 8)),
+        new(7691, "cinderling", new Vec2i(23, 8)),
+        new(7721, "cinderling", new Vec2i(23, 8)),
+        new(7751, "cinderling", new Vec2i(23, 8)),
+        new(7781, "cinderling", new Vec2i(23, 8)),
+        new(7811, "cinderling", new Vec2i(23, 8)),
+        new(7841, "cinderling", new Vec2i(23, 8)),
+        new(7871, "cinderling", new Vec2i(23, 8)),
+        new(7901, "ash_moth", new Vec2i(12, 0)),
+        new(7931, "ash_moth", new Vec2i(12, 0)),
+        new(7961, "ash_moth", new Vec2i(12, 0)),
+        new(7991, "ash_moth", new Vec2i(12, 0)),
+        new(8021, "ash_moth", new Vec2i(12, 0)),
+        new(8051, "corruptor", new Vec2i(23, 8)),
+        new(8081, "corruptor", new Vec2i(23, 8)),
+        // Wave 12 (armed at 8521): N soloist due 0 (boss entrance) + E
         // cinderling escort squads dues 300–510 and 540–750.
-        new(7554, "soloist", new Vec2i(12, 0)),
-        new(7853, "cinderling", new Vec2i(23, 8)),
-        new(7883, "cinderling", new Vec2i(23, 8)),
-        new(7913, "cinderling", new Vec2i(23, 8)),
-        new(7943, "cinderling", new Vec2i(23, 8)),
-        new(7973, "cinderling", new Vec2i(23, 8)),
-        new(8003, "cinderling", new Vec2i(23, 8)),
-        new(8033, "cinderling", new Vec2i(23, 8)),
-        new(8063, "cinderling", new Vec2i(23, 8)),
-        new(8093, "cinderling", new Vec2i(23, 8)),
-        new(8123, "cinderling", new Vec2i(23, 8)),
-        new(8153, "cinderling", new Vec2i(23, 8)),
-        new(8183, "cinderling", new Vec2i(23, 8)),
-        new(8213, "cinderling", new Vec2i(23, 8)),
-        new(8243, "cinderling", new Vec2i(23, 8)),
-        new(8273, "cinderling", new Vec2i(23, 8)),
-        new(8303, "cinderling", new Vec2i(23, 8)),
+        new(8522, "soloist", new Vec2i(12, 0)),
+        new(8821, "cinderling", new Vec2i(23, 8)),
+        new(8851, "cinderling", new Vec2i(23, 8)),
+        new(8881, "cinderling", new Vec2i(23, 8)),
+        new(8911, "cinderling", new Vec2i(23, 8)),
+        new(8941, "cinderling", new Vec2i(23, 8)),
+        new(8971, "cinderling", new Vec2i(23, 8)),
+        new(9001, "cinderling", new Vec2i(23, 8)),
+        new(9031, "cinderling", new Vec2i(23, 8)),
+        new(9061, "cinderling", new Vec2i(23, 8)),
+        new(9091, "cinderling", new Vec2i(23, 8)),
+        new(9121, "cinderling", new Vec2i(23, 8)),
+        new(9151, "cinderling", new Vec2i(23, 8)),
+        new(9181, "cinderling", new Vec2i(23, 8)),
+        new(9211, "cinderling", new Vec2i(23, 8)),
+        new(9241, "cinderling", new Vec2i(23, 8)),
+        new(9271, "cinderling", new Vec2i(23, 8)),
     };
 
-    /// <summary>Wave-1..12 completion ticks: the next wave arms via Ready at
-    /// the park tick, so the wave transitions are (309→2, 738→3, 1328→4,
-    /// 2068→5, 2677→6, 3226→7, 4026→8, 4766→9, 5716→10, 6393→11, 7553→12).
-    /// Wave 12's completion at 8522 lands Victory (no transition entry — the
-    /// wave stays 12).</summary>
+    /// <summary>Wave-1..12 completion ticks (M1-005 re-pin): the next wave
+    /// arms via Ready at the park tick, so the wave transitions are
+    /// (1296→2, 1812→3, 2402→4, 3142→5, 3664→6, 4194→7, 4994→8, 5734→9,
+    /// 6684→10, 7361→11, 8521→12). Wave 12's completion at 9403 lands Victory
+    /// (no transition entry — the wave stays 12).</summary>
     private static readonly (long Tick, int Wave)[] ExpectedCompletions =
     {
-        (309L, 2), (738L, 3), (1328L, 4), (2068L, 5), (2677L, 6),
-        (3226L, 7), (4026L, 8), (4766L, 9), (5716L, 10), (6393L, 11),
-        (7553L, 12),
+        (1296L, 2), (1812L, 3), (2402L, 4), (3142L, 5), (3664L, 6),
+        (4194L, 7), (4994L, 8), (5734L, 9), (6684L, 10), (7361L, 11),
+        (8521L, 12),
     };
 
     /// <summary>Wave-12 completion tick (Victory) and the reward curve.</summary>
-    private const int TerminalTick = 8522;
-    private const int RunCap = 8530;
+    private const int TerminalTick = 9403;
+    private const int RunCap = 9411;
     private const int RewardTotal = 30 + 35 + 40 + 45 + 50 + 55 + 60 + 65 + 70 + 80 + 90; // 620
 
     /// <summary>Records every spawn (tick, enemy id, vent tile) across the
@@ -321,7 +324,7 @@ public class WaveScriptTests
         Assert.Equal(176, spawns.Count); // 6+10+10+11+14+14+13+15+22+19+25+17
         Assert.Equal(ExpectedSpawns, spawns);
 
-        // Wave-12 terminal: Victory at 8522, no wave 13, no wave-12 reward.
+        // Wave-12 terminal: Victory at 9403, no wave 13, no wave-12 reward.
         // LastRewardedWave lands on 12 (the one-shot completion gate marks the
         // wave even though wave 12 carries no sap_reward — GrantWaveReward is a
         // no-op for a wave absent from WaveSapRewards).
@@ -354,9 +357,9 @@ public class WaveScriptTests
         Assert.Equal(
             new[]
             {
-                (309L, 30), (738L, 35), (1328L, 40), (2068L, 45), (2677L, 50),
-                (3226L, 55), (4026L, 60), (4766L, 65), (5716L, 70), (6393L, 80),
-                (7553L, 90),
+                (1296L, 30), (1812L, 35), (2402L, 40), (3142L, 45), (3664L, 50),
+                (4194L, 55), (4994L, 60), (5734L, 65), (6684L, 70), (7361L, 80),
+                (8521L, 90),
             },
             grants);
         Assert.Equal(12, sim.State.LastRewardedWave); // wave 12 completion marks the gate (no reward)
@@ -368,7 +371,7 @@ public class WaveScriptTests
     public void WaveScript_WaveProgression()
     {
         // AC 6 + M3-001: State.Wave 1→…→12 at the completion ticks (Ready arms
-        // the next wave at the park tick); wave 12's completion at 8522 lands
+        // the next wave at the park tick); wave 12's completion at 9403 lands
         // Victory (frozen — the wave stays 12).
         var run = MakeWaveRun();
         SimType sim = run.Sim;
@@ -396,7 +399,7 @@ public class WaveScriptTests
     public void WaveScript_Wave12Terminal_Victory()
     {
         // AC 6 + M3-002: wave 12 is the last SCRIPTED wave — its completion
-        // (8522) lands Victory directly (no Tending park, no reward: wave 12
+        // (9403) lands Victory directly (no Tending park, no reward: wave 12
         // carries no sap_reward). Past Victory the sim is frozen: no spawns,
         // no re-grant, no wave change.
         var run = MakeWaveRun();
@@ -429,20 +432,22 @@ public class WaveScriptTests
         // equality; M3-002 extends the window through the scripted wave 5
         // (ash_moths fly — thorns are ground-only, so every ash_moth leaks;
         // the E-vent cinderling escorts face the thorn belt).
-        // Empirical pins (seed 1234): planting costs 2 × 40 frame Sap
-        // (wallet 120 → 40); planted completions land EARLIER than the
-        // leak-only timeline (289/717/1307/2047 vs 309/738/1328/2068) because
-        // the thorns kill most marchers before they leak. Leak attribution:
-        // every tick in this run vanishes exactly one enemy — deaths leave
-        // corpse piles (no SapLevel change), leaks deduct LeakDamage
-        // (cinderling 2 / husk 6 / corruptor 3 / ash_moth 3, GDD §10) on the
-        // same tick.
-        // M3-002: waves 1–4 planted (thorns kill most marchers) + scripted
-        // wave 5 (ash_moths fly — thorns are ground-only, so every ash_moth
-        // leaks; 3 of the 4 E-vent cinderling escorts die in the thorn belt,
-        // the last one leaks at 2656 = spawn 2437 + 219). Planted wave-5
-        // completion = 2656; Ready arms wave 6 there (first husk spawns 2657).
-        // The run window ends at 2656 exactly.
+        // Empirical pins (seed 1234, M1-005 re-tune): planting costs 2 × 40
+        // frame Sap (wallet 120 → 40). Planted completions for waves 1–4
+        // match the leak-only timeline (1296/1812/2402/3142 — thorn kills
+        // don't delay completion: it is all-spawned + none-alive either way);
+        // the planted wave-5 completion (3657) lands 7 ticks earlier than
+        // leak-only (3664) because the thorn belt kills the last E-vent
+        // escort (spawn 3532) inside the belt instead of letting it leak at
+        // 3664. Leak attribution: deaths leave corpse piles (no SapLevel
+        // change), leaks deduct LeakDamage (cinderling 2 / husk 6 / corruptor
+        // 3 / ash_moth 3, GDD §10) on the same tick.
+        // M3-002: planted wave 5 — all 10 ash_moths fly past the ground-only
+        // thorns; of the 4 E-vent cinderling escorts, ids 48/51 (spawns
+        // 3442/3532) die in the thorn belt and ids 49/50 (spawns 3472/3502)
+        // leak at 3604/3634 (= spawn + 132). Planted wave-5 completion =
+        // 3657; Ready arms wave 6 there (first husk spawns 3658). The run
+        // window ends at 3657 exactly.
         var run = MakeWaveRun();
         run.Sim.SapTricklePerSecond = 0;
         SimType sim = run.Sim;
@@ -463,27 +468,27 @@ public class WaveScriptTests
         foreach (Enemy e in sim.State.Enemies) prev[e.Id] = (e.TypeId, e.Tile);
         int prevWave = sim.State.Wave;
 
-        for (int t = 1; t <= 2656; t++)
+        for (int t = 1; t <= 3657; t++)
         {
             int sapLevelBefore = sim.State.SapLevel;
             int sapBefore = sim.State.Sap.Amount;
             sim.Advance(TickClock.Dt);
-            // No SapLevel heal here: the wave-5 park at 2656 coincides with the
-            // last escort leak, and a heal would flip the leak-attribution
-            // sapDelta negative. Unhealed drain (48 + 32 = 80) never defeats.
+            // No SapLevel heal here: the wave-5 park at 3657 coincides with the
+            // wave-6 arm, and a heal would flip the leak-attribution
+            // sapDelta negative. Unhealed drain (85) never defeats.
             if (sim.State.Phase == RunPhase.Tending)
                 sim.Ready();
 
             var cur = new Dictionary<int, (string TypeId, Vec2i Tile)>();
             foreach (Enemy e in sim.State.Enemies) cur[e.Id] = (e.TypeId, e.Tile);
 
-            // Wave 4 activates at tick 1307 (wave-3 completion); wave 5 at
-            // 2047 (planted wave-4 completion). Spawns release from the tick
+            // Wave 4 activates at tick 2402 (planted wave-3 completion); wave 5
+            // at 3142 (planted wave-4 completion). Spawns release from the tick
             // after each anchor (spawn block runs pre-advance).
-            if (sim.Tick >= 1308 && sim.Tick <= 2047)
+            if (sim.Tick >= 2403 && sim.Tick <= 3142)
                 foreach (int id in cur.Keys.Except(prev.Keys))
                     wave4Spawns.Add(new Spawn(sim.Tick, cur[id].TypeId, cur[id].Tile));
-            if (sim.Tick >= 2048 && sim.Tick <= 2656)
+            if (sim.Tick >= 3143 && sim.Tick <= 3657)
                 foreach (int id in cur.Keys.Except(prev.Keys))
                     wave5Spawns.Add(new Spawn(sim.Tick, cur[id].TypeId, cur[id].Tile));
 
@@ -511,76 +516,82 @@ public class WaveScriptTests
         }
 
         // Wave-4 spawn set (AC 7): 8 cinderlings (dues 0–210) + 3 corruptors
-        // (dues 240/270/300), all from vent_east [23,8]; activation at 1307.
+        // (dues 240/270/300), all from vent_east [23,8]; activation at 2402.
         Assert.Equal(
             new[]
             {
-                new Spawn(1308, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1337, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1367, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1397, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1427, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1457, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1487, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1517, "cinderling", new Vec2i(23, 8)),
-                new Spawn(1547, "corruptor", new Vec2i(23, 8)),
-                new Spawn(1577, "corruptor", new Vec2i(23, 8)),
-                new Spawn(1607, "corruptor", new Vec2i(23, 8)),
+                new Spawn(2403, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2432, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2462, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2492, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2522, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2552, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2582, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2612, "cinderling", new Vec2i(23, 8)),
+                new Spawn(2642, "corruptor", new Vec2i(23, 8)),
+                new Spawn(2672, "corruptor", new Vec2i(23, 8)),
+                new Spawn(2702, "corruptor", new Vec2i(23, 8)),
             },
             wave4Spawns);
 
         // Wave-5 spawn set (M3-002): 10 ash_moths (dues 0–270) from vent_north
         // + 4 cinderling escorts (dues 300–390) from vent_east; activation at
-        // 2047 (planted wave-4 completion).
+        // 3142 (planted wave-4 completion).
         Assert.Equal(
             new[]
             {
-                new Spawn(2048, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2077, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2107, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2137, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2167, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2197, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2227, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2257, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2287, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2317, "ash_moth", new Vec2i(12, 0)),
-                new Spawn(2347, "cinderling", new Vec2i(23, 8)),
-                new Spawn(2377, "cinderling", new Vec2i(23, 8)),
-                new Spawn(2407, "cinderling", new Vec2i(23, 8)),
-                new Spawn(2437, "cinderling", new Vec2i(23, 8)),
+                new Spawn(3143, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3172, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3202, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3232, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3262, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3292, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3322, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3352, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3382, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3412, "ash_moth", new Vec2i(12, 0)),
+                new Spawn(3442, "cinderling", new Vec2i(23, 8)),
+                new Spawn(3472, "cinderling", new Vec2i(23, 8)),
+                new Spawn(3502, "cinderling", new Vec2i(23, 8)),
+                new Spawn(3532, "cinderling", new Vec2i(23, 8)),
             },
             wave5Spawns);
 
-        // Planted completions: 289 / 717 / 1307 / 2047; scripted wave 5
-        // completes planted at 2656 (last escort leak 2437 + 219), where
-        // Ready arms wave 6 (first husk spawns 2657).
+        // Planted completions: 1296 / 1812 / 2402 / 3142 (waves 1–4 match the
+        // leak-only timeline); scripted wave 5 completes planted at 3657 (the
+        // thorn belt kills the last escort inside the belt), where Ready arms
+        // wave 6 (first husk spawns 3658).
         Assert.Equal(
-            new[] { (289L, 2), (717L, 3), (1307L, 4), (2047L, 5), (2656L, 6) },
+            new[] { (1296L, 2), (1812L, 3), (2402L, 4), (3142L, 5), (3657L, 6) },
             transitions);
 
-        // Leaks (exact counts from the scripted run): wave 1 id 5; wave 2 ids
-        // 9/12/14/15; wave 3 ids 19/20/22 + husks 24/25/26; wave 4 ids
-        // 28/30/31/33 + corruptors 36/37; wave 5: all 10 ash_moths fly past
-        // the ground-only thorns + 1 of 4 cinderling escorts (id 51, spawned
-        // 2437 — the thorn belt at [11,8]/[13,8] kills the first three).
-        Assert.Equal(12 + 1, leakedCinderlings); // waves 1–4: 12; wave 5: last escort leaks at 2656
-        Assert.Equal(3, leakedHusks);
-        Assert.Equal(2, leakedCorruptors);
-        Assert.Equal(10, leakedAshMoths);
+        // Leaks (exact counts from the scripted run, P11 attribution): wave 1
+        // — 0 leaks (all 6 cinderlings die in the thorn belt); wave 2 — 3
+        // cinderlings (ids 11/12 E-vent + id 13 N); wave 3 — 2 cinderlings
+        // (ids 18/20, spawns 1842/1902) + all 4 husks (ids 23–26, tanky enough
+        // to shrug off the belt); wave 4 — 7 cinderlings (ids 27/29/30/31/32/
+        // 33/34; id 28 spawn 2432 dies in the belt) + 1 corruptor (id 37,
+        // spawn 2702 leaks at 3142 = spawn + 440 exactly at the wave-4
+        // completion tick; the first two corruptors die in the belt); wave 5 —
+        // all 10 ash_moths fly past the ground-only thorns + 2 of 4
+        // cinderling escorts (ids 49/50, spawns 3472/3502 → leaks 3604/3634).
+        Assert.Equal(14, leakedCinderlings); // waves 2–4: 3+2+7; wave 5: 2 escorts
+        Assert.Equal(4, leakedHusks);        // wave 3: all 4 husks leak untouched
+        Assert.Equal(1, leakedCorruptors);   // wave 4: only the last corruptor leaks
+        Assert.Equal(10, leakedAshMoths);    // wave 5: all fly past ground-only thorns
 
-        // SapLevel: 100 − 48 (planted waves 1–4: 12×2 + 3×6 + 2×3) − 32 (wave 5:
-        // 10 ash_moths × 3 + 1 leaked escort × 2) = 20. No heal in this test.
-        Assert.Equal(20, sim.State.SapLevel);
+        // SapLevel: 100 − 85 (14 cinderlings × 2 + 4 husks × 6 + 1 corruptor ×
+        // 3 + 10 ash_moths × 3) = 15. No heal in this test.
+        Assert.Equal(15, sim.State.SapLevel);
 
         // Wallet: 120 − 80 planting + 30+35+40+45+50 rewards = 240; each reward
-        // granted exactly once (+50 at the wave-5 planted completion 2656).
+        // granted exactly once (+50 at the wave-5 planted completion 3657).
         Assert.Equal(
-            new[] { (289L, 30), (717L, 35), (1307L, 40), (2047L, 45), (2656L, 50) },
+            new[] { (1296L, 30), (1812L, 35), (2402L, 40), (3142L, 45), (3657L, 50) },
             grants);
         Assert.Equal(240, sim.State.Sap.Amount);
         Assert.Equal(6, sim.State.Wave);             // wave 6 armed at the wave-5 park
         Assert.Equal(5, sim.State.LastRewardedWave);
-        Assert.Empty(sim.State.Enemies);             // wave 6's first husk spawns 2657
+        Assert.Empty(sim.State.Enemies);             // wave 6's first husk spawns 3658
     }
 }

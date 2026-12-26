@@ -1,0 +1,23 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Sim.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Sim.Tests/bin/Debug/net8.0/Bloomfall.Sim.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 41 ms - Bloomfall.Sim.Tests.dll (net8.0)
+
+=== TC-11(b): staleness check ===
+Committed HEAD baseline (git show :PROGRESS/shared/M3a-004-soloist-minimal-boss/evidence/TC-01.*):
+  spawn-log escort speed=3 (pre-retune), state Sap Amount 122 (pre-retune) — STALE as plan says.
+Working tree: step 5 re-captured TC-01.spawn-log.txt / TC-01.state.json / TC-03.stats.txt
+(git status shows them Modified; impl-report Files changed records it).
+
+=== TC-11(c): independent re-capture (throwaway probe M1005TC11Probe, deleted after run) ===
+Golden wave-12 arm (seed 1234, WaveActiveSinceTick=0, BeginWave), drive 970 ticks:
+  17 spawns (soloist t1 [12,0] 300 HP + 16 cinderling escorts dues 300/540);
+  escorts speed=5 (post-retune); state: Phase Victory(3), Wave 12, Sap.Amount 121, SapLevel 43.
+Trickle arithmetic: pre-retune wave-12 completion ~970 → 2 trickle pulses (480, 960) → Sap 122;
+post-retune last escort leaks 750+132=882 → 1 pulse (480) → Sap 121. ✓
+diff TC-11.spawn-log.txt vs step-5 M3a-004 TC-01.spawn-log.txt: IDENTICAL.
+diff TC-11.state.json vs step-5 M3a-004 TC-01.state.json: IDENTICAL.

@@ -975,14 +975,15 @@ public class SoloistTests
         // to T — spawn ticks T+300…T+510 and T+540…T+750 (WaveScriptTests
         // convention: armed at 7553 → squads 7853–8063 / 8093–8303; due d ≥ 30
         // releases at T+d, due 0 at T+1). Every escort carries the cinderling
-        // stat block (20 HP, leak 2, 3.0 t/s, ground). Table data unchanged —
-        // pin only (WaveDataTests pins the table shape itself).
+        // stat block (20 HP, leak 2, 5.0 t/s M1-005, ground). Table data
+        // unchanged — pin only (WaveDataTests pins the table shape itself).
         SimType sim = ArmWave12Golden();
 
         // Spawn-log collection (WaveScriptTests RecordSpawns pattern: seen ids
         // across the driven window). The last escort (due 750) spawns tick 750
-        // and leaks at 750 + 219 = 969 → wave-12 completion lands Victory;
-        // 970 ticks is ample.
+        // and leaks at 750 + 132 = 882 (M1-005: 5.0 t/s → 12 ticks/tile × 11
+        // tiles east lane) → wave-12 completion lands Victory; 970 ticks is
+        // ample.
         var spawns = new List<SpawnRecord>();
         var seenIds = new HashSet<int>();
         for (int t = 1; t <= 970; t++)
@@ -1019,7 +1020,7 @@ public class SoloistTests
             Assert.Equal(new Vec2i(23, 8), cinderlings[i].Tile);
             Assert.Equal(20, cinderlings[i].Hp);         // cinderling stats
             Assert.Equal(2, cinderlings[i].LeakDamage);  // leak 2
-            Assert.Equal(3.0f, cinderlings[i].Speed);    // 3.0 t/s
+            Assert.Equal(5.0f, cinderlings[i].Speed);    // 5.0 t/s (M1-005)
             Assert.Equal("ground", cinderlings[i].Movement);
             Assert.False(cinderlings[i].IsBoss);
         }

@@ -1,0 +1,20 @@
+{
+  "story-key": "M1-005-wave-one-killable-tuning",
+  "lane": "full",
+  "surface": "sim-only",
+  "state": "in test",
+  "branch": "sdlc/M1-005-wave-one-killable-tuning",
+  "head": "5f063d0",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/29",
+  "updated-at": "2026-12-27 00:00",
+  "steps": {
+    "1": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/story-plan.md", "subject-revision": "e59929e + f5bc02e0", "loops": 0, "at": "2026-12-26 19:37" },
+    "2": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/story-evaluation.md", "subject-revision": "8442c3f + a7f27113 + fad69cf2", "loops": 0, "at": "2026-12-26 19:42" },
+    "3": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-plan.md", "subject-revision": "a2f87fa + a7f27113 + fad69cf2 + 119c99af", "loops": 0, "at": "2026-12-26 20:42" },
+    "4": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-plan-evaluation.md", "subject-revision": "2ca6b43 + 267ebf45", "loops": 0, "at": "2026-12-26 20:51" },
+    "5": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/impl-report.md", "subject-revision": "dea1457 + 267ebf45 + 95f837eb", "loops": 0, "at": "2026-12-26 23:32" },
+    "6a": { "status": "done", "verdict": "DONE", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/test-plan.md", "subject-revision": "7ef6c2e + fad69cf2 + 267ebf45 + c8338b2c", "loops": 0, "at": "2026-12-26 23:39" },
+    "6b": { "status": "done", "verdict": "PASS", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/test-report.md", "subject-revision": "247b690 + ab88b690 + c8338b2c", "loops": 0, "at": "2026-12-26 23:52" },
+    "7": { "status": "done", "verdict": "APPROVED", "artifact": "PROGRESS/stories/M1-005-wave-one-killable-tuning/review.md", "subject-revision": "5341aeb + c8338b2c + 44d4238d", "loops": 0, "at": "2026-12-27 00:00" }
+  }
+}

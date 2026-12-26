@@ -9,8 +9,9 @@ namespace Bloomfall.Game.Tests;
 
 /// <summary>
 /// Cycle 5 (impl-plan): pooled enemy views keyed by Enemy.Id driven by a real
-/// golden-map Run. Tick pins from M0-002 knowledge note 1: spawns release at
-/// ticks 1/30/…/150, first leak at 160, all 6 leaked by 309.
+/// golden-map Run. Tick pins updated by M1-005 (interval-240 retune + 5.0 t/s
+/// cinderlings): spawns release at ticks 1/240/…/1200, first leak at 97
+/// (spawn 1 + 8 tiles × 12 ticks/tile), all 6 leaked by 1296 (wave-1 completion).
 /// </summary>
 public class ViewSyncTests
 {
@@ -40,36 +41,41 @@ public class ViewSyncTests
         run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
 
-        AdvanceTicks(run, 1); // tick 1: first spawn
+        AdvanceTicks(run, 1); // tick 1: first spawn (due 0 → anchor+1)
         sync.Sync(run);
         Assert.Equal(1, sync.ActiveCount);
 
-        AdvanceTicks(run, 29); // tick 30: second spawn
-        sync.Sync(run);
-        Assert.Equal(2, sync.ActiveCount);
-
-        AdvanceTicks(run, 120); // tick 150: sixth spawn
-        sync.Sync(run);
-        Assert.Equal(6, sync.ActiveCount);
-        Assert.Equal(6, sync.TotalCreated);
-
-        AdvanceTicks(run, 10); // tick 160: first leak (M0-002 pin)
-        sync.Sync(run);
-        Assert.Equal(5, sync.ActiveCount);
-        Assert.Equal(6, sync.TotalCreated); // pool reuse observable: no new view
-        Assert.Equal(1, sync.FreeCount);
-
-        AdvanceTicks(run, 149); // tick 309: last leak
+        AdvanceTicks(run, 96); // tick 97: first leak (spawn 1 + 8 tiles × 12 ticks/tile)
         sync.Sync(run);
         Assert.Equal(0, sync.ActiveCount);
-        Assert.Equal(6, sync.TotalCreated);
-        Assert.Equal(6, sync.FreeCount);
+        Assert.Equal(1, sync.TotalCreated);
+        Assert.Equal(1, sync.FreeCount);
+
+        AdvanceTicks(run, 143); // tick 240: second spawn (M1-005 interval 240)
+        sync.Sync(run);
+        Assert.Equal(1, sync.ActiveCount);
+        Assert.Equal(1, sync.TotalCreated); // pool reuse: the leaked enemy's view is reacquired
+        Assert.Equal(0, sync.FreeCount);
+
+        AdvanceTicks(run, 96); // tick 336: second leak (spawn 240 + 96)
+        sync.Sync(run);
+        Assert.Equal(0, sync.ActiveCount);
+        Assert.Equal(1, sync.TotalCreated);
+        Assert.Equal(1, sync.FreeCount);
+
+        AdvanceTicks(run, 960); // tick 1296: sixth leak (spawn 1200 + 96) — wave-1 completion
+        sync.Sync(run);
+        Assert.Equal(0, sync.ActiveCount);
+        Assert.Equal(1, sync.TotalCreated); // interval 240 keeps one enemy on the lane at a
+                                            // time → the single pooled view is reused for all 6
+        Assert.Equal(1, sync.FreeCount);
     }
 
     [Fact]
     public void RenderPositions_MatchViewMath()
     {
-        // At tick 30 (two Cinderlings alive), every view position equals the
+        // At tick 30 (one Cinderling alive — M1-005 interval-240 retune leaves
+        // a single enemy on the lane), every view position equals the
         // pinned formula computed from live sim state (Alpha is exactly 0
         // after integer-tick advances — evaluator note).
         Run run = new(1234, GoldenDataDir);
@@ -90,7 +96,7 @@ public class ViewSyncTests
                 $"enemy {enemy.Id}: expected ({expected.X}, {expected.Y}) px, " +
                 $"got ({view.RenderPosition.X}, {view.RenderPosition.Y}) px");
         }
-        Assert.Equal(2, sync.ActiveCount);
+        Assert.Equal(1, sync.ActiveCount);
     }
 
     [Fact]
@@ -99,8 +105,8 @@ public class ViewSyncTests
         // AC 6: views are read-only projections. The sim legitimately changes
         // RunState between sync ticks (leaks drain Sap), so the proof is per
         // sync: serialize immediately before and immediately after each Sync
-        // call at the pinned spawn/leak ticks (1, 30, 150, 160, 309) — the
-        // sync itself must never touch RunState.
+        // call at the pinned spawn/leak ticks (1, 97, 240, 336, 1296 — M1-005
+        // re-pin) — the sync itself must never touch RunState.
         Run run = new(1234, GoldenDataDir);
         run.Sim.BeginWave(); // M3-001: Scouting freezes the sim — the kickoff arms wave 1
         ViewSync sync = new();
@@ -114,10 +120,10 @@ public class ViewSyncTests
         }
 
         AdvanceTicks(run, 1);   SyncAndAssertUnchanged(); // tick 1: first spawn
-        AdvanceTicks(run, 29);  SyncAndAssertUnchanged(); // tick 30: second spawn
-        AdvanceTicks(run, 120); SyncAndAssertUnchanged(); // tick 150: sixth spawn
-        AdvanceTicks(run, 10);  SyncAndAssertUnchanged(); // tick 160: first leak
-        AdvanceTicks(run, 149); SyncAndAssertUnchanged(); // tick 309: last leak
+        AdvanceTicks(run, 96);  SyncAndAssertUnchanged(); // tick 97: first leak
+        AdvanceTicks(run, 143); SyncAndAssertUnchanged(); // tick 240: second spawn
+        AdvanceTicks(run, 96);  SyncAndAssertUnchanged(); // tick 336: second leak
+        AdvanceTicks(run, 960); SyncAndAssertUnchanged(); // tick 1296: sixth leak (completion)
     }
 
     [Fact]
@@ -131,8 +137,8 @@ public class ViewSyncTests
         AdvanceTicks(run, 30);
         sync.Sync(run);
         sync.Sync(run);
-        Assert.Equal(2, sync.TotalCreated);
-        Assert.Equal(2, sync.ActiveCount);
+        Assert.Equal(1, sync.TotalCreated); // M1-005: one cinderling on the lane at tick 30
+        Assert.Equal(1, sync.ActiveCount);
         Assert.Equal(0, sync.FreeCount);
     }
 

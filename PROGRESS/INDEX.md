@@ -18,7 +18,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | done | M1-001 | sdlc/M1-002-plant-organisms-root-nodes | 7 |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | done | M1-002 | sdlc/M1-003-projectiles-corpse-piles | 8 |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | done | M1-003, M0-003 | sdlc/M1-004-wave-one-playable-loop | 9 |
-| M1-005-wave-one-killable-tuning | Wave 1 is actually killable — a clean clear is achievable play | todo | — | — | — |
+| M1-005-wave-one-killable-tuning | Wave 1 is actually killable — a clean clear is achievable play | in test | — | sdlc/M1-005-wave-one-killable-tuning | https://github.com/Dmytro-Kupchenko1/towers/pull/29 |
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | done | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | done | M2-001, M1-002 | sdlc/M2-002-sickle-feeding-growth | 11 |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | done | M2-001, M0-002 | sdlc/M2-003-corruptor-rot-wave-four | 12 |
