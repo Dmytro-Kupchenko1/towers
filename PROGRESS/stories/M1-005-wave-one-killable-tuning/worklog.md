@@ -244,3 +244,62 @@ evidence dir PROGRESS/shared/M1-005-wave-one-killable-tuning/evidence/. Provenan
 7ef6c2e + fad69cf2 + 267ebf45 + c8338b2c, copied from dispatch (shas re-verified).
 
 next: step 6b (execute manual QA)
+## 2026-12-26 — Step 6b (execute manual QA)
+
+Environment: branch sdlc/M1-005-wave-one-killable-tuning, HEAD 247b690 (step-5 changes uncommitted,
+verified via git status). Stale-assembly checklist: SyncData run + `diff -rq data
+src/Bloomfall.Game/res/data` EMPTY. `dotnet build BLOOMFALL.sln` 0 Error(s) (19 pre-existing
+CS8619 nullability warnings in untouched test files — recorded as deviation). Editor-PID
+pre-flight: no Godot editor running. Seed 1234 everywhere. Evidence dir
+PROGRESS/shared/M1-005-wave-one-killable-tuning/evidence/.
+
+done: TC-01 PASS (WaveOne_ThreeBulb_FrontRow_CleanClear_Pinned + WaveOne_ClearDuration_FeelBand
+both `Passed! - Failed: 0, Passed: 1`, exit 0).
+done: TC-02 PASS (WaveOne_OneBulb_FrontRow_LeakFloor_Pinned, exit 0).
+done: TC-03 PASS (FirstEngagement_AtLeast3TilesBeforeHeartwood_Pinned, exit 0).
+done: TC-04 PASS (Wave2_ThreeBulb_AtMostThreeLeaks_Pinned + Wave2_FourthBulb_Unaffordable_Pinned,
+both exit 0, Passed 1).
+done: TC-05 PASS (Wave4_Pressure_Smoke_NoCrash_NoSoftlock, exit 0, Passed 1).
+
+next: TC-06 (doc/data audit)
+done: TC-06 PASS (audit TC-06.audit.txt: worklog+impl-report lever table 3.0→5.0/30→240/30→60 +
+Decision record rationale; data levers verified in data/enemies.json (5.0) + waves/heartwood.json
+(240 / 60); GDD pins unchanged: thorn 12/1.0, bulb 40, cinderling hp 20/leak 2, starting_sap 120;
+no GDD-pinned lever moved → no CONSISTENCY_AUDIT row required, stated explicitly).
+
+next: TC-07 (build + all three suites)
+done: TC-07 PASS (build 0 Error(s); Sim 316/316, Game 205/205, Tool 58/58 — all `Failed: 0`).
+
+next: TC-08 (Godot -- --scripted-loop smoke)
+done: TC-08 PASS (Godot 4.8.stable.mono, `-- --scripted-loop`, exit 143 SIGTERM expected; log has
+planted (11,8) ok=True ×1, Ready issued (ok=True) ×1, wave 2 active ×2, wave advance line ×1,
+21× `Bloomfall sim tick`, 0 SCRIPT ERROR / null instance / Cannot instantiate / FAILED ().
+
+next: TC-09 (QA harness canonical dumps A/B)
+done: TC-09 PASS (chain dump A: tick 1788 / Wave 2 / Phase Tending(2) / SapLevel 94 / Sap.Amount
+68 / schema v1; naive dump B: Wave 1 / Tending / SapLevel 92 (4 leaks {336,576,816,1056} ×2,
+kills t86+t1285). DEVIATION: dump B tick = 1285, plan said 1296 — 1296 is the leak-only
+completion anchor; with the bulb planted the 6th cinderling dies at 1285 (plan's own TC-02 pins
+that kill), so the wave parks at 1285. Canonical xunit pin (WaveOne_OneBulb_FrontRow_LeakFloor_
+Pinned) passes with the identical schedule → plan artifact error, not a product bug.
+next: TC-10 (determinism re-run)
+done: TC-10 PASS (script A verbatim re-run → cmp TC-09.chain.json vs TC-10.chain2.json exit 0,
+byte-identical dumps; seed 1234, no timestamp fields in envelope).
+
+next: TC-11 (M3a-004 evidence regression + re-capture)
+done: TC-10 PASS (script A verbatim re-run → cmp TC-09.chain.json vs TC-10.chain2.json exit 0,
+byte-identical dumps; seed 1234, no timestamp fields in envelope).
+done: TC-11 PASS ((a) Wave12_EscortSquads_DuesCountsAndStatsPin exit 0 Passed 1 — escorts pinned
+5.0f; (b) committed HEAD baseline STALE as plan says (speed=3, Sap 122), working tree already
+re-captured by step 5 (speed=5, Sap 121); (c) independent re-capture via throwaway probe
+(golden wave-12 arm seed 1234, 970 ticks) → TC-11.spawn-log.txt / TC-11.state.json BYTE-IDENTICAL
+to step-5's re-capture; trickle arithmetic 122→121 explained (completion ~970→882 drops one
+trickle pulse). M3a-004 evidence files untouched by 6b beyond step-5's recorded re-capture.
+next: test-report.md
+done: test-report.md written. VERDICT: PASS — all 11 cases green, no bugs. Deviations recorded:
+TC-09 dump-B tick 1285 (plan artifact — 1296 is the leak-only anchor; xunit pin passes with the
+t1285 kill), 19 pre-existing build warnings (0 errors; incremental rebuild 0), TC-04b.log split,
+TC-11 working-tree M3a-004 evidence already re-captured by step 5 (6b verified byte-identical via
+independent probe; committed HEAD baseline remains stale pre-retune).
+
+next: step 7 (review, commit, PR)

@@ -1,0 +1,14 @@
+=== TC-07: dotnet build BLOOMFALL.sln ===
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.23
+=== Sim.Tests ===
+
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 853 ms - Bloomfall.Sim.Tests.dll (net8.0)
+=== Game.Tests ===
+
+Passed!  - Failed:     0, Passed:   205, Skipped:     0, Total:   205, Duration: 108 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== Tool.Tests ===
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)
