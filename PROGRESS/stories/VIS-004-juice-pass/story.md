@@ -1,10 +1,10 @@
 ---
 story-key: VIS-004-juice-pass
-state: todo
+state: code review
 lane: full
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (View/ViewSyncNode.cs entity nodes, new VFX/particle code, Scenes/Boot.cs wiring, tests). Q2–Q5 yes (no sim-rule/GDD changes; juice is a read-only view projection over RunState; Tending freeze honored)."
-branch: —
+branch: sdlc/VIS-004-juice-pass
 pr: —
 ---
 

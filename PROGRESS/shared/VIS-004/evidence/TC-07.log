@@ -1,0 +1,33 @@
+=== TC-07 headless: JuiceWiringTests (soloist pin) ===
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Bloomfall.Sim -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Sim/bin/Debug/net8.0/Bloomfall.Sim.dll
+  Bloomfall.Game -> /Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/bin/Debug/Bloomfall.Game.dll
+  Bloomfall.Game.Tests -> /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+Test run for /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+/Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.03]   Discovering: Bloomfall.Game.Tests
+[xUnit.net 00:00:00.05]   Discovered:  Bloomfall.Game.Tests
+[xUnit.net 00:00:00.06]   Starting:    Bloomfall.Game.Tests
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.JuiceMath_HasZeroGodotDependencies [2 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.ProjectileRelease_FlashesTargetEnemy_OrRidesMorphGhost [7 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.Boot_SporeDrift_AmbientParticles [3 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.ProjectileViewNode_TracerStretchedQuad_NotEightPxDot [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.ViewSyncNode_ReleasedEnemiesBecomeMorphGhosts_PileTileGrowsIn_LeakFallsBackToFade [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.CorpsePileViewNode_MoundIsStack_NotSingleFlatQuad [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.ViewSyncNode_AppliesBreathingToSpriteChildren_BottomEdgePinned [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.Boot_AnimClock_AdvancesOnlyInCombatPhase [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.SyncViews_TakesAnimTime [< 1 ms]
+[xUnit.net 00:00:00.11]   Finished:    Bloomfall.Game.Tests
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.Boot_VentEmberParticles_AtBothVents [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.EnemyViewNode_Soloist_CarriesGrayOrganOverlay_PlaceholderPinned [1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.OrganismViewNode_GrowthStageSetter_StartsPopTween [< 1 ms]
+  Passed Bloomfall.Game.Tests.JuiceWiringTests.SpriteQaHook_LogsJuiceMarkers [< 1 ms]
+
+Test Run Successful.
+Total tests: 13
+     Passed: 13
+ Total time: 0,3952 Seconds
+=== WIRING FILTER EXIT: 0 ===

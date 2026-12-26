@@ -10,6 +10,10 @@ using Bloomfall.Sim;
 using Bloomfall.Sim.Core;
 using Bloomfall.Sim.Entities;
 using Godot;
+// VIS-004-juice-pass cycle 6: Godot 4.8 renamed GPUParticles3D → GpuParticles3D
+// (the old name survives only as an engine class alias, not a C# type); the
+// alias keeps the pinned GPUParticles3D construction names readable in code.
+using GPUParticles3D = Godot.GpuParticles3D;
 
 namespace Bloomfall.Game.Scenes;
 
@@ -35,6 +39,11 @@ public partial class Boot : Node3D
     // AC 6 / CI godot-boot: log one line per 60-tick crossing so the headless
     // boot job can prove the sim actually ticks. Reads Sim.Tick (long) only.
     private long _lastLoggedTick;
+    // VIS-004-juice-pass Cycle 2 (AC 1): anim clock for the view's breathing
+    // idle — advanced in _Process only while the sim phase is Combat (mirrors
+    // the Sim.Advance gate: Tending freezes it), passed through to
+    // ViewSyncNode.SyncViews. Plain float accumulate; no per-frame allocation.
+    private float _animTime;
     // M3a-001 Cycle 6 (--scripted-loop): the headless CI/smoke hook. Detects
     // the user arg in _Ready (custom args follow `--` on the Godot command
     // line); the plant step runs there, the fast-forward/Ready/wave-2 watch
@@ -275,6 +284,88 @@ public partial class Boot : Node3D
         };
         AddChild(fillLight);
 
+        // VIS-004-juice-pass cycle 6 (AC 4, particles): code-built GPUParticles3D
+        // — ember embers at both heartwood vents (data/maps/heartwood.json vents
+        // (12,0)/(23,8) → world (800, 0, 32)/(1504, 0, 544) via
+        // ViewMath.TileCenterWorld; the map JSON stays read-only) plus one
+        // ambient spore-drift emitter over the 24×16-tile grid extent
+        // (24×64 = 1536 × 16×64 = 1024 world px). GPUParticles-vs-MultiMesh
+        // choice (AC 4 record): GPUParticles3D — embers/spores are continuous
+        // looping ambient effects; MultiMeshInstance3D would need a per-frame
+        // manual transform update for the drift loop, while the GPU particle
+        // path gives looping emission and GPU-side simulation for free (first
+        // particle use in the project — the headless smoke gate is the proof
+        // point). Amount/Lifetime live on the GPUParticles3D node (Godot 4
+        // process-material API); the process materials carry color/shape/motion.
+        ParticleProcessMaterial emberProcess = new()
+        {
+            // Ember-orange accent — GDD §Art 250 / impl-plan cycle 6 pin.
+            Color = new Color(1.0f, 0.55f, 0.2f),
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = 10f,
+            Direction = new Vector3(0.4f, 1f, 0.4f),
+            Gravity = new Vector3(0f, 2f, 0f), // embers rise
+            InitialVelocityMin = 10f,
+            InitialVelocityMax = 26f,
+            ScaleMin = 2f,
+            ScaleMax = 6f,
+        };
+
+        // Vent ember emitter — north vent (12,0) → world (800, 0, 32).
+        GPUParticles3D ventEmberNorth = new()
+        {
+            Name = "VentEmberNorth",
+            Position = ViewMath.TileCenterWorld(new Vec2i(12, 0)), // (800, 0, 32)
+            ProcessMaterial = emberProcess,
+            Amount = 24,      // small amount
+            Lifetime = 3.0f,  // ~3 s lifetime
+            Emitting = true,  // looping ambient emitter (OneShot off)
+            OneShot = false,
+        };
+        AddChild(ventEmberNorth);
+
+        // Vent ember emitter — east vent (23,8) → world (1504, 0, 544).
+        GPUParticles3D ventEmberEast = new()
+        {
+            Name = "VentEmberEast",
+            Position = ViewMath.TileCenterWorld(new Vec2i(23, 8)), // (1504, 0, 544)
+            ProcessMaterial = emberProcess,
+            Amount = 24,      // small amount
+            Lifetime = 3.0f,  // ~3 s lifetime
+            Emitting = true,  // looping ambient emitter (OneShot off)
+            OneShot = false,
+        };
+        AddChild(ventEmberEast);
+
+        ParticleProcessMaterial sporeProcess = new()
+        {
+            // Pale green spore haze — slow drift over the garden.
+            Color = new Color(0.62f, 0.78f, 0.55f), // pale green
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+            // Box emission over the full grid extent: 24×16 tiles × 64 px =
+            // 1536×1024 world px (half-extents 768×512, lifted above ground).
+            EmissionBoxExtents = new Vector3(768f, 64f, 512f),
+            Direction = new Vector3(1f, 0.1f, 0.25f), // slow horizontal drift
+            Gravity = new Vector3(0f, 0.6f, 0f),
+            InitialVelocityMin = 4f,
+            InitialVelocityMax = 14f,
+            ScaleMin = 1.5f,
+            ScaleMax = 4f,
+        };
+
+        // Ambient spore-drift emitter centered on the grid (SporeDrift).
+        GPUParticles3D sporeDrift = new()
+        {
+            Name = "SporeDrift",
+            Position = new Vector3(768f, 0f, 512f), // grid center (1536×1024 px)
+            ProcessMaterial = sporeProcess,
+            Amount = 64,
+            Lifetime = 9.0f,
+            Emitting = true, // looping ambient drift (OneShot off)
+            OneShot = false,
+        };
+        AddChild(sporeDrift);
+
         // M3-005 D12 (build-verify only): the dream choice modal — shown
         // while a dream is pending (PendingDreamId != ""), option buttons
         // resolve it via Sim.ChooseDream. Scene-load with a code-construction
@@ -352,6 +443,10 @@ public partial class Boot : Node3D
                 qaClick.Tile, LoadCompostPerGrowthStage(_run.DataDir)));
             GD.Print("Bloomfall sprite QA — seeded 7 enemy types, bulb fed to s2");
             GD.Print($"Bloomfall sprite QA — plant (11,8) ok={qaPlant.Ok}");
+            // VIS-004-juice-pass cycle 6 (AC 9): juice-QA marker line for step
+            // 6b's greps — additive, no state changes (the seeding above is
+            // exactly what step 6b needs: soloist at the vents + bulb fed to s2).
+            GD.Print("Bloomfall juice QA — embers at vents, spores drifting");
         }
     }
 
@@ -390,6 +485,11 @@ public partial class Boot : Node3D
             _run.Sim.Advance((float)delta);
         }
 
+        // VIS-004-juice-pass Cycle 2 (AC 1): combat-gated anim clock — mirrors
+        // the Sim.Advance gate (Advance returns early unless Phase == Combat),
+        // so Tending freezes the breathing idle.
+        _animTime += _run.Sim.Phase == RunPhase.Combat ? (float)delta : 0f;
+
         // M2-003 Cycle 9 (Risk 4 pin): wave completion + reward grant are owned
         // by the sim (WaveScript completion, Sim.cs step 5b). Boot watches
         // State.Wave changes for the advance beat — no view-side granting.
@@ -408,7 +508,7 @@ public partial class Boot : Node3D
             _lastLoggedTick = tick;
             GD.Print($"Bloomfall sim tick — tick={tick}");
         }
-        _viewSync.SyncViews(_run);
+        _viewSync.SyncViews(_run, _animTime);
         // M3a-002 Cycle 7: soil tint re-draws only on band change (cached);
         // rot decals redraw per tick (QueueRedraw is cheap); the Hud diffs a
         // HudSnapshot and re-texts only on displayed-value change (AC 8).
