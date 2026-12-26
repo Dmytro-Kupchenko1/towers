@@ -1,0 +1,7 @@
+=== TC-13b: editor running (PID spawned: 19157) ===
+19157 /Applications/Godot_mono.app/Contents/MacOS/Godot -e --path src/Bloomfall.Game
+Godot editor running — close the editor or use a clean shell
+recipe exit code: 1 (non-zero — loud failure)
+=== TC-13b post-kill re-run ===
+pgrep result after kill: ''
+PASS: clean after editor kill

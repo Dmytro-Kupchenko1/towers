@@ -1,0 +1,25 @@
+=== TC-16: AC-8 pins in .opencode/skills/sdlc-manual-test/SKILL.md ===
+--- pgrep recipe + remedy:
+43:   pids=$(pgrep -fl "Godot" | grep -v -- "--headless")
+51:   `pgrep -fl "Godot"` prints every Godot process (PID + command line); the
+46:     echo "Godot editor running — close the editor or use a clean shell"
+--- harness as default execution mode:
+65:      **Default execution mode (BACKLOG-005 harness):** drive each case with a
+56:   hook emits when `--qa-script`/`--qa-screenshot`/`--qa-ticks` are active.
+66:      `--qa-script` fixture + `--qa-screenshot`:
+70:        -- --qa-script "$EVIDENCE/TC-NN.qa.txt" --qa-screenshot "$EVIDENCE/TC-NN.png" \
+--- per-§9-state fixture recipes:
+6
+--- screencapture + log-grep fallbacks:
+128:      proofs, not goldens. Fallback: GUI run + timed `screencapture -x` under
+101:      **Fallback (fixture-less cases):** drive via the headless smoke log greps
+--- stale-assembly checklist:
+32:   dotnet run --project tools/SyncData
+60:   seed(s) used, `data/` state (SyncData run confirmed).
+--- plumbing vs golden split:
+99:      64×64 fallback), and real golden pixels are **GUI-mode only** (2g below).
+104:   c. **GUI cases** — only for "see X" ACs and golden pixels. Run without
+120:   g. **Golden evidence (surface: view-ux only).** After the cases, capture the
+121:      canonical **1152×648** golden PNGs for the states the plan names
+--- exit 0/124:
+93:      dumped checkpoint (`schema_version: 1`). Exit 0 or 124 both acceptable —

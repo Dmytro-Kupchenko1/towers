@@ -34,28 +34,80 @@ against the story branch. You verify; you do not fix code and you do not commit.
    dotnet build src/Bloomfall.Game          # Debug: Godot loads the Debug assembly
    ```
 
+   **Editor-PID pre-flight (AC 7 — the VIS-001 pain point):** a running Godot
+   *editor* serves stale assemblies (the #1 cause of false GUI verdicts) and
+   contends for the project. Fail fast before any run — print the offending
+   PID(s) + the remedy and exit non-zero when an editor is up:
+
+   ```bash
+   pids=$(pgrep -fl "Godot" | grep -v -- "--headless")
+   if [ -n "$pids" ]; then
+     echo "$pids"
+     echo "Godot editor running — close the editor or use a clean shell"
+     exit 1
+   fi
+   ```
+
+   `pgrep -fl "Godot"` prints every Godot process (PID + command line); the
+   `--headless` filter excludes leftover QA/smoke runs — anything else is an
+   editor (or a stale GUI game run): close it or re-dispatch in a clean shell.
+   Boot.cs cannot pgrep portably (plan Risk 3) — this shell check is the AC 7
+   half; the in-engine half is the `Bloomfall QA preflight` log line the QA
+   hook emits when `--qa-script`/`--qa-screenshot`/`--qa-ticks` are active.
+
    Record the environment block for the report: `git rev-parse --short HEAD`,
    branch, Godot version (`/Applications/Godot_mono.app/Contents/MacOS/Godot`),
    seed(s) used, `data/` state (SyncData run confirmed).
 
 2. **Execute each test case in order.** For every case:
    a. Run it exactly as planned (same seed, same steps).
-   b. **Headless cases** — the workhorse, deterministic and reproducible:
+   b. **Headless cases** — the workhorse, deterministic and reproducible.
+      **Default execution mode (BACKLOG-005 harness):** drive each case with a
+      `--qa-script` fixture + `--qa-screenshot`:
 
       ```bash
       cd src/Bloomfall.Game && timeout 30 /Applications/Godot_mono.app/Contents/MacOS/Godot --headless . \
-        -- <case args> 2>&1 | tee "$EVIDENCE/TC-NN.log" || [ $? -eq 124 ]
+        -- --qa-script "$EVIDENCE/TC-NN.qa.txt" --qa-screenshot "$EVIDENCE/TC-NN.png" \
+        2>&1 | tee "$EVIDENCE/TC-NN.log" || [ $? -eq 124 ]
       ```
 
-      (Exit 0 or 124 both acceptable — timeout kill of the still-running engine
-      is expected. With BACKLOG-005's harness available, use `--qa-script` and
-      `--qa-screenshot`; until then, drive via the headless smoke log and pure-core
-      probes as the test plan specifies.)
-   c. **GUI cases** — only for "see X" ACs. Run without `--headless` after the
-      stale-assembly checklist; capture frames (`ffmpeg -f avfoundation` on macOS,
-      or the harness's `--qa-screenshot`). Best-effort rule: if no display or
-      capture tooling is available, record the reason in the report and fall back
-      to the case's headless equivalent — the headless check remains hard.
+      The fixture uses the pinned 6-verb grammar (`#` comments allowed, seed
+      first): `seed <n>` (default 1234 when absent), `advance <ticks>`,
+      `place <frame> <x> <y>` (frames.json ids: bulb/stalk/maw/bloom/spire),
+      `feed <x> <y>`, `ready`, `dump-state <path>`. Write each §9 state's
+      fixture to its assertable proxy (ux-spec): *wave-combat* — `seed` /
+      `advance` / `dump-state` → phase Combat, wave armed, enemies on field;
+      *tending-hud* — `advance 4000` → Tending within the budget, no pending
+      dream; *modal-open* — `place` + `advance 4000` + `ready` + `advance 4000`
+      → Tending with `PendingDreamId` set (do NOT choose-dream — the modal
+      must be open at capture); *high-fertility-rot* — three spread bulbs +
+      `advance 4000` / `ready` / `advance 4000` / `ready` / `advance 12000` /
+      `dump-state`; the second `ready` is rejected DreamPending (the dream
+      modal blocks resuming) and the log carries
+      `DEVIATION: rot state unreachable within budget — fertility <value>` when
+      the 0.6 bloom state is unreachable within budget — never a silent pass.
+
+      Mechanical pass criteria on the log: the `Bloomfall QA preflight` line,
+      one `qa-script: line N <verb> ok|rejected: …` line per action, the
+      `Bloomfall QA capture — path=… tick=… phase=… _animTime=…` line, and the
+      dumped checkpoint (`schema_version: 1`). Exit 0 or 124 both acceptable —
+      timeout kill of the still-running engine is expected.
+
+      **The split (plan Risk 1 / ux-spec):** the headless PNG is a **plumbing
+      proof** — a valid PNG file + the capture log line + the exit code; the
+      dummy rendering driver yields blank/placeholder pixels headless (the
+      64×64 fallback), and real golden pixels are **GUI-mode only** (2g below).
+
+      **Fallback (fixture-less cases):** drive via the headless smoke log greps
+      (`Bloomfall boot`, `Bloomfall sim tick`, absence of `SCRIPT ERROR`) and
+      pure-core probes as the test plan specifies.
+   c. **GUI cases** — only for "see X" ACs and golden pixels. Run without
+      `--headless` after the stale-assembly checklist AND the editor-PID
+      pre-flight (run the pre-flight before launching). Capture frames with the
+      harness's `--qa-screenshot` (real 1152×648 pixels in GUI mode) or
+      `ffmpeg -f avfoundation` on macOS. Best-effort rule: if no display or
+      capture tooling is available, record the reason in the report and fall
+      back to the case's headless equivalent — the headless check remains hard.
    d. **Verify the mechanical pass criterion** (grep the log, read the state
       dump, compare the screenshot target). Record PASS/FAIL/BLOCKED per case.
    e. **Store evidence** under `PROGRESS/shared/<story-key>/evidence/` using the
@@ -69,11 +121,14 @@ against the story branch. You verify; you do not fix code and you do not commit.
       canonical **1152×648** golden PNGs for the states the plan names
       (standard set per `VISUAL_UX_BIBLE.md` §9: *wave-combat*, *tending-hud*,
       *high-fertility-rot*, *modal-open* — whatever this story's plan produced)
-      into `PROGRESS/shared/<story-key>/evidence/golden-<state>.png`. Use
-      `--qa-screenshot` once BACKLOG-005's harness lands; until then, GUI run +
-      timed `screencapture -x` under `caffeinate` (assert frontmost via
-      `osascript` first). These are what step 6c (`sdlc-visual-critic`) grades —
-      list them in the report's `## Golden evidence` section.
+      into `PROGRESS/shared/<story-key>/evidence/golden-<state>.png`.
+      **Golden pixels are GUI-mode only** (plan Risk 1 / ux-spec split): run
+      the §9 fixture's `--qa-script` in a GUI (non-headless) run with
+      `--qa-screenshot <state>.png` — the blank headless PNGs are plumbing
+      proofs, not goldens. Fallback: GUI run + timed `screencapture -x` under
+      `caffeinate` (assert frontmost via `osascript` first). These are what
+      step 6c (`sdlc-visual-critic`) grades — list them in the report's
+      `## Golden evidence` section.
 
 3. **File bugs for failures.** For each FAIL, write `bugs/BUG-NN.md`:
 

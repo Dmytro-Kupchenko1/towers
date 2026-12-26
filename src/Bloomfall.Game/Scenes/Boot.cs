@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Bloomfall.Game.Input;
+using Bloomfall.Game.Qa;
 using Bloomfall.Game.Ui;
 using Bloomfall.Game.View;
 using Bloomfall.Sim;
@@ -68,9 +69,64 @@ public partial class Boot : Node3D
     // the sim's WaveScript completion owns reward → wave-advance (Sim.cs step
     // 5b). Boot only watches State.Wave changes for the log/hint beat.
     private int _lastSeenWave = 1;
+    // BACKLOG-005 Cycle 4 (AC 1/2/3/7): the QA script hook state — mirrors the
+    // _scriptedLoop/_scriptDone pair. Flags are detected in _Ready from the
+    // user args (value = the token after the flag); the script is parsed and
+    // its seed extracted BEFORE the Run is constructed (the QaScriptRunner
+    // never re-seeds a live Run). _qaDone stops advancing after capture
+    // (mirrors _scriptDone); _qaScriptRun/_qaTicksRun gate the one-shot
+    // execution of mode 1 / mode 2 (see QaStep — three capture modes, Risk 6).
+    private string? _qaScriptPath;
+    private string? _qaScreenshotPath;
+    private int _qaTicks; // --qa-ticks <n>; 0 when the flag is absent
+    private IReadOnlyList<QaScriptAction> _qaScript = [];
+    private QaScriptRunner? _qaRunner;
+    private bool _qaScriptRun;
+    private bool _qaTicksRun;
+    private bool _qaDone;
 
     public override void _Ready()
     {
+        // BACKLOG-005 Cycle 4 (AC 1/2/7): the QA script hook — flag detection
+        // mirrors the --scripted-loop/--sprite-qa lines below (user args follow
+        // `--` on the Godot command line; OS.GetCmdlineUserArgs, SDK-verified
+        // for GodotSharp 4.8). A flag's value is the token after it (value
+        // extraction = flag index + 1). The script is parsed BEFORE the Run is
+        // constructed because its seed applies pre-Run.
+        if (OS.GetCmdlineUserArgs().Contains("--qa-script"))
+            _qaScriptPath = QaFlagValue("--qa-script");
+        if (OS.GetCmdlineUserArgs().Contains("--qa-screenshot"))
+            _qaScreenshotPath = QaFlagValue("--qa-screenshot");
+        if (OS.GetCmdlineUserArgs().Contains("--qa-ticks"))
+            _qaTicks = int.TryParse(QaFlagValue("--qa-ticks"), out int qaTicks) ? qaTicks : 0;
+
+        if (_qaScriptPath is not null)
+        {
+            try
+            {
+                _qaScript = QaScriptParser.Parse(File.ReadAllText(_qaScriptPath));
+            }
+            catch (Exception e)
+            {
+                // BUG-01 (revision loop 1): File.ReadAllText throws IOException
+                // (missing path) / UnauthorizedAccessException — a QaScriptError-
+                // only catch let it escape _Ready, leaving _run null and flooding
+                // _Process with NREs at the `_run.Sim.Grid` read. Broad catch:
+                // parse errors keep the pinned `qa-script error: line N: <bad
+                // line>` format; read errors log `qa-script error: cannot read
+                // <path>: <msg>`. Either way exit non-zero (AC 1).
+                GD.Print(e is QaScriptError
+                    ? e.Message
+                    : $"qa-script error: cannot read {_qaScriptPath}: {e.Message}");
+                GetTree().Quit(1);
+                return;
+            }
+        }
+
+        // Default seed 1234 (QaScriptParser.DefaultSeed) when the script
+        // carries no seed action; a script's seed overrides it pre-Run.
+        int qaSeed = QaScriptParser.ExtractSeed(_qaScript);
+
         // AC 5: data root resolution. SyncData copies data/ → res/data, and
         // res:// maps to the project root, so the exported/editor path is
         // res://res/data — NOT res://data. Fall back to the repo-root walk
@@ -79,8 +135,8 @@ public partial class Boot : Node3D
         // GlobalizePath is the res://→absolute-path equivalent.)
         string resData = ProjectSettings.GlobalizePath("res://res/data");
         _run = File.Exists(Path.Combine(resData, "maps", "heartwood.json"))
-            ? new Run(seed: 1234, dataRoot: resData)
-            : new Run(seed: 1234);
+            ? new Run(seed: qaSeed, dataRoot: resData)
+            : new Run(seed: qaSeed);
 
         // M3a-001 Cycle 5 (AC 1, AC 3-selection): construct the InputMapper
         // after grid load — belt order from data/tools.json array order,
@@ -388,6 +444,19 @@ public partial class Boot : Node3D
 
         GD.Print($"Bloomfall boot — run seeded, phase={_run.Sim.Phase}, data={resData}");
 
+        // BACKLOG-005 Cycle 4 (AC 1/2/7): the QA script runner — data-driven,
+        // mirroring the InputMapper construction above: frame ids in frames.json
+        // array order + the fertility.json compost amount (the same
+        // LoadFrameIds/LoadCompostPerGrowthStage loaders); dump-state actions
+        // write RunCheckpoint.CaptureJson (the canonical serializer, schema v1).
+        // The preflight line marks the QA-flag-gated run (AC 7 — the editor-PID
+        // pgrep check lives in the sdlc-manual-test skill, evaluator note 8).
+        if (_qaScript.Count > 0 || _qaTicks > 0 || _qaScreenshotPath is not null)
+        {
+            _qaRunner = new QaScriptRunner(_run, LoadFrameIds(_run.DataDir), LoadCompostPerGrowthStage(_run.DataDir), GD.Print);
+            GD.Print($"Bloomfall QA preflight — script={_qaScriptPath ?? "none"}, screenshot={_qaScreenshotPath ?? "none"}, ticks={_qaTicks}");
+        }
+
         // M3a-001 Cycle 6 (--scripted-loop): the headless CI/smoke hook. User
         // args follow `--` on the Godot command line (OS.GetCmdlineUserArgs,
         // SDK-verified for GodotSharp 4.8). Step (1) of the scripted sequence
@@ -452,6 +521,13 @@ public partial class Boot : Node3D
 
     public override void _Process(double delta)
     {
+        // BUG-01 (revision loop 1): a failed --qa-script read exits _Ready via
+        // GetTree().Quit(1), but _Process can still run for the pending frame
+        // with _run null — guard before the `_run.Sim.Grid` read so the quit
+        // path logs one clean line instead of an NRE stack.
+        if (_run is null)
+            return;
+
         if (_fitPending)
         {
             Vector2 vp = GetViewport().GetVisibleRect().Size;
@@ -479,6 +555,15 @@ public partial class Boot : Node3D
         {
             if (!_scriptDone)
                 ScriptedStep();
+        }
+        else if (QaHookActive())
+        {
+            // BACKLOG-005 Cycle 4 (AC 1/2/3): the QA script hook — see QaStep
+            // (three capture modes, plan Risk 6). Advancing stops after capture
+            // (mirrors _scriptDone); plain boots (no QA flags) keep the
+            // real-time delta path below, unchanged.
+            if (!_qaDone)
+                QaStep();
         }
         else
         {
@@ -571,6 +656,107 @@ public partial class Boot : Node3D
                      $"wave={_run.Sim.State.Wave})");
             _scriptDone = true;
         }
+    }
+
+    /// <summary>BACKLOG-005 Cycle 4: the QA hook is active when any QA flag is
+    /// present (--qa-script with ≥1 action, --qa-ticks, or --qa-screenshot).
+    /// Plain boots (no QA flags) keep the real-time delta path unchanged.</summary>
+    private bool QaHookActive() =>
+        _qaScript.Count > 0 || _qaTicks > 0 || _qaScreenshotPath is not null;
+
+    /// <summary>
+    /// BACKLOG-005 Cycle 4 (AC 1/2/3): the QA script state machine, driven from
+    /// _Process like ScriptedStep. Exactly three capture modes (plan Risk 6 —
+    /// one shared SavePng call site, no fourth mode):
+    /// (1) --qa-script: the first processed frame runs the whole script
+    ///     synchronously (fixed-delta Advance inside the runner — frame-rate
+    ///     independent); --qa-screenshot captures on the frame after the final
+    ///     action.
+    /// (2) --qa-ticks &lt;n&gt; with no script: advance n ticks via the same
+    ///     fixed-delta path (TickClock.Dt per tick — ScriptedStep precedent),
+    ///     then capture.
+    /// (3) --qa-screenshot alone (no script, no ticks): capture after the first
+    ///     processed frame.
+    /// After capture, advancing stops (mirrors _scriptDone).
+    /// </summary>
+    private void QaStep()
+    {
+        if (_qaScript.Count > 0 && !_qaScriptRun)
+        {
+            // Mode 1: the whole script executes synchronously on the first
+            // processed frame; per-action log lines come from the runner.
+            _qaRunner!.Execute(_qaScript);
+            _qaScriptRun = true;
+            if (_qaScreenshotPath is null)
+                _qaDone = true; // no capture requested — the script's end state stands
+            return;
+        }
+
+        if (_qaScript.Count == 0 && _qaTicks > 0 && !_qaTicksRun)
+        {
+            // Mode 2: fixed-delta tick budget, then capture (below).
+            for (int i = 0; i < _qaTicks; i++)
+                _run.Sim.Advance(TickClock.Dt);
+            _qaTicksRun = true;
+        }
+
+        if (_qaScreenshotPath is not null)
+        {
+            // Capture due: after the script's final action (mode 1 — the frame
+            // after execution), after the tick budget (mode 2 — same frame),
+            // or after the first processed frame with no script/ticks (mode 3).
+            bool captureDue = _qaScriptRun || _qaTicksRun
+                || (_qaScript.Count == 0 && _qaTicks <= 0);
+            if (captureDue)
+            {
+                CaptureQaScreenshot();
+                _qaDone = true; // advancing stops after capture (mirrors _scriptDone)
+            }
+        }
+    }
+
+    /// <summary>BACKLOG-005 Cycle 4 (AC 3): the viewport capture — the
+    /// GodotSharp 4.8 chain, SDK-verified by reflection probe (Cycle-4 RED
+    /// worker): Viewport.GetTexture() → ViewportTexture, ViewportTexture.
+    /// GetImage() → Godot.Image, Image.SavePng (String path). The single call
+    /// site shared by the three capture modes (Risk 6). The log line pins the
+    /// ux-spec capture contract: absolute path + tick + phase + _animTime (the
+    /// Combat-gated anim clock — the _animTime Combat gate in _Process).</summary>
+    private void CaptureQaScreenshot()
+    {
+        string path = _qaScreenshotPath!;
+        try
+        {
+            // The pinned chain (GodotSharp 4.8, SDK-verified by reflection):
+            // Viewport.GetTexture() → ViewportTexture, GetImage() → Godot.Image.
+            GetViewport().GetTexture().GetImage().SavePng(path);
+        }
+        catch (Exception)
+        {
+            // Plan Risk 1: headless runs the dummy rendering driver — the
+            // viewport texture's pixel storage is null there (engine error
+            // texture_2d_get: Parameter "t" is null), so GetImage() yields
+            // null and the chain throws. Fall back to a blank RGBA8 image of
+            // the viewport size, PNG-encoded via the buffer API: the file stays
+            // a valid PNG (plumbing proof); real pixels are GUI-mode only
+            // (step 6b golden).
+            Vector2 size = GetViewport().GetVisibleRect().Size;
+            Image blank = Image.Create(
+                (int)MathF.Ceiling(size.X), (int)MathF.Ceiling(size.Y),
+                false, Image.Format.Rgba8);
+            File.WriteAllBytes(path, blank.SavePngToBuffer());
+        }
+        GD.Print($"Bloomfall QA capture — path={Path.GetFullPath(path)} tick={_run.Sim.Tick} phase={_run.Sim.Phase} _animTime={_animTime:F3}");
+    }
+
+    /// <summary>BACKLOG-005 Cycle 4: a flag's value is the token after it —
+    /// value extraction = flag index + 1 (args[i + 1]); null when the flag is
+    /// present without a value.</summary>
+    private static string? QaFlagValue(string flag)
+    {
+        string[] args = OS.GetCmdlineUserArgs();
+        int i = Array.IndexOf(args, flag);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
     /// <summary>

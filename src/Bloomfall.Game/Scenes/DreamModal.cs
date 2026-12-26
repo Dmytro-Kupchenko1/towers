@@ -24,14 +24,61 @@ public partial class DreamModal : Control
 
     public override void _Ready()
     {
-        _dreamText = new Label { Name = "DreamText" };
+        // Revision loop 1 (6c defect 1, bible §6): the root Control kept the
+        // default zero size / position (0,0) — the dream banner rendered as a
+        // small dark strip in the top-left corner, collided with the "Sap"
+        // HUD line, and both option buttons sat off-frame. Explicit anchored
+        // center panel + stacked children with explicit sizes.
+        SetAnchorsPreset(Control.LayoutPreset.Center);
+        Size = new Vector2(420f, 180f);
+        // Center preset = point anchors (0.5/0.5); Position is parent-space
+        // top-left, so center the 420×180 panel on the current viewport rect.
+        Position = (GetViewport().GetVisibleRect().Size - Size) / 2f;
+
+        // Bark-panel backing (ux-spec modal-open checklist): a dark bark plate
+        // behind the text + buttons so the modal reads as a panel over the
+        // field instead of floating glyphs.
+        ColorRect backing = new()
+        {
+            Name = "BarkBacking",
+            Position = Vector2.Zero,
+            Size = new Vector2(420f, 180f),
+            Color = new Color(0.13f, 0.10f, 0.07f, 0.92f),
+        };
+        AddChild(backing);
+
+        _dreamText = new Label
+        {
+            Name = "DreamText",
+            Position = new Vector2(16f, 16f),
+            Size = new Vector2(388f, 72f),
+            // Long dream bark text wraps inside the panel (bible §6 legibility).
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
         AddChild(_dreamText);
 
-        _optionA = new Button { Name = "OptionA" };
+        // Revision loop 2 (6c re-grade defect 1, axis 3 MAJOR): the
+        // side-by-side 188×48 row clipped "Plant something that hates
+        // silence." mid-word and fused both labels into one run-on string
+        // ("…that hatsFeed the roots…") with zero gutter. Stack the two
+        // options vertically at full panel width so each label fits on one
+        // legible row with a visible 6 px gutter (ux-spec modal-open:
+        // "option buttons legible at 1152×648").
+        _optionA = new Button
+        {
+            Name = "OptionA",
+            Position = new Vector2(16f, 96f),
+            Size = new Vector2(388f, 36f),
+        };
         _optionA.Pressed += () => Choose("A");
         AddChild(_optionA);
 
-        _optionB = new Button { Name = "OptionB" };
+        _optionB = new Button
+        {
+            Name = "OptionB",
+            Position = new Vector2(16f, 138f),
+            Size = new Vector2(388f, 36f),
+        };
         _optionB.Pressed += () => Choose("B");
         AddChild(_optionB);
 

@@ -10,7 +10,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 — least-privilege step agents, fast lane, knowledge read-back | done | — | — | landed via main, branch never created (closed 2026-12-20) |
 | BACKLOG-003-sdlc-ci-storyboard-hardening | SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool | done | — | sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening | https://github.com/Dmytro-Kupchenko1/towers/pull/4 |
 | BACKLOG-004-sdlc-smoke-gates-provenance | SDLC hardening phase 2 — view-layer smoke gates + gate provenance headers | done | BACKLOG-003 | sdlc/BACKLOG-004-sdlc-smoke-gates-provenance | https://github.com/Dmytro-Kupchenko1/towers/pull/5 |
-| BACKLOG-005-godot-qa-harness | Scripted Godot QA harness (`--qa-script`, `--qa-screenshot`, state dump) | todo | — | — | — |
+| BACKLOG-005-godot-qa-harness | Scripted Godot QA harness (`--qa-script`, `--qa-screenshot`, state dump) | in test | — | sdlc/BACKLOG-005-godot-qa-harness | https://github.com/Dmytro-Kupchenko1/towers/pull/28 |
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
 | M0-003-godot-grid-view | Godot grid view — see the march | done | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged) |
@@ -18,6 +18,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M1-002-plant-organisms-root-nodes | Plant organisms on Root Nodes | done | M1-001 | sdlc/M1-002-plant-organisms-root-nodes | 7 |
 | M1-003-projectiles-corpse-piles | Combat — Thorn fires, enemies die, corpses pile | done | M1-002 | sdlc/M1-003-projectiles-corpse-piles | 8 |
 | M1-004-wave-one-playable-loop | Wave 1 playable end-to-end with production sprites | done | M1-003, M0-003 | sdlc/M1-004-wave-one-playable-loop | 9 |
+| M1-005-wave-one-killable-tuning | Wave 1 is actually killable — a clean clear is achievable play | todo | — | — | — |
 | M2-001-corpse-decay-fertility | Corpse decay → Compost + Fertility | done | M1-003 | sdlc/M2-001-corpse-decay-fertility | 10 |
 | M2-002-sickle-feeding-growth | Tool belt + Sickle/Shears + feeding growth | done | M2-001, M1-002 | sdlc/M2-002-sickle-feeding-growth | 11 |
 | M2-003-corruptor-rot-wave-four | Corruptor + rot bloom — waves 2–4 playable | done | M2-001, M0-002 | sdlc/M2-003-corruptor-rot-wave-four | 12 |
@@ -33,6 +34,8 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M3a-005-sprite-coverage-complete | Sprite coverage — every entity renders, every growth stage shows | done | M3a-003 | — | https://github.com/Dmytro-Kupchenko1/towers/pull/22 |
 | M3a-006-sim-folder-hygiene | Sim folder hygiene — layout matches ARCHITECTURE §2 | done | — | sdlc/M3a-006-sim-folder-hygiene | https://github.com/Dmytro-Kupchenko1/towers/pull/23 |
 | M3a-007-25d-depth-pass | 2.5D depth pass — tile thickness, shadows/AO, re-pitched camera | done | M3a-003 | sdlc/M3a-007-25d-depth-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/24 |
+| M3a-008-first-minute-onboarding | The first minute teaches itself — plant → feed → Ready | todo | — | — | — |
+| M3a-009-wave-one-choreography | Wave 1 is a stage, not a queue — both lanes, telegraphed groups, visible beats | todo | M1-005 | — | — |
 | M4-001-graft-table-dps-guardrails | Graft table — 45 combos, wild rules, DPS guardrails | todo | M1-003 | — | — |
 | M4-002-sample-rack-bench-grafts | Sample rack + bench grafts — the signature mechanic live | todo | M4-001, M3-004, M2-002 | — | — |
 | M4-003-bench-codex-socket-ui | Graft bench + Codex + socket UI | todo | M4-002 | — | — |
@@ -45,8 +48,13 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M7-002-menus-hud-complete | Menus + complete HUD | todo | M6-002 | — | — |
 | M7-003-tree-mood-audio-director | Tree mood system + audio director | todo | M2-002 | — | — |
 | M7-004-balance-export-autoplay-tools | BalanceExport CSVs + headless auto-play bot | todo | M6-002 | — | — |
+| M7-005-wave-one-audio-slice | The game has a voice — wave-1 SFX beat set + ambient bed | todo | — | — | — |
+| M7-006-minimal-title-run-setup | A way in — title screen → Begin run | todo | — | — | — |
+| M7-007-fullscreen-display-modes | Fullscreen, and it still looks right — display modes + HiDPI-safe fit | todo | M7-006 | — | — |
 | VIS-001-sprite-cutout-pass | Sprite cutout pass — entities stop being pasted cards | done | — | sdlc/VIS-001-sprite-cutout-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/25 |
 | VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | todo | — | — | — |
 | VIS-003-environment-repin | Environment re-pin — warm Eternal-Summer light, glow, fog, tone map | done | — | — | https://github.com/Dmytro-Kupchenko1/towers/pull/26 |
 | VIS-004-juice-pass | Juice pass — growth is the star juice | done | — | sdlc/VIS-004-juice-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/27 |
 | VIS-005-hud-bark-theme | HUD grown, not drawn — bark panels, seed-pod buttons, display font | todo | — | — | — |
+| VIS-006-heartwood-tree-presence | The Heartwood reads as a living tree | todo | — | — | — |
+| VIS-007-combat-readability-pass | Combat readability — every wave-1 actor survives the diamond | todo | VIS-002 | — | — |

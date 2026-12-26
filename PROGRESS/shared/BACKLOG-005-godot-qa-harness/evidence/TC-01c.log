@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+qa-script error: line 2: advance 12.5 — advance expects an integer tick count
+[watchdog] exit=1

@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-08.script, screenshot=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-08-loop2.png, ticks=0
+qa-script: line 1 seed ok
+qa-script: line 2 place ok
+qa-script: line 3 advance ok
+qa-script: line 4 feed rejected: InsufficientCompost — need 10 Compost, wallet holds 0
+qa-script: line 5 advance ok
+qa-script: line 6 dump-state ok
+Bloomfall sim tick — tick=258
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:110)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_0_87(nint, nint) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:755)
+       [1] Godot.Image Godot.Texture2D.GetImage() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Texture2D.cs:274)
+       [2] void Bloomfall.Game.Scenes.Boot.CaptureQaScreenshot() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:732)
+       [3] void Bloomfall.Game.Scenes.Boot.QaStep() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:712)
+       [4] void Bloomfall.Game.Scenes.Boot._Process(double) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:566)
+       [5] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_1__Process|0_1(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:97)
+       [6] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-08-loop2.png tick=258 phase=Combat _animTime=0,147
+[watchdog] exit=124

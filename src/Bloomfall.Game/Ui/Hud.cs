@@ -90,13 +90,29 @@ public partial class Hud : CanvasLayer
 
     public Hud()
     {
+        // Revision loop 1 (6c defect 3, bible §6): every left-column label got
+        // an explicit Size — the zero-size default made the hint/preview lines
+        // a free-floating glyph stack, and in the modal-open / high-fertility-
+        // rot goldens the dark soil-band seam (screen y≈248) cut straight
+        // through the preview's vent line ("vent_north: … struck through").
+        // The wallet labels keep their 24px row pitch; the hint stays at
+        // (16,160) with an explicit box; the preview panel moves to (120,272)
+        // so all three preview lines sit clear of the band seam and the
+        // diagonal soil stripe (x≈9–101 through y 272–372).
         _sapLabel.Position = new Vector2(16, 16);
+        _sapLabel.Size = new Vector2(320, 22);
         _compostLabel.Position = new Vector2(16, 40);
+        _compostLabel.Size = new Vector2(320, 22);
         _sapLevelLabel.Position = new Vector2(16, 64);
+        _sapLevelLabel.Size = new Vector2(320, 22);
         _waveLabel.Position = new Vector2(16, 88);
+        _waveLabel.Size = new Vector2(320, 22);
         _tickLabel.Position = new Vector2(16, 112);
+        _tickLabel.Size = new Vector2(320, 22);
         _phaseLabel.Position = new Vector2(16, 136);
+        _phaseLabel.Size = new Vector2(320, 22);
         _hintLabel.Position = new Vector2(16, 160);
+        _hintLabel.Size = new Vector2(560, 22);
         AddChild(_sapLabel);
         AddChild(_compostLabel);
         AddChild(_sapLevelLabel);
@@ -123,7 +139,12 @@ public partial class Hud : CanvasLayer
         _fertilityLabel.Position = new Vector2(MeterX, MeterY + MeterHeight + 4);
         AddChild(_fertilityLabel);
 
-        _previewLabel.Position = new Vector2(16, 200);
+        // Preview panel: explicit offset + size (defect 3) — (120,272) puts the
+        // three preview lines (Wave / Sap / vent compositions) below the soil-
+        // band seam and right of the diagonal stripe, and the box stops them
+        // from free-floating as un-sized glyphs.
+        _previewLabel.Position = new Vector2(120, 272);
+        _previewLabel.Size = new Vector2(560, 100);
         _previewLabel.Visible = false; // shown only when a preview exists
         AddChild(_previewLabel);
 

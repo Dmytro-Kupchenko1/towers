@@ -1,0 +1,6 @@
+seed 1234
+place bulb 11 8
+advance 4000
+ready
+advance 4000
+dump-state /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-10.state.json

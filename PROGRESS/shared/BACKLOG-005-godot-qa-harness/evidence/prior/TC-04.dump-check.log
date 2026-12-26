@@ -1,0 +1,3 @@
+TC-04 PASS: schema_version=1; envelope keys seed/tick/map/run_state/sim/rng present;
+rng sub-keys main/drops/wild-graft/rot-feed/nightmare-target/contagion present;
+run_state keys Phase/Wave/PendingDreamId/Fertility/Enemies/WaveActiveSinceTick present.

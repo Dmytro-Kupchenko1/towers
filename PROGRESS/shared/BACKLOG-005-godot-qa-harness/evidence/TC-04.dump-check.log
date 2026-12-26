@@ -1,0 +1,7 @@
+TC-04 dump-check (revised F1 dump, tick 258):
+parses as JSON: yes
+schema_version: 1 (==1: True )
+envelope keys: {'seed': True, 'tick': True, 'map': True, 'run_state': True, 'sim': True, 'rng': True}
+rng sub-keys: {'main': True, 'drops': True, 'wild-graft': True, 'rot-feed': True, 'nightmare-target': True, 'contagion': True}
+run_state keys: {'Phase': True, 'Wave': True, 'PendingDreamId': True, 'Fertility': True, 'Enemies': True, 'WaveActiveSinceTick': True}
+Restore round-trip: suite-proven (TC-14 QaCheckpointTests.Dump_RoundTripsThroughRestore)

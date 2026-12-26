@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-09.script, screenshot=none, ticks=0
+qa-script: line 1 seed ok
+qa-script: line 2 advance ok
+qa-script: line 3 dump-state ok
+Bloomfall sim tick — tick=309
+[watchdog] exit=124

@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+qa-script error: line 1: place bulb 11 — 'place' expects 3 arg(s), got 2; allowed verbs: seed, advance, place, feed, ready, dump-state
+[watchdog] exit=1

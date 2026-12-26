@@ -1,0 +1,20 @@
+=== TC-12 GUI golden summary (display available: Aqua session, console user admin) ===
+Pre-flight: clean (no Godot procs) before each GUI leg.
+--- wave-combat ---
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-wave-combat.png tick=60 phase=Combat _animTime=0,149
+  pixelWidth: 1152   pixelHeight: 648 
+[watchdog] exit=124
+--- tending-hud ---
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-tending-hud.png tick=309 phase=Tending _animTime=0,000
+  pixelWidth: 1152   pixelHeight: 648 
+[watchdog] exit=124
+--- modal-open ---
+DEVIATION: rot state unreachable within budget — fertility 0.28
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-modal-open.png tick=738 phase=Tending _animTime=0,000
+  pixelWidth: 1152   pixelHeight: 648 
+[watchdog] exit=124
+--- high-fertility-rot ---
+DEVIATION: rot state unreachable within budget — fertility 0.56
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/BACKLOG-005-godot-qa-harness/evidence/TC-12-high-fertility-rot.png tick=718 phase=Tending _animTime=0,000
+  pixelWidth: 1152   pixelHeight: 648 
+[watchdog] exit=124
