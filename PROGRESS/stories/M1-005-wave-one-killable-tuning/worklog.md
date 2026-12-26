@@ -27,3 +27,21 @@ affordable) must be verified; (d) pin the 3 bot root nodes in step 3.
 Provenance: 8442c3f + a7f27113 (story.md) + fad69cf2 (story-plan.md), copied from dispatch.
 
 next: step 3 (draft TDD implementation plan)
+
+## 2026-12-26 20:20 — Step 3 (draft TDD implementation plan)
+
+done: impl-plan.md written. SOLO mode (3 cycles ≤ 3 → sdlc-implementer full lane). Locked the
+compound lever set empirically (scratch-copy probe runs, seed 1234): cinderling speed 3.0 → 5.0
+t/s (96-tick north march; solo kill latency > march → structural naive leaks), wave-1 interval
+30 → 240 (clear 309 → 1284 ticks = 21.4 s ∈ 20–40 s band), wave-2 vent_north interval 30 → 60
+(wave-2 leaks 5 → exactly 3 ≤ budget). Probe-verified: 3-bulb (11,7)/(12,7)/(13,7) = 6 kills /
+0 leaks / SapLevel 100 / clear 1284; 1-bulb (12,7) = 4 leaks / SapLevel 92 ≤ 94; wave 2 = 3
+leaks / no defeat; wave-2 Sap 32 (+trickle < 40) → 4th bulb unaffordable (evaluator note 4 ✓).
+Pre-tuning RED confirmed (3-bulb 5 kills/1 leak/98, clear 309 ticks). Bot root nodes pinned
+(front row (11,7)/(12,7)/(13,7); naive (12,7)) — evaluator note 5 / open question 6 ✓. AC 4 is
+a regression pin (geometry unchanged, evaluator note 1 ✓). No GDD-pinned lever moved → no
+CONSISTENCY_AUDIT row; sim code untouched (data-only, no seam). Re-pin surface listed per cycle
+(WaveScriptTests 12-wave cascade is the biggest). Wave deltas recorded for downstream M3a-009. Provenance: a2f87fa + a7f27113 (story.md) + fad69cf2 (story-plan.md) +
+119c99af (story-evaluation.md), copied from dispatch.
+
+next: step 4 (evaluate implementation plan)
