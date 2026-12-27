@@ -1,0 +1,3 @@
+=== Game suite ===
+
+Passed!  - Failed:     0, Passed:   223, Skipped:     0, Total:   223, Duration: 291 ms - Bloomfall.Game.Tests.dll (net10.0)

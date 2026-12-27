@@ -44,6 +44,29 @@ public static class GridMeshLayout
     /// </summary>
     public const float ExtrusionDepth = 16f;
 
+    /// <summary>
+    /// VIS-002 cycle 2 (AC 2): number of ground-texture variant buckets —
+    /// the variant MultiMeshes (cycle 3) are built per bucket. The tests pin
+    /// their own const; this is the core-side default for the view build.
+    /// </summary>
+    public const int VariantCount = 4;
+
+    /// <summary>
+    /// VIS-002 cycle 2 (AC 2/AC 5): pure, deterministic variant assignment —
+    /// integer mix of tile coords (+ × % only, no transcendentals, no RNG):
+    /// (7x + 13y + 2xy) mod variantCount. The ×2 cross term keeps the
+    /// per-column y-slope odd (1 + 2x mod 4 ∈ {1,3}), so every column sweeps
+    /// all buckets evenly — the golden 24×16 map splits 96/96/96/96 across
+    /// the 4 buckets. (The plan's suggested ×3 cross term collapses the
+    /// x ≡ 1 (mod 4) columns onto a single bucket: measured 48/96/48/192.)
+    /// The trailing mod normalizes negative coords into [0, variantCount).
+    /// </summary>
+    public static int VariantFor(Vec2i tile, int variantCount)
+    {
+        int mix = tile.X * 7 + tile.Y * 13 + tile.X * tile.Y * 2;
+        return ((mix % variantCount) + variantCount) % variantCount;
+    }
+
     /// <summary>Row-major cell list (index = y·Width + x), precedence applied.</summary>
     public static IReadOnlyList<GridMeshCell> Build(GridFeatureLayout layout)
     {
@@ -100,8 +123,15 @@ public static class GridMeshLayout
 /// Heartwood) stay flat quads lifted above the ground layer and
 /// per-instance scaled (replaces the old _Draw circles/rects:
 /// vent 0.8-tile square, root-node 0.6-tile disc, Heartwood 0.9-tile disc).
-/// Placeholder colors; production sprites are M1-004. No per-frame rebuild:
-/// the grid is static for the run.
+/// VIS-002 cycle 3 (AC 2/AC 5): the ground kinds stop being flat SolidColor
+/// boxes — Setup groups them by <see cref="GridMeshLayout.VariantFor"/> into
+/// per-variant MultiMeshes (GridMeshLayout.VariantCount buckets) and each
+/// bucket gets its own material: the res/shaders/ground_uv.gdshader shader
+/// with the bucket's UV quadrant offset (uv_offset) + the kind texture from
+/// the guarded <see cref="GroundTextures"/> cache, or the flat anchor color
+/// when the texture/shader misses (null-on-miss headless safety). Marker
+/// kinds keep the flat lifted-quad build with AlbedoTexture set from the same
+/// cache. No per-frame rebuild: the grid is static for the run.
 /// </summary>
 public partial class GridRenderer : Node3D
 {
@@ -193,7 +223,7 @@ public partial class GridRenderer : Node3D
     // Workaround: one MultiMesh per feature kind with the kind color baked
     // into a lit StandardMaterial3D albedo. VIS-003-environment-repin cycle 3
     // (AC 3): AmbientCompensation re-derived against the warm Eternal-Summer
-    // rig — Boot now supplies ambient (1.0 energy, warm (0.85,0.62,0.38)) +
+    // rig — Boot now supplies ambient (1.0 energy, warm (0.75,0.62,0.38)) +
     // angled KeyLight (energy 1.25, N·L ≈ 0.82 on top faces) + straight-down
     // FillLight (energy 0.35): top-face budget ≈ ambient 0.62G + key ≈ 0.82G +
     // fill ≈ 0.32 ≈ 1.76×albedo at compensation 1.0, vs the old navy rig's
@@ -204,11 +234,49 @@ public partial class GridRenderer : Node3D
     // 0.72×1.0 = 0.72 in range.
     private const float AmbientCompensation = 1.0f;
 
+    // VIS-002 cycle 3 (AC 2/AC 5): the ground_uv shader route — guarded load
+    // (ResourceLoader.Exists → null on miss, the GroundTextures pattern), so a
+    // missing shader file falls back to the flat anchor material instead of
+    // crashing the headless boot. res:// path mirrors SpriteRegistry's
+    // double-res layout (the project root is src/Bloomfall.Game).
+    private const string GroundUvShaderPath = "res://res/shaders/ground_uv.gdshader";
+
+    /// <summary>
+    /// UV quadrant offsets for the variant buckets (VIS-002 cycle 3, AC 5):
+    /// bucket v samples quadrant (v mod 2, v div 2) of the kind texture — the
+    /// ground_uv shader adds uv_offset to UV, so the deterministic variant mix
+    /// (GridMeshLayout.VariantFor) reads as texture-quadrant variation across
+    /// the grid (instance colors are ignored in Transform3D format — M3a-007).
+    /// Indexed by variant; length must match GridMeshLayout.VariantCount.
+    /// </summary>
+    private static readonly Vector2[] VariantUvOffsets =
+    {
+        new(0f, 0f),
+        new(0.5f, 0f),
+        new(0f, 0.5f),
+        new(0.5f, 0.5f),
+    };
+
     /// <summary>Build the static ground mesh from a loaded map (once — Setup).</summary>
     public void Setup(MapGrid grid)
     {
         GridFeatureLayout layout = BuildLayout(grid);
         IReadOnlyList<GridMeshLayout.GridMeshCell> cells = GridMeshLayout.Build(layout);
+
+        // VIS-002 cycle 3 (AC 2): pre-warm the guarded ground-texture cache for
+        // every kind in GroundTextures.Kinds — null-on-miss keeps the flat
+        // anchor fallback (headless/missing-file safety, the GroundTextures
+        // contract). rot_patch is pre-warmed here too; RotTileView (cycle 5)
+        // consumes it from its own side.
+        foreach (string kind in GroundTextures.Kinds)
+            GroundTextures.Get(kind);
+
+        // VIS-002 cycle 3 (AC 2/AC 5): guarded shader load — null on miss
+        // falls back to the flat anchor material (same pattern as the texture
+        // cache; CI greps SCRIPT ERROR).
+        Shader? groundUvShader = ResourceLoader.Exists(GroundUvShaderPath)
+            ? ResourceLoader.Load<Shader>(GroundUvShaderPath)
+            : null;
 
         // M3a-007-25d Cycle 3 (AC 2): two meshes — ground kinds (Base/Lane)
         // render as extruded boxes (BoxMesh is centered: (TileSizePx − SeamGap)
@@ -218,7 +286,8 @@ public partial class GridRenderer : Node3D
         BoxMesh box = new() { Size = new Vector3(ViewMath.TileSizePx - SeamGap, GridMeshLayout.ExtrusionDepth, ViewMath.TileSizePx - SeamGap) };
         QuadMesh quad = new() { Size = new Vector2(ViewMath.TileSizePx, ViewMath.TileSizePx) };
 
-        // Group cells by feature kind — one MultiMeshInstance3D per kind.
+        // Group cells by feature kind — one MultiMeshInstance3D per kind; ground
+        // kinds additionally split into per-variant MultiMeshes (AC 5 below).
         Dictionary<GridMeshLayout.TileFeatureKind, List<GridMeshLayout.GridMeshCell>> byKind = new();
         foreach (GridMeshLayout.GridMeshCell cell in cells)
         {
@@ -233,38 +302,103 @@ public partial class GridRenderer : Node3D
             bool markerKind = kind is GridMeshLayout.TileFeatureKind.Vent
                 or GridMeshLayout.TileFeatureKind.RootNode
                 or GridMeshLayout.TileFeatureKind.Heartwood;
-            StandardMaterial3D material = new()
-            {
-                AlbedoColor = new Color(color.R * AmbientCompensation, color.G * AmbientCompensation, color.B * AmbientCompensation, 1f),
-            };
-            MultiMesh multimesh = new()
-            {
-                Mesh = markerKind ? quad : box,
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                InstanceCount = kindCells.Count,
-            };
-            for (int i = 0; i < kindCells.Count; i++)
-                multimesh.SetInstanceTransform(i, markerKind
-                    ? GroundTransform(kindCells[i].Tile, lift, scale)
-                    : BoxTransform(kindCells[i].Tile));
+            // VIS-002 cycle 3 (AC 2): the kind's tileable texture through the
+            // guarded cache (null on miss → flat anchor fallback below).
+            Texture2D? texture = GroundTextures.Get(TextureKindFor(kind));
 
-            MultiMeshInstance3D instance = new()
+            if (markerKind)
             {
-                Name = $"Ground_{kind}",
-                Multimesh = multimesh,
-                MaterialOverride = material,
-            };
-            AddChild(instance);
-            // Cycle 6 GUI fix + M3a-007-25d Cycle 3 re-derivation: the flat
-            // instance transforms give a degenerate (y-thickness ~0) MultiMesh
-            // AABB, which the pitched ortho frustum culls by view-depth
-            // mid-map; a fat custom AABB keeps the whole grid in the frustum.
-            // Boxes span y ∈ [−ExtrusionDepth, 0]; min.Y = −(ExtrusionDepth +
-            // 64) = −80 keeps the old fat margin below the boxes (golden:
-            // min (−64, −80, −64), size (1664, 144, 1152)).
-            multimesh.CustomAabb = new Aabb(
-                new Vector3(-64f, -80f, -64f),
-                new Vector3(layout.Width * ViewMath.TileSizePx + 128f, GridMeshLayout.ExtrusionDepth + 128f, layout.Height * ViewMath.TileSizePx + 128f));
+                // Markers keep the flat lifted-quad build (lift/scale pins
+                // untouched): quad Mesh, GroundTransform per tile. The texture
+                // lands on AlbedoTexture when the cache resolves it.
+                StandardMaterial3D material = new()
+                {
+                    AlbedoColor = new Color(color.R * AmbientCompensation, color.G * AmbientCompensation, color.B * AmbientCompensation, 1f),
+                };
+                if (texture is not null)
+                    material.AlbedoTexture = texture;
+
+                MultiMesh multimesh = new()
+                {
+                    Mesh = quad,
+                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                    InstanceCount = kindCells.Count,
+                };
+                for (int i = 0; i < kindCells.Count; i++)
+                    multimesh.SetInstanceTransform(i, GroundTransform(kindCells[i].Tile, lift, scale));
+
+                MultiMeshInstance3D instance = new()
+                {
+                    Name = $"Ground_{kind}",
+                    Multimesh = multimesh,
+                    MaterialOverride = material,
+                };
+                AddChild(instance);
+                // Cycle 6 GUI fix + M3a-007-25d Cycle 3 re-derivation: the flat
+                // instance transforms give a degenerate (y-thickness ~0) MultiMesh
+                // AABB, which the pitched ortho frustum culls by view-depth
+                // mid-map; a fat custom AABB keeps the whole grid in the frustum.
+                // Boxes span y ∈ [−ExtrusionDepth, 0]; min.Y = −(ExtrusionDepth +
+                // 64) = −80 keeps the old fat margin below the boxes (golden:
+                // min (−64, −80, −64), size (1664, 144, 1152)).
+                ApplyFatAabb(multimesh, layout);
+            }
+            else
+            {
+                // VIS-002 cycle 3 (AC 5): ground kinds (Base/Lane) split into
+                // one MultiMesh per variant bucket — the deterministic variant
+                // mix (GridMeshLayout.VariantFor, cycle 2) is actually drawn.
+                // Each bucket gets its own material: the ground_uv shader with
+                // the bucket's UV quadrant offset + the kind texture, or the
+                // flat anchor color when the texture/shader misses.
+                for (int variant = 0; variant < GridMeshLayout.VariantCount; variant++)
+                {
+                    List<GridMeshLayout.GridMeshCell> bucket = new();
+                    foreach (GridMeshLayout.GridMeshCell cell in kindCells)
+                        if (GridMeshLayout.VariantFor(cell.Tile, GridMeshLayout.VariantCount) == variant)
+                            bucket.Add(cell);
+                    if (bucket.Count == 0)
+                        continue;
+
+                    Material material;
+                    if (texture is not null && groundUvShader is not null)
+                    {
+                        ShaderMaterial shaderMaterial = new() { Shader = groundUvShader };
+                        shaderMaterial.SetShaderParameter("albedo_tex", texture);
+                        shaderMaterial.SetShaderParameter("uv_offset", VariantUvOffsets[variant]);
+                        shaderMaterial.SetShaderParameter("albedo_comp",
+                            new Vector3(AmbientCompensation, AmbientCompensation, AmbientCompensation));
+                        material = shaderMaterial;
+                    }
+                    else
+                    {
+                        material = new StandardMaterial3D
+                        {
+                            AlbedoColor = new Color(color.R * AmbientCompensation, color.G * AmbientCompensation, color.B * AmbientCompensation, 1f),
+                        };
+                    }
+
+                    MultiMesh multimesh = new()
+                    {
+                        Mesh = box,
+                        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                        InstanceCount = bucket.Count,
+                    };
+                    for (int i = 0; i < bucket.Count; i++)
+                        multimesh.SetInstanceTransform(i, BoxTransform(bucket[i].Tile));
+
+                    MultiMeshInstance3D instance = new()
+                    {
+                        Name = $"Ground_{kind}_V{variant}",
+                        Multimesh = multimesh,
+                        MaterialOverride = material,
+                    };
+                    AddChild(instance);
+                    // Fat custom AABB per variant MultiMesh (same construction
+                    // as the marker branch — see ApplyFatAabb).
+                    ApplyFatAabb(multimesh, layout);
+                }
+            }
         }
 
         // BUG-08/BUG-09: dark void slab — catches every ray that leaks out the
@@ -328,6 +462,34 @@ public partial class GridRenderer : Node3D
         GridMeshLayout.TileFeatureKind.Heartwood => (HeartwoodColor, MarkerLift, 0.9f),
         _ => (TileColor, 0f, 1f),
     };
+
+    /// <summary>
+    /// Feature kind → <see cref="GroundTextures"/> texture kind (VIS-002 cycle
+    /// 3, AC 2): base/lane ground boxes and vent/rootnode/heartwood markers
+    /// resolve through the guarded cache; rot_patch is pre-warmed by the Kinds
+    /// loop in Setup and consumed by RotTileView (cycle 5), not the grid build.
+    /// </summary>
+    private static string TextureKindFor(GridMeshLayout.TileFeatureKind kind) => kind switch
+    {
+        GridMeshLayout.TileFeatureKind.Lane => "lane",
+        GridMeshLayout.TileFeatureKind.Vent => "vent",
+        GridMeshLayout.TileFeatureKind.RootNode => "rootnode",
+        GridMeshLayout.TileFeatureKind.Heartwood => "heartwood",
+        _ => "base",
+    };
+
+    /// <summary>
+    /// Cycle 6 GUI fix + M3a-007-25d Cycle 3 re-derivation: the flat instance
+    /// transforms give a degenerate (y-thickness ~0) MultiMesh AABB, which the
+    /// pitched ortho frustum culls by view-depth mid-map; a fat custom AABB
+    /// keeps the whole grid in the frustum. Boxes span y ∈ [−ExtrusionDepth,
+    /// 0]; min.Y = −(ExtrusionDepth + 64) = −80 keeps the old fat margin below
+    /// the boxes (golden: min (−64, −80, −64), size (1664, 144, 1152)).
+    /// </summary>
+    private static void ApplyFatAabb(MultiMesh multimesh, GridFeatureLayout layout) =>
+        multimesh.CustomAabb = new Aabb(
+            new Vector3(-64f, -80f, -64f),
+            new Vector3(layout.Width * ViewMath.TileSizePx + 128f, GridMeshLayout.ExtrusionDepth + 128f, layout.Height * ViewMath.TileSizePx + 128f));
 
     /// <summary>
     /// Tile transform for an extruded ground box (M3a-007-25d Cycle 3):

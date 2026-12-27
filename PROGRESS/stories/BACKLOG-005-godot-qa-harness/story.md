@@ -1,6 +1,6 @@
 ---
 story-key: BACKLOG-005-godot-qa-harness
-state: in test
+state: done
 lane: full
 surface: view-ux
 depends-on: []

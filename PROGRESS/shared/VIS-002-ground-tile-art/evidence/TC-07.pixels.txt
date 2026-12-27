@@ -1,0 +1,7 @@
+F1 size: (1152, 648)  c2 size: (1152, 648)
+F1 SW region x150-450 y400-620: sigma=48.4 mean=54.4 (pin: sigma>=40; flat baseline 35-36)
+c2 SW region x150-450 y400-620: sigma=51.1 mean=51.0 (pin: sigma>=40)
+c2 rot(12,4) top strip x602-638 y226-238: mean lum=35.8 (pin >=30), R-B=28.7 (pin >=20), delta over lane(12,3) strip=16.7 (pin >=10; lane lum=19.1)
+c2 rot(12,6) region behind modal: mean lum=59.8 (planner probe: 32.5 vs panel bg ~25 — faintly readable; dump-state RotTiles count is authoritative second-tile proof)
+F1 band1 SW mean RGB: (63.2, 54.1, 31.7)
+c2 band3 SW mean RGB: (57.6, 51.0, 32.1)

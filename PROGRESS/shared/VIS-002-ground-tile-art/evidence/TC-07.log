@@ -1,0 +1,35 @@
+=== TC-07 2026-12-27 04:09:05 — GUI golden legs ===
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/f1.qa.txt, screenshot=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band1-safe.png, ticks=0
+qa-script: line 2 seed ok
+qa-script: line 3 place ok
+qa-script: line 4 advance ok
+qa-script: line 5 feed rejected: InsufficientCompost — need 10 Compost, wallet holds 0
+qa-script: line 6 advance ok
+qa-script: line 7 dump-state ok
+Bloomfall sim tick — tick=258
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band1-safe.png tick=258 phase=Combat _animTime=0,142
+exit=143 (SIGTERM watchdog)
+
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/c2.qa.txt, screenshot=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band3-rot.png, ticks=0
+qa-script: line 2 seed ok
+qa-script: line 3 place ok
+qa-script: line 4 place ok
+qa-script: line 5 place ok
+qa-script: line 6 advance ok
+qa-script: line 7 ready ok
+qa-script: line 8 advance ok
+qa-script: line 9 ready rejected: DreamPending — dream 'ash_snow' is pending — choose an option before resuming
+qa-script: line 10 advance ok
+qa-script: line 11 dump-state ok
+Bloomfall wave advance — wave 1 cleared, wave 2 active
+Bloomfall sim tick — tick=1757
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band3-rot.png tick=1757 phase=Tending _animTime=0,000
+exit=143 (SIGTERM watchdog)

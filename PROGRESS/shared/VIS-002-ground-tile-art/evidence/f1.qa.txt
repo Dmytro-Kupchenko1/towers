@@ -1,0 +1,7 @@
+# F1 — band 1 safe (TC-07, TC-12)
+seed 1234
+place bulb 12 7
+advance 100
+feed 12 7
+advance 158
+dump-state /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/f1.state.json

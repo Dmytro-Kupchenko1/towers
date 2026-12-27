@@ -1,0 +1,22 @@
+=== TC-01 2026-12-27 03:43:14 HEAD=1972911 dirty=42 ===
+--- ls res/sprites/ground/ ---
+base.png
+base.png.import
+heartwood.png
+heartwood.png.import
+lane.png
+lane.png.import
+rootnode.png
+rootnode.png.import
+rot_patch.png
+rot_patch.png.import
+vent.png
+vent.png.import
+--- GroundTextureTests ---
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 17 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- AssetImportGuardTests ---
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 8 ms - Bloomfall.Game.Tests.dll (net10.0)

@@ -1,0 +1,35 @@
+=== TC-11 2026-12-27 03:57:06 ===
+--- QaScriptTests ---
+No test matches the given testcase filter `QaScriptTests` in /Users/admin/Development/software/AI/towers/towers/tests/Bloomfall.Game.Tests/bin/Debug/net10.0/Bloomfall.Game.Tests.dll
+
+--- GridFeatureLayoutTests ---
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 24 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- SoilTintTests ---
+
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 29 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- HudModel soil tests ---
+
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 49 ms - Bloomfall.Game.Tests.dll (net10.0)
+--- gen.py idempotency ---
+gen run1 exit=0
+gen run2 exit=0
+IDEMPOTENT: sha256 identical across both gen.py runs
+42c01b3bda1e0f9804a1447ecf354ddf927e429cdc6b02c062beddf586360b04  src/Bloomfall.Game/res/sprites/ground/base.png
+8dae93c54cf915ccb9b0aab2a8be4e3f2b5f5860c7236dfd096749c1e208705b  src/Bloomfall.Game/res/sprites/ground/heartwood.png
+292bb19f610aaf036c683e31982c737a33a1b9d5891596fa8e19a431f6892955  src/Bloomfall.Game/res/sprites/ground/lane.png
+9ebe76d81cd71d593e684b1d28262b50e5b989579ca5a8b2684884742471782d  src/Bloomfall.Game/res/sprites/ground/rootnode.png
+94207ed266adc5e8cbfdb9797d4383f51c9ce6d29c010551e412f21955b04d78  src/Bloomfall.Game/res/sprites/ground/rot_patch.png
+88a60b9aad828a61e0c98b4dca7f3f0f38aeed4870ddd92801c19bfd6acd8b3d  src/Bloomfall.Game/res/sprites/ground/vent.png
+--- gen.py self-checks ---
+gen vent -> src/Bloomfall.Game/res/sprites/ground/vent.png 88a60b9aad828a61e0c98b4dca7f3f0f38aeed4870ddd92801c19bfd6acd8b3d
+vent       mean (0.220,0.122,0.078) seam col=0.0 row=0.0 [OK]
+gen rootnode -> src/Bloomfall.Game/res/sprites/ground/rootnode.png 9ebe76d81cd71d593e684b1d28262b50e5b989579ca5a8b2684884742471782d
+rootnode   mean (0.259,0.549,0.278) seam col=0.1 row=0.1 [OK]
+gen heartwood -> src/Bloomfall.Game/res/sprites/ground/heartwood.png 8dae93c54cf915ccb9b0aab2a8be4e3f2b5f5860c7236dfd096749c1e208705b
+heartwood  mean (0.302,0.722,0.259) seam col=0.0 row=0.0 [OK]
+gen rot_patch -> src/Bloomfall.Game/res/sprites/ground/rot_patch.png 94207ed266adc5e8cbfdb9797d4383f51c9ce6d29c010551e412f21955b04d78
+rot_patch  mean (0.188,0.133,0.220) seam col=0.2 row=0.0 [OK]
+--- QA harness suites (plan filter 'QaScriptTests' matches no class; ran FullyQualifiedName~Qa covering QaScriptParserTests/QaRunnerTests/QaCheckpointTests/QaFixtureTests/QaBootHookTests/SpriteQaHookTests) ---
+
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 90 ms - Bloomfall.Game.Tests.dll (net10.0)

@@ -1,0 +1,11 @@
+=== BandSeparationTests ===
+Passed!  - Failed: 0, Passed: 2, Total: 2 (BandHues_MultiplySeparable, LaneVsBase_Multiply_DeltaAtLeastEight)
+
+=== SoilTintViewTexturePins ===
+Passed!  - Failed: 0, Passed: 2, Total: 2 (SoilTint_MultiplyBlendMode, SoilTint_CachedBandGateKept)
+
+=== GridContrastTests ===
+Passed!  - Failed: 0, Passed: 10, Total: 10 (incl. GridRenderer_AmbientComment_MatchesBoot, TintAlpha >= 0.5, AmbientCompensation <= 1.0)
+
+=== SoilTintTests ===
+Passed!  - Failed: 0, Passed: 4, Total: 4

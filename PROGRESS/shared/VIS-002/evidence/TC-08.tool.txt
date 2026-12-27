@@ -1,0 +1,3 @@
+=== Tool suite ===
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 54 ms - Bloomfall.Tool.Tests.dll (net8.0)

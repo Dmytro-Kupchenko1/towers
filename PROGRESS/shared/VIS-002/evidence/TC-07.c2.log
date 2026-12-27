@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002/evidence/TC-05.c2.qa.txt, screenshot=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002/evidence/TC-07.band3-rot.png, ticks=0
+qa-script: line 1 seed ok
+qa-script: line 2 place ok
+qa-script: line 3 place ok
+qa-script: line 4 place ok
+qa-script: line 5 advance ok
+qa-script: line 6 ready ok
+qa-script: line 7 advance ok
+qa-script: line 8 ready rejected: DreamPending — dream 'ash_snow' is pending — choose an option before resuming
+qa-script: line 9 advance ok
+qa-script: line 10 dump-state ok
+Bloomfall wave advance — wave 1 cleared, wave 2 active
+Bloomfall sim tick — tick=1757
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002/evidence/TC-07.band3-rot.png tick=1757 phase=Tending _animTime=0,000
+godot exit=143

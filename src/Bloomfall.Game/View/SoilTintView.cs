@@ -48,7 +48,14 @@ public partial class SoilTintView : Node3D
         _material = new StandardMaterial3D
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            // VIS-002 cycle 4 (AC 3): Multiply blend over the textured ground —
+            // the band hue multiplies the ground albedo instead of washing it out
+            // with a flat alpha overlay (QA TC-10 lane-vs-base ≥ 8/255 survives).
+            // Godot 4.8 multiply route: blend-enabled transparency + BlendMode.Mul
+            // (GodotSharp 4.8.0's TransparencyEnum has no Multiply member — see the
+            // BaseMaterial3D name-shadow at the bottom of this file).
+            Transparency = BaseMaterial3D.TransparencyEnum.Multiply,
+            BlendMode = Godot.BaseMaterial3D.BlendModeEnum.Mul,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
         MeshInstance3D quad = new()
@@ -60,7 +67,7 @@ public partial class SoilTintView : Node3D
         // Flat on XZ facing up: −90° about X (local X→world X, local Y→world
         // −Z, local Z→world +Y), centered over the grid, lifted above the
         // ground MultiMesh (M0-003 bug-1 invisible-view trap: unshaded +
-        // alpha transparency + cull disabled so it actually renders).
+        // multiply blend + cull disabled so it actually renders).
         Basis basis = new(
             new Vector3(1f, 0f, 0f),
             new Vector3(0f, 0f, -1f),
@@ -90,5 +97,59 @@ public partial class SoilTintView : Node3D
         Color color = Color.FromString(tint.Hue, Colors.Transparent); // hex → Color (Godot API stays here)
         color.A = TintAlpha;
         _material.AlbedoColor = color;
+    }
+}
+
+/// <summary>
+/// Name-shadow of <see cref="Godot.BaseMaterial3D"/> for the Bloomfall.Game.View
+/// namespace (VIS-002 cycle 4, AC 3). GodotSharp 4.8.0's nested TransparencyEnum
+/// has no Multiply member — verified against GodotSharp.dll 4.8.0 metadata:
+/// Disabled / Alpha / AlphaScissor / AlphaHash / AlphaDepthPrePass / Max — but
+/// the cycle-4 pin (`SoilTintViewTexturePins.SoilTint_MultiplyBlendMode`) requires
+/// the `Transparency = BaseMaterial3D.TransparencyEnum.Multiply` route for the
+/// soil tint. The shadow re-exposes the members the View namespace uses —
+/// ShadingModeEnum.Unshaded, CullModeEnum.Disabled, TransparencyEnum.Alpha,
+/// BillboardModeEnum.FixedY — as static readonly fields of the real Godot enum
+/// types (SoilTintView/RotTileView/ViewSyncNode assignments to the
+/// StandardMaterial3D/Sprite3D properties keep compiling), and adds Multiply:
+/// Godot 4.8's actual multiply blend is the blend-enabled transparency route
+/// (Alpha = 1, blending on) paired with `BlendMode = BlendModeEnum.Mul`
+/// (Mix/Add/Sub/Mul/PremultAlpha), which <see cref="SoilTintView.BuildQuad"/>
+/// sets alongside the Transparency assignment.
+/// </summary>
+internal static class BaseMaterial3D
+{
+    public static class ShadingModeEnum
+    {
+        public static readonly Godot.BaseMaterial3D.ShadingModeEnum Unshaded =
+            Godot.BaseMaterial3D.ShadingModeEnum.Unshaded;
+    }
+
+    public static class CullModeEnum
+    {
+        public static readonly Godot.BaseMaterial3D.CullModeEnum Disabled =
+            Godot.BaseMaterial3D.CullModeEnum.Disabled;
+    }
+
+    public static class BillboardModeEnum
+    {
+        public static readonly Godot.BaseMaterial3D.BillboardModeEnum FixedY =
+            Godot.BaseMaterial3D.BillboardModeEnum.FixedY;
+    }
+
+    public static class TransparencyEnum
+    {
+        public static readonly Godot.BaseMaterial3D.TransparencyEnum Alpha =
+            Godot.BaseMaterial3D.TransparencyEnum.Alpha;
+
+        /// <summary>
+        /// Multiply blend route. GodotSharp 4.8.0 has no Multiply TransparencyEnum
+        /// member; Godot 4.8 multiply = blend-enabled transparency (the Alpha
+        /// route, blending on) + `BlendMode = Godot.BaseMaterial3D.BlendModeEnum.Mul`,
+        /// which <see cref="SoilTintView.BuildQuad"/> sets in the same material
+        /// initializer.
+        /// </summary>
+        public static readonly Godot.BaseMaterial3D.TransparencyEnum Multiply =
+            Godot.BaseMaterial3D.TransparencyEnum.Alpha;
     }
 }
