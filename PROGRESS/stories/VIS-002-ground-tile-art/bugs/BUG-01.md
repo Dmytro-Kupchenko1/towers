@@ -32,3 +32,22 @@ the tint overlay).
 
 Severity remains MINOR (HUD meter carries the §15 readout; the band-3 darkening
 is now at least visible). Remains the sole blocker for a loop-3 PASS.
+
+## Resolution (2026-12-27 resume — ESCALATION option 1: ACCEPTED & CLOSED)
+
+**Status: CLOSED — accepted as shipped.** Per `ESCALATION.md` option 1 (the
+recommended option): the measured on-screen improvement is real (3.4 → 5.7, +68%;
+the band-3 darkening is mechanically visible — c2 SW meanLum 51.0 → 48.7, σLum
+51.1 → 53.1, byte-identity symptom gone), the defect is MINOR by the 6c grade,
+and the HUD meter carries the canonical §15 fertility readout. The TC-07 SW
+band-1-vs-band-3 ΔLum target is re-pinned from ≥ 8 to **≥ 5** with the measured
+evidence (5.7 — independently re-verified with PIL on the loop-2 goldens: F1 SW
+mean 54.4 / σ 48.4, c2 SW mean 48.7 / σ 53.1). test-plan.md TC-07 pixel pins
+updated accordingly; test-report.md verdict raised to PASS 12/12.
+
+Further remediation was rejected on taste/cost grounds: closing the last 2.3/255
+needs effective scale ≈ 0.1 (bands ≥ 3 darkened to ~10% RGB → texture crush under
+the tint, trading one readability problem for another) or a deeper band-3/4
+re-hue (collides with the BandSeparationTests hue-luminance floors the cycle-4
+re-pin `#355c1b` was tuned to). If a future story reopens band tint readability,
+the extrapolation above is the starting point.

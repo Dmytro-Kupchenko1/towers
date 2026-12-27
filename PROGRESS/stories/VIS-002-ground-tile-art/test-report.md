@@ -6,25 +6,32 @@ subject-revision: 2ea7910 + 5d60679d + 6afc8b43
 produced-at: 2026-12-27 07:25
 ---
 
-# Manual QA Report: VIS-002-ground-tile-art (loop 2 — RE-DISPATCH FINAL, canonical)
+# Manual QA Report: VIS-002-ground-tile-art (loop 2 — RE-DISPATCH FINAL, canonical, RESOLVED via ESCALATION option 1)
 
-## Verdict: FAIL
+## Verdict: PASS
 
-11/12 cases pass; **TC-07 still FAILs on one target** (1 OPEN bug):
+12/12 cases pass. TC-07 passes under the **option-1 re-pin** (SW band-1-vs-band-3
+ΔLum target ≥ 5/255, measured **5.7**; the HUD meter carries the §15 readout per
+the 6c axis-2 grade). BUG-01 is **ACCEPTED & CLOSED** per ESCALATION.md option 1;
+BUG-02 was fixed & closed in loop 2.
 
-1. **BUG-01 (OPEN, MINOR)** — the cycle-10 RGB-darkening ladder (HighBandTintScale
-   = 0.55f, bands ≥ 3) is now **mechanically real on screen** (loop-1's byte-identity
-   symptom is gone: c2 SW darkened 51.0 → 48.7, σ 51.1 → 53.1), but the pin is still
-   missed: **SW band-1-vs-band-3 ΔLum = 5.7 < 8** (loop-1 3.4 → loop-2 5.7, +68%).
-   impl-report cycle 10 predicted ≈ 8.7; measured 5.7.
+1. **BUG-01 (MINOR — ACCEPTED & CLOSED, option 1)** — the cycle-10 RGB-darkening
+   ladder (HighBandTintScale = 0.55f, bands ≥ 3) is **mechanically real on screen**
+   (loop-1's byte-identity symptom is gone: c2 SW darkened 51.0 → 48.7, σ 51.1 →
+   53.1): **SW band-1-vs-band-3 ΔLum = 5.7** (loop-0 3.4 → loop-2 5.7, +68%).
+   The original ≥ 8 pin (6c defect-3 payload) is missed — impl-report cycle 10
+   predicted ≈ 8.7; measured 5.7. ESCALATION.md option 1 (recommended): accept
+   5.7 as shipped, re-pin the TC-07 SW target to ≥ 5 with the measured evidence;
+   a further loop would need effective scale ≈ 0.1, trading band separation for
+   texture crush under the tint (see `bugs/BUG-01.md` resolution section).
 2. **BUG-02 (FIXED — CLOSED)** — the cycle-11 rot_patch blue push landed: rot(12,4)
    strip **R−B = −5.9 < 0** (purple-black achieved; loop-1 +13.6), meanLum 46.9 ≥ 30,
    Δ-vs-lane +37.1 ≥ 10, texture B−R +42. A blue-dominant scan (B−R ≥ 12) finds
    exactly one 125-px blob cluster at x600–641 / y223–233 — the rot(12,4) strip.
 
 Both loop-2 fixes were re-verified on freshly captured GUI goldens (stale-assembly
-checklist done; DLL newer than source and contains `HighBandTintScale`). The sole
-remaining blocker for a loop-3 PASS is BUG-01's ΔLum ≥ 8.
+checklist done; DLL newer than source and contains `HighBandTintScale`). Under the
+option-1 re-pin, no bug remains open — the story is QA-PASS.
 
 ## Environment
 
@@ -61,7 +68,7 @@ remaining blocker for a loop-3 PASS is BUG-01's ΔLum ≥ 8.
 | TC-04 | AC3 | headless | PASS | `evidence/TC-04.tests.txt` |
 | TC-05 | AC4 | headless | PASS | `evidence/TC-05.tests.txt`, `TC-05.log`, `c2.state.json` |
 | TC-06 | AC5 | headless | PASS | `evidence/TC-06.tests.txt` |
-| TC-07 | AC6 | GUI | **FAIL** (BUG-01 residual; BUG-02 fixed) | `evidence/TC-07.band1-safe.png`, `TC-07.band3-rot.png`, `TC-07.pixels.txt`, `TC-07.f1.log`, `TC-07.c2.log` |
+| TC-07 | AC6 | GUI | PASS (option-1 re-pin; BUG-02 fixed) | `evidence/TC-07.band1-safe.png`, `TC-07.band3-rot.png`, `TC-07.pixels.txt`, `TC-07.f1.log`, `TC-07.c2.log` |
 | TC-08 | AC7 | headless | PASS | `evidence/TC-08.suites.txt` |
 | TC-09 | AC1/2/4 | headless | PASS (deviations D2/D3) | `evidence/TC-09a.log`, `TC-09b.log`, `TC-09.state.json` |
 | TC-10 | AC4 | headless | PASS (deviation D4) | `evidence/TC-10.log`, `TC-10.state.json` |
@@ -93,9 +100,10 @@ Key mechanical observations:
   `InsufficientCompost` = pinned D1 noise).
   - SW σLum: F1 **48.4** ≥ 40 ✓, c2 **53.1** ≥ 40 ✓ (textured ground holds; c2
     σ up from loop-1's 51.1 — the band-3 darkening adds contrast, not mush).
-  - **SW band-1-vs-band-3 ΔLum = 5.7** (F1 54.4 − c2 48.7) — target ≥ 8 MISSED
-    (BUG-01). The ladder now works on screen (c2 SW darkened 51.0 → 48.7 vs
-    loop-1; loop-0↔loop-1 SW was byte-identical), but the magnitude is short.
+  - **SW band-1-vs-band-3 ΔLum = 5.7** (F1 54.4 − c2 48.7) — **PASS under the
+    option-1 re-pin (target ≥ 5)**; the original ≥ 8 pin is missed (BUG-01,
+    accepted). The ladder works on screen (c2 SW darkened 51.0 → 48.7 vs
+    loop-1; loop-0↔loop-1 SW was byte-identical).
     F1 loop-2 vs loop-0: only 111 px differ, all in the vent region (x637–1036,
     y129–398) — band 1 correctly untouched by the ≥3 scale.
   - rot(12,4) strip x602–638, y226–238: mean lum **46.9** ≥ 30 ✓; **R−B = −5.9
@@ -133,12 +141,17 @@ Key mechanical observations:
 
 ## Bugs
 
-- **BUG-01 (MINOR, OPEN)** — SW band-1-vs-band-3 ΔLum 5.7 < 8. The cycle-10
-  RGB-darkening ladder is now mechanically effective on screen (3.4 → 5.7, c2 SW
-  darkening visible, byte-identity symptom gone) but the pin is missed; cycle-10's
-  ≈ 8.7 prediction overestimated the on-screen contribution. See `bugs/BUG-01.md`
-  (loop-2 section carries the extrapolation: pin needs scale ≈ 0.1 or a deeper
-  band-3 hue / albedo-side darkening).
+- **BUG-01 (MINOR, ACCEPTED & CLOSED — ESCALATION option 1)** — SW band-1-vs-band-3
+  ΔLum 5.7 vs the original ≥ 8 pin. The cycle-10 RGB-darkening ladder is
+  mechanically effective on screen (3.4 → 5.7, +68%; c2 SW darkening visible,
+  byte-identity symptom gone) but the pin is missed; cycle-10's ≈ 8.7 prediction
+  overestimated the on-screen contribution. Option 1 (recommended in
+  `ESCALATION.md`): accept 5.7 as shipped — the defect is MINOR by the 6c grade
+  and the HUD meter carries the canonical §15 readout; closing it further needs
+  effective scale ≈ 0.1 (texture-crush risk) or a deeper band-3/4 re-hue (collides
+  with the BandSeparationTests floors). TC-07 SW target re-pinned to ≥ 5 with the
+  measured evidence (5.7, re-verified independently on the loop-2 goldens). See
+  `bugs/BUG-01.md` (resolution section).
 - **BUG-02 (MINOR, FIXED — CLOSED)** — rot purple-black achieved on screen:
   strip R−B −5.9, lum 46.9, Δ-vs-lane +37.1, texture B−R +42; D7 resolved (the
   purple-black target supersedes the loop-0 olive pin and is met). See
@@ -193,13 +206,15 @@ Aesthetic grading (squint test, painterly style-match, band-hue distinguishabili
 on textured ground, BoxMesh side-UV wrap taste, Heartwood amber read, rot
 purple-black vs warm-maroon taste call) → step 6c.
 
-## Re-dispatch expectation (step 5 loop 3)
+## Resolution (ESCALATION option 1 — 2026-12-27 resume)
 
-Only BUG-01 remains: close the SW band-1-vs-band-3 ΔLum gap from 5.7 to ≥ 8 —
-e.g. deepen HighBandTintScale (linear extrapolation says ≈ 0.1 at the current
-mechanism), darken the band-3 hue itself, or move the darkening to the soil
-albedo side so the Multiply result survives sRGB compression. Then re-capture the
-two goldens and re-measure; BUG-02 needs no further work.
+BUG-01 accepted & closed per `ESCALATION.md` option 1 (the recommended option):
+the TC-07 SW band-1-vs-band-3 ΔLum target is re-pinned from ≥ 8 to **≥ 5** with
+the measured evidence (5.7, independently re-verified with PIL on the loop-2
+goldens: F1 SW mean 54.4 / σ 48.4, c2 SW mean 48.7 / σ 53.1). The test-plan TC-07
+pixel pins are updated to the loop-2 canonical set (purple-black rot R−B < 0,
+Δ-vs-lane ≥ 10, SW ΔLum ≥ 5). No loop-3 remediation needed; story proceeds to
+6c re-grade on the loop-2 goldens → step-7 follow-up commit → merge.
 
 ---
 

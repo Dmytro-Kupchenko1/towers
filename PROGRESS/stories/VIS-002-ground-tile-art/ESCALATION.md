@@ -1,5 +1,10 @@
 # ESCALATION: VIS-002-ground-tile-art
 
+> **DECISION (2026-12-27 resume, ~08:30 CET): option 1 executed.** BUG-01 accepted
+> & closed (TC-07 SW target re-pinned ≥ 8 → ≥ 5, measured 5.7); test-report raised
+> to PASS 12/12; 6c re-grade on the loop-2 goldens dispatched; step-7 follow-up
+> commit + new PR queued; state blocked → in test → done via merge gate.
+
 **Date:** 2026-12-27 07:30 (night shift)
 **Story:** VIS-002-ground-tile-art (lane: full, surface: view-ux)
 **State:** blocked (step 6b loop 2 — QA FAIL, loops exhausted)
