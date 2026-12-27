@@ -1,0 +1,279 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+ERROR: Unable to open file: res://.godot/imported/base.png-41de717784007a3ab0aa3b474192a27b.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/base.png-41de717784007a3ab0aa3b474192a27b.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/base.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/base.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Unable to open file: res://.godot/imported/lane.png-7f266753a26a983519c2e79d31eec93b.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/lane.png-7f266753a26a983519c2e79d31eec93b.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/lane.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/lane.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Unable to open file: res://.godot/imported/vent.png-f215f86bfdf4f9a7feeaf0916665ca50.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/vent.png-f215f86bfdf4f9a7feeaf0916665ca50.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/vent.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/vent.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Unable to open file: res://.godot/imported/rootnode.png-b587af144109315a87a1dbab7ceda271.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/rootnode.png-b587af144109315a87a1dbab7ceda271.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/rootnode.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/rootnode.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Unable to open file: res://.godot/imported/heartwood.png-05a5aec5166f444946e47e4889d52258.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/heartwood.png-05a5aec5166f444946e47e4889d52258.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/heartwood.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/heartwood.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Unable to open file: res://.godot/imported/rot_patch.png-2a0abc652684e6eb46d1dd35b94991c7.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://.godot/imported/rot_patch.png-2a0abc652684e6eb46d1dd35b94991c7.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Failed loading resource: res://res/sprites/ground/rot_patch.png.
+   at: _load (core/io/resource_loader.cpp:317)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+ERROR: Error loading resource: 'res://res/sprites/ground/rot_patch.png'.
+   at: load (core/core_bind.cpp:82)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1284(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11741)
+       [1] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:123)
+       [2] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [3] Godot.Texture2D Bloomfall.Game.View.GroundTextures.Get(string) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GroundTextures.cs:36)
+       [4] void Bloomfall.Game.View.GridRenderer.Setup(Bloomfall.Sim.Grid.MapGrid) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/View/GridRenderer.cs:272)
+       [5] void Bloomfall.Game.Scenes.Boot._Ready() (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/Scenes/Boot.cs:164)
+       [6] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_0__Ready|0_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:85)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall sim tick — tick=60
+Bloomfall sim tick — tick=120
+Bloomfall sim tick — tick=180
+Bloomfall sim tick — tick=240
+Bloomfall sim tick — tick=300
+Bloomfall sim tick — tick=360
+Bloomfall sim tick — tick=420
+Bloomfall sim tick — tick=480
+Bloomfall sim tick — tick=540
+Bloomfall sim tick — tick=600
+Bloomfall sim tick — tick=660
+exit=143 (SIGTERM watchdog of still-running engine)

@@ -1,0 +1,9 @@
+=== build ===
+
+Time Elapsed 00:00:02.36
+=== Sim ===
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 353 ms - Bloomfall.Sim.Tests.dll (net8.0)
+=== Game ===
+Passed!  - Failed:     0, Passed:   223, Skipped:     0, Total:   223, Duration: 133 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== Tool ===
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 52 ms - Bloomfall.Tool.Tests.dll (net8.0)

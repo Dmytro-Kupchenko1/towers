@@ -1,0 +1,7 @@
+=== GridVariantTests ===
+Passed!  - Failed: 0, Passed: 4, Total: 4 (VariantFor_Deterministic, VariantFor_AllGoldenTilesInRange, VariantFor_UsesAllVariants, VariantFor_EdgeTilesIncluded)
+
+=== GridRendererTextureTests ===
+Passed!  - Failed: 0, Passed: 3, Total: 3 (GridRenderer_UsesGroundTextures, GridRenderer_GroupsByVariant, GridRenderer_ShaderUvOffsetPin)
+
+Bucket spread (step-5 cycle-3 ART probe, golden 24x16): Base V0-V3 = 89/89/89/91, Lane V0-V3 = 3/4/5/3 (8 ShaderMaterials) — non-degenerate, deterministic.

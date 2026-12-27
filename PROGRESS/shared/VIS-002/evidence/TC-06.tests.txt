@@ -1,0 +1,7 @@
+=== GridMeshLayoutTests ===
+Passed!  - Failed: 0, Passed: 8, Total: 8
+
+=== GridFeatureLayoutTests ===
+Passed!  - Failed: 0, Passed: 1, Total: 1
+
+GridMeshLayout.Build untouched; VariantFor/VariantCount=4 additive core-side; no Node3D in the variant tests.

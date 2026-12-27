@@ -10,7 +10,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | BACKLOG-002-sdlc-p1-agents-fastlane | SDLC P1 — least-privilege step agents, fast lane, knowledge read-back | done | — | — | landed via main, branch never created (closed 2026-12-20) |
 | BACKLOG-003-sdlc-ci-storyboard-hardening | SDLC hardening phase 1 — CI coverage, Godot boot job, StoryBoard tool | done | — | sdlc/BACKLOG-003-sdlc-ci-storyboard-hardening | https://github.com/Dmytro-Kupchenko1/towers/pull/4 |
 | BACKLOG-004-sdlc-smoke-gates-provenance | SDLC hardening phase 2 — view-layer smoke gates + gate provenance headers | done | BACKLOG-003 | sdlc/BACKLOG-004-sdlc-smoke-gates-provenance | https://github.com/Dmytro-Kupchenko1/towers/pull/5 |
-| BACKLOG-005-godot-qa-harness | Scripted Godot QA harness (`--qa-script`, `--qa-screenshot`, state dump) | in test | — | sdlc/BACKLOG-005-godot-qa-harness | https://github.com/Dmytro-Kupchenko1/towers/pull/28 |
+| BACKLOG-005-godot-qa-harness | Scripted Godot QA harness (`--qa-script`, `--qa-screenshot`, state dump) | done | — | sdlc/BACKLOG-005-godot-qa-harness | https://github.com/Dmytro-Kupchenko1/towers/pull/28 |
 | M0-001-data-driven-map-load | Data-driven map load — heartwood.json → MapGrid | done | — | sdlc/M0-001-data-driven-map-load | https://github.com/Dmytro-Kupchenko1/towers/pull/1 (merged) |
 | M0-002-flow-field-enemy-march | Flow field + enemy march — watch a wave walk and lose HP | done | M0-001 | sdlc/M0-002-flow-field-enemy-march | https://github.com/Dmytro-Kupchenko1/towers/pull/2 (merged) |
 | M0-003-godot-grid-view | Godot grid view — see the march | done | M0-002 | sdlc/M0-003-godot-grid-view | https://github.com/Dmytro-Kupchenko1/towers/pull/3 (merged) |
@@ -52,7 +52,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M7-006-minimal-title-run-setup | A way in — title screen → Begin run | todo | — | — | — |
 | M7-007-fullscreen-display-modes | Fullscreen, and it still looks right — display modes + HiDPI-safe fit | todo | M7-006 | — | — |
 | VIS-001-sprite-cutout-pass | Sprite cutout pass — entities stop being pasted cards | done | — | sdlc/VIS-001-sprite-cutout-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/25 |
-| VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | todo | — | — | — |
+| VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | in test | — | sdlc/VIS-002-ground-tile-art | https://github.com/Dmytro-Kupchenko1/towers/pull/30 |
 | VIS-003-environment-repin | Environment re-pin — warm Eternal-Summer light, glow, fog, tone map | done | — | — | https://github.com/Dmytro-Kupchenko1/towers/pull/26 |
 | VIS-004-juice-pass | Juice pass — growth is the star juice | done | — | sdlc/VIS-004-juice-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/27 |
 | VIS-005-hud-bark-theme | HUD grown, not drawn — bark panels, seed-pod buttons, display font | todo | — | — | — |

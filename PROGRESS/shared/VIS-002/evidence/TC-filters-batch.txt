@@ -1,0 +1,23 @@
+=== GroundTextureTests ===
+Failed!  - Failed:     3, Passed:     1, Skipped:     0, Total:     4, Duration: 13 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== AssetImportGuardTests ===
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 15 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== GridVariantTests ===
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 31 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== GridRendererTextureTests ===
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 11 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== BandSeparationTests ===
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 6 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== SoilTintViewTexturePins ===
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== GridContrastTests ===
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 25 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== SoilTintTests ===
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 29 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== RotTileViewTexturePins + RotDecalTests ===
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 32 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== GridMeshLayoutTests ===
+Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 56 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== GridFeatureLayoutTests ===
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 21 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== QaScriptTests ===

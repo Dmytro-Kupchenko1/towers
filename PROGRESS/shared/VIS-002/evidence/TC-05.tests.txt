@@ -1,0 +1,6 @@
+=== RotTileViewTexturePins + RotDecalTests ===
+Passed!  - Failed: 0, Passed: 4, Total: 4 (RotTileView_UsesRotTexture_Guarded, RotTileView_RotLiftThreeKept, Projection_OneDecalPerTile, RotDecals_SimDriven_AgedCorpsePile)
+
+=== c2 dump (TC-05.c2.state.json) ===
+schema 1, seed 1234, tick 1757, phase 2 (Tending), wave 2, Fertility.Value 0.64 (>= 0.6 bloom),
+FirstRotBloomFired true, PendingDreamId 'ash_snow', RotTiles 3 entries / 2 unique tiles {(12,4),(12,6)}

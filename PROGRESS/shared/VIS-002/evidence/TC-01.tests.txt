@@ -1,0 +1,20 @@
+=== GroundTextureTests ===
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4 - Bloomfall.Game.Tests.dll (net10.0)
+  (GroundKinds_FilesExist_AllKinds, GroundTextures_Tileable_WrappedEdges, GroundTextures_MeanAlbedo_NearKindAnchor, SpriteRegistry_GroundPaths)
+
+=== AssetImportGuardTests ===
+Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6 - Bloomfall.Game.Tests.dll (net10.0)
+  (re-verified green AFTER the --import sidecar rewrite; guard pins importer/flags/count/orphans, not path hash)
+
+=== files (TC-01.ls.txt) ===
+base.png base.png.import heartwood.png heartwood.png.import lane.png lane.png.import
+rootnode.png rootnode.png.import rot_patch.png rot_patch.png.import vent.png vent.png.import
+
+=== headless smoke (TC-01.log) ===
+sim ticks: 13 | SCRIPT ERROR: 0 | texture-load failures: 0 | exit: 143 (SIGTERM watchdog kill = expected PASS)
+
+Note: first batch run showed GroundTextureTests 3/4 + AssetImportGuard 5/6 red — transient rebuild race on the
+batch's first invocations; standalone re-runs green (and the full Game suite 223/0 in TC-08 confirms).
+Import-cache reconciliation during QA: gen.py (TC-11 rerun + 6a probe passes) rewrites .import sidecars to its
+md5 placeholder hashes; after each gen.py run, `Godot --headless --import .` once rewrites sidecars to Godot's
+content hashes (base.png → 6384b62a…) and regenerates .godot/imported caches. Known cycle-5 gotcha, re-confirmed.

@@ -161,7 +161,15 @@ public static class HudModel
     // expected soil R−G fog-on ≈ 16.0 − 7.5 − 4.1 ≈ 4.4 < 8. Ladder identity
     // kept: luminance band 0 (0.64) > band 1 (0.43) > band 2 (0.29), all 5
     // hues distinct (SoilTintTests pins).
-    private static readonly string[] SoilHues = { "#b0a18c", "#6e7a30", "#5c4a1e", "#3e6b1f", "#1e7a3c" };
+    // VIS-002 cycle 4 (AC 3, Multiply rework): band 3 darkened
+    // "#3e6b1f" → "#355c1b" (hue-preserving: 95.53° → 96.00°) to separate the
+    // green cluster (bands 1/3/4 — ux-spec readability flag) under the Multiply
+    // blend: pair 3/4 Rec.709 ΔLum 0.0288 → 0.0603 and pair 1/3 0.0581 → 0.0896
+    // (floor 0.04); hue distances 26.27° (1/3) / 43.57° (3/4) ≥ 12°. Band 1
+    // untouched (BUG-10 R−G = −12 ≤ 0); the lum band 0 (0.3661) > band 1
+    // (0.1745) > band 2 (0.0727) ladder is untouched; lane-vs-base multiply Δ
+    // band 3 = 43.06/255 ≥ 8 (BandSeparationTests conventions).
+    private static readonly string[] SoilHues = { "#b0a18c", "#6e7a30", "#5c4a1e", "#355c1b", "#1e7a3c" };
     private const string SoilHueFallback = "#b0a18c";
 
     /// <summary>

@@ -1,0 +1,14 @@
+=== build BLOOMFALL.sln ===
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.32
+=== Sim suite ===
+
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 325 ms - Bloomfall.Sim.Tests.dll (net8.0)
+=== Game suite ===
+
+Passed!  - Failed:     0, Passed:   223, Skipped:     0, Total:   223, Duration: 291 ms - Bloomfall.Game.Tests.dll (net10.0)
+=== Tool suite ===
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 54 ms - Bloomfall.Tool.Tests.dll (net8.0)

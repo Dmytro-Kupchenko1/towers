@@ -375,4 +375,42 @@ public class GridContrastTests
         Assert.Matches(new Regex(@"AddChild\(\w*[Ss]lab\w*\)"), text);
         Assert.Matches(new Regex(@"Position\s*=\s*new\s+Vector3\([^)]*ExtrusionDepth"), text);
     }
+
+    /// <summary>
+    /// VIS-002 cycle 6 (AC 7): kill the ambient-comment drift so the rig's
+    /// ambient triple has ONE source of truth. GridRenderer.cs's VIS-003
+    /// comment claims Boot supplies warm (0.85,0.62,0.38), but Boot.cs line
+    /// ~251 actually sets AmbientLightColor = new Color(0.75f, 0.62f, 0.38f)
+    /// (the BUG-03/BUG-07 R-cooling 0.85 → 0.80 → 0.75). Code wins per
+    /// AGENTS.md: parse Boot.cs's ambient triple generically, then pin
+    /// GridRenderer.cs's VIS-003 ambient comment to the same triple.
+    /// </summary>
+    [Fact]
+    public void GridRenderer_AmbientComment_MatchesBoot()
+    {
+        string bootText = File.ReadAllText(BootCsPath);
+
+        Match bootAmbient = Regex.Match(
+            bootText,
+            @"AmbientLightColor\s*=\s*new\s+Color\(\s*([\d.]+)f?\s*,\s*([\d.]+)f?\s*,\s*([\d.]+)f?");
+        Assert.True(bootAmbient.Success,
+            "Boot.cs missing `AmbientLightColor = new Color(r, g, b)` assignment — " +
+            "the comment-drift pin has no source of truth");
+
+        string gridText = File.ReadAllText(GridRendererPath);
+        Assert.Contains("VIS-003", gridText);
+
+        // The VIS-003 rig comment quotes the ambient as `warm (r,g,b)` —
+        // GridRenderer.cs:226 is the only `warm (digits)` occurrence.
+        Match comment = Regex.Match(
+            gridText,
+            @"warm\s*\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)");
+        Assert.True(comment.Success,
+            "GridRenderer.cs VIS-003 comment missing the ambient triple `warm (r,g,b)` — " +
+            "the rig description must quote Boot.cs's AmbientLightColor");
+
+        Assert.Equal(bootAmbient.Groups[1].Value, comment.Groups[1].Value);
+        Assert.Equal(bootAmbient.Groups[2].Value, comment.Groups[2].Value);
+        Assert.Equal(bootAmbient.Groups[3].Value, comment.Groups[3].Value);
+    }
 }

@@ -1,0 +1,94 @@
+{
+  "story-key": "VIS-002-ground-tile-art",
+  "lane": "full",
+  "surface": "view-ux",
+  "state": "in progress",
+  "branch": "sdlc/VIS-002-ground-tile-art",
+  "head": null,
+  "pr": null,
+  "updated-at": "2026-12-27 04:40",
+  "steps": {
+    "1": {
+      "status": "done",
+      "verdict": "DONE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/story-plan.md",
+      "subject-revision": "1972911 + f6022522",
+      "loops": 0,
+      "at": "2026-12-27 00:14"
+    },
+    "1b": {
+      "status": "done",
+      "verdict": "DONE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/ux-spec.md",
+      "subject-revision": "1972911 + f6022522 + c96a3ce4",
+      "loops": 0,
+      "at": "2026-12-27 00:19"
+    },
+    "2": {
+      "status": "done",
+      "verdict": "APPROVED",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/story-evaluation.md",
+      "subject-revision": "1972911 + f6022522 + c96a3ce4 + af715995",
+      "loops": 0,
+      "at": "2026-12-27 00:24"
+    },
+    "3": {
+      "status": "done",
+      "verdict": "DONE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/impl-plan.md",
+      "subject-revision": "1972911 + f6022522 + c96a3ce4 + 77c4fd4d + af715995",
+      "loops": 0,
+      "at": "2026-12-27 00:32"
+    },
+    "4": {
+      "status": "done",
+      "verdict": "APPROVED",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/impl-plan-evaluation.md",
+      "subject-revision": "1972911 + f6022522 + c96a3ce4 + 77c4fd4d + af715995 + 7b5cfc01",
+      "loops": 0,
+      "at": "2026-12-27 00:36"
+    },
+    "5": {
+      "status": "in-progress",
+      "verdict": null,
+      "artifact": null,
+      "subject-revision": "1972911 + 7b5cfc01",
+      "loops": 1,
+      "at": null
+    },
+    "6a": {
+      "status": "done",
+      "verdict": "DONE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/test-plan.md",
+      "subject-revision": "1972911 + c96a3ce4 + 7b5cfc01 + b70110af",
+      "loops": 1,
+      "at": "2026-12-27 03:06"
+    },
+    "6b": {
+      "status": "pending",
+      "verdict": null,
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/test-report.md",
+      "subject-revision": "1972911 + 3310eddf + b70110af",
+      "loops": 1,
+      "at": null
+    },
+    "6c": {
+      "status": "pending",
+      "verdict": "REVISE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/visual-evaluation.md",
+      "subject-revision": "1972911 + af715995 + 40842724",
+      "loops": 1,
+      "at": "2026-12-27 04:24"
+    },
+    "7": {
+      "status": "done",
+      "verdict": "APPROVED",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/review.md",
+      "subject-revision": "b145384 + 7b5cfc01 + b70110af + 40842724",
+      "commit": "b145384",
+      "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/30",
+      "state": "in test",
+      "at": "2026-12-27 04:40"
+    }
+  }
+}

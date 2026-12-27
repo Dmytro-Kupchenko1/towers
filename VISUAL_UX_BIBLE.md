@@ -50,27 +50,38 @@ Organisms visibly **breathe**. **UI is grown, not drawn**: buttons are seed
 pods, menus are bark panels.* VFX: growth is the star juice; death turns
 enemies into visible compost piles.
 
-Ground kind albedos (`GridRenderer.cs`, lit, `AmbientCompensation = 1.0`):
+Ground kind albedos (`GridRenderer.cs`, lit, `AmbientCompensation = 1.0`).
+VIS-002: the RGB/hex consts are **unchanged** — the textures are additive.
+Each kind is backed by a 128 px tileable PNG under `res/sprites/ground/`
+(`base`/`lane`/`vent`/`rootnode`/`heartwood`/`rot_patch`.png, loaded through
+the guarded null-on-miss `GroundTextures` cache; `rot_patch` backs the rot
+decals, mean (0.188, 0.133, 0.220)). Texture means = measured PNG means
+(`tools/ground_gen`):
 
-| Kind | RGB float | Hex | Lift/scale |
-|------|-----------|-----|------------|
-| Base soil | (0.13, 0.16, 0.12) | ≈ #21291F | box |
-| Lane | (0.34, 0.26, 0.16) | ≈ #574229 | box |
-| Vent | (0.22, 0.12, 0.08) | ≈ #381F14 | +1, 0.8 |
-| Root Node | (0.26, 0.55, 0.28) | ≈ #428C47 | +1, 0.6 |
-| Heartwood | (0.30, 0.72, 0.26) | ≈ #4DB842 | +1, 0.9 |
-| Void | (0.045, 0.05, 0.04) | ≈ #0B0D0A | — |
+| Kind | RGB float | Hex | Lift/scale | Texture mean |
+|------|-----------|-----|------------|--------------|
+| Base soil | (0.13, 0.16, 0.12) | ≈ #21291F | box | (0.129, 0.161, 0.122) |
+| Lane | (0.34, 0.26, 0.16) | ≈ #574229 | box | (0.341, 0.259, 0.161) |
+| Vent | (0.22, 0.12, 0.08) | ≈ #381F14 | +1, 0.8 | (0.220, 0.122, 0.078) |
+| Root Node | (0.26, 0.55, 0.28) | ≈ #428C47 | +1, 0.6 | (0.259, 0.549, 0.278) |
+| Heartwood | (0.30, 0.72, 0.26) | ≈ #4DB842 | +1, 0.9 | (0.302, 0.722, 0.259) |
+| Void | (0.045, 0.05, 0.04) | ≈ #0B0D0A | — | — |
 
-Fertility band soil tint (`HudModel.SoilHues`, unshaded quad, **α = 0.5**,
-re-tint only on band change — cached-band gate):
+Fertility band soil tint (`HudModel.SoilHues`, unshaded quad, **Multiply
+blend** — `SoilTintView` Transparency Multiply route + `BlendMode.Mul`,
+**α = 0.5**, re-tint only on band change — cached-band gate):
 
 | Band | Range | Growth × | Risk | Hue |
 |------|-------|----------|------|-----|
 | 0 | [0.0, 0.2) | 1.0 | safe | #b0a18c |
 | 1 | [0.2, 0.4) | 1.25 | safe | #6e7a30 |
 | 2 | [0.4, 0.6) | 1.5 | safe · optimal banking | #5c4a1e |
-| 3 | [0.6, 0.8) | 2.0 | rot blooms, feral triggers armed | #3e6b1f |
+| 3 | [0.6, 0.8) | 2.0 | rot blooms, feral triggers armed | #355c1b |
 | 4 | [0.8, 1.0] | 2.0 | nightmare guard, rot everywhere | #1e7a3c |
+
+(Band 3 re-pinned VIS-002 cycle 4: #3e6b1f → #355c1b — hue-preserving
+darkening so the green-cluster bands 3/4 clear the 0.04 Rec.709 luminance
+floor of `BandSeparationTests`.)
 
 Boundary pins: 0.39 → ×1.25, 0.40 → ×1.5 (first-match-wins, mirrors
 `Sim.FertilityBands` over `data/fertility.json` — never hardcode in C#).

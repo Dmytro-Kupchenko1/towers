@@ -1,0 +1,11 @@
+# c2 — band 3 rot-armed (TC-05, TC-07, TC-09)
+seed 1234
+place bulb 11 7
+place bulb 12 7
+place bulb 11 8
+advance 4000
+ready
+advance 4000
+ready
+advance 12000
+dump-state /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/c2.state.json

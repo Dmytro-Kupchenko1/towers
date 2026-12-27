@@ -1,0 +1,14 @@
+=== QA harness regression ===
+Plan filter 'QaScriptTests' matches no test class (classes: QaScriptParserTests, QaRunnerTests, QaCheckpointTests, QaFixtureTests, QaBootHookTests, SpriteQaHookTests).
+Ran FullyQualifiedName~Qa instead:
+Passed!  - Failed: 0, Passed: 31, Total: 31
+
+=== GridFeatureLayoutTests ===
+Passed!  - Failed: 0, Passed: 1, Total: 1
+
+=== SoilTint/HudModel readout (band-3 #3e6b1f -> #355c1b re-pin) ===
+Passed!  - Failed: 0, Passed: 7, Total: 7 (FullyQualifiedName~SoilTint: SoilTintTests 4 + SoilTintViewTexturePins 2 + BandSeparation overlap 1)
+
+=== gen.py idempotency ===
+Six PNGs sha256-IDENTICAL across two reruns (TC-11.sha256-run1.txt == TC-11.sha256-run2.txt);
+rot_patch 94207ed266adc5e8... matches the step-5 cycle-5 record; all six seam self-checks OK.

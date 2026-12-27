@@ -1,0 +1,3 @@
+# TC-09 run A — arity parse error (fatal by design)
+seed 1234
+place bulb 12

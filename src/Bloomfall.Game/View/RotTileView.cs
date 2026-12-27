@@ -11,9 +11,10 @@ namespace Bloomfall.Game.View;
 /// first-occurrence order). Thin Node3D view over the sim state — read-only
 /// projection, never writes RunState (ARCHITECTURE §9). Quads are pooled
 /// MeshInstance3D on the XZ plane, lifted above the soil tint (plan Risk 8:
-/// rot at +3, tint at +2). Placeholder rot tint (GridRenderer pattern);
-/// production sprites are M7-002. Wired into Boot — not instantiated in
-/// headless tests (M0-003).
+/// rot at +3, tint at +2). Textured rot patch via the guarded GroundTextures
+/// cache (VIS-002 cycle 5), solid RotColor fallback on miss (GridRenderer
+/// pattern); production sprites are M7-002. Wired into Boot — not
+/// instantiated in headless tests (M0-003).
 /// </summary>
 public partial class RotTileView : Node3D
 {
@@ -38,6 +39,19 @@ public partial class RotTileView : Node3D
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             AlbedoColor = RotColor,
         };
+        // VIS-002 cycle 5 (AC 4): textured rot patch through the guarded
+        // GroundTextures cache; null on miss → keep the solid RotColor
+        // fallback albedo (headless/missing-file safety).
+        // 6c defect 1: on the texture-resolved route the albedo must be WHITE
+        // so the rot_patch purple-black mean (0.188,0.133,0.220) shows
+        // uncrushed — the olive-brown RotColor multiply was the warm
+        // brown-olive on-screen crush (R−B +28.7, veins invisible).
+        Texture2D? rotPatch = GroundTextures.Get("rot_patch");
+        if (rotPatch is not null)
+        {
+            _material.AlbedoTexture = rotPatch;
+            _material.AlbedoColor = Colors.White;
+        }
     }
 
     /// <summary>Redraw request after a sim tick (Boot drives this): show one

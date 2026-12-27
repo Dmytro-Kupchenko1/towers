@@ -18,6 +18,14 @@ public static class SpriteRegistry
         $"res://res/sprites/enemies/{enemyId}.png";
 
     /// <summary>
+    /// Ground tiles (VIS-002 cycle 1, AC 1): kinds base/lane/vent/rootnode/
+    /// heartwood/rot_patch → res/sprites/ground/{kind}.png. Pure path string;
+    /// the guarded cache (GroundTextures) resolves misses to null.
+    /// </summary>
+    public static string PathForGround(string kind) =>
+        $"res://res/sprites/ground/{kind}.png";
+
+    /// <summary>
     /// kind is "frame" or "enemy"; stage is ignored for enemies (sprite-only
     /// until M3b, story-plan Risk 6).
     /// </summary>

@@ -1,0 +1,12 @@
+seed 1234
+place bulb 99 99
+place bulb 11 7
+place bulb 12 7
+place bulb 11 8
+advance 4000
+ready
+advance 4000
+ready
+advance 12000
+ready
+dump-state /Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002/evidence/TC-09.state.json
