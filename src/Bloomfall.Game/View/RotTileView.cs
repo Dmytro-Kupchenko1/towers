@@ -42,9 +42,16 @@ public partial class RotTileView : Node3D
         // VIS-002 cycle 5 (AC 4): textured rot patch through the guarded
         // GroundTextures cache; null on miss → keep the solid RotColor
         // fallback albedo (headless/missing-file safety).
+        // 6c defect 1: on the texture-resolved route the albedo must be WHITE
+        // so the rot_patch purple-black mean (0.188,0.133,0.220) shows
+        // uncrushed — the olive-brown RotColor multiply was the warm
+        // brown-olive on-screen crush (R−B +28.7, veins invisible).
         Texture2D? rotPatch = GroundTextures.Get("rot_patch");
         if (rotPatch is not null)
+        {
             _material.AlbedoTexture = rotPatch;
+            _material.AlbedoColor = Colors.White;
+        }
     }
 
     /// <summary>Redraw request after a sim tick (Boot drives this): show one

@@ -73,6 +73,55 @@ public class RotTileViewTexturePins
     }
 
     /// <summary>
+    /// 6c defect 1 (MAJOR): rot purple-black multiply crush. The
+    /// texture-resolved route must set a WHITE AlbedoColor so the rot_patch
+    /// texture's own purple-black mean (0.188,0.133,0.220) shows uncrushed;
+    /// the olive-brown RotColor (0.38,0.32,0.14) multiplied into the purple
+    /// texture was the warm brown-olive crush (on-screen R−B +28.7, veins
+    /// invisible). RotColor stays as the texture-miss fallback only (pin (d)
+    /// of RotTileView_UsesRotTexture_Guarded covers it — not re-pinned here).
+    ///
+    /// Pins: (a) literal `AlbedoColor = Colors.White` assignment; (b) the
+    /// white assignment sits in the texture-resolved branch — within a bounded
+    /// 600-char window after the `rotPatch is not null` guard, both
+    /// `AlbedoTexture` and `Colors.White` appear (order-free: the guard block
+    /// may use braces or a single statement, either order). RED now: the file
+    /// contains no `Colors.White` at all.
+    /// </summary>
+    [Fact]
+    public void RotTileView_WhiteAlbedoOnTexturedRoute()
+    {
+        string src = File.ReadAllText(RotTileViewPath);
+
+        // (a) White albedo on the texture-resolved route.
+        Match whiteAlbedo = Regex.Match(src, @"AlbedoColor\s*=\s*Colors\.White");
+        Assert.True(whiteAlbedo.Success,
+            "RotTileView.cs must set `_material.AlbedoColor = Colors.White` on the " +
+            "texture-resolved rot route so the rot_patch purple-black mean " +
+            "(0.188,0.133,0.220) shows uncrushed — 6c defect 1 (MAJOR): the " +
+            "RotColor (0.38,0.32,0.14) multiply was the warm brown-olive crush");
+
+        // (b) The white assignment is in the texture-resolved branch: within
+        // a bounded window after the guard, both the texture assignment and
+        // the white albedo appear (order-free).
+        Match guard = Regex.Match(src, @"rotPatch\s+is\s+not\s+null");
+        Assert.True(guard.Success,
+            "RotTileView.cs must keep the `rotPatch is not null` guarded-cache " +
+            "route — the white albedo belongs to the texture-resolved branch");
+        int windowLen = Math.Min(600, src.Length - guard.Index);
+        string window = src.Substring(guard.Index, windowLen);
+        Match textureInGuard = Regex.Match(window, @"AlbedoTexture");
+        Assert.True(textureInGuard.Success,
+            "The `rotPatch is not null` branch must set AlbedoTexture (guarded " +
+            "cache → shared material) — 6c defect 1 route");
+        Match whiteInGuard = Regex.Match(window, @"Colors\.White");
+        Assert.True(whiteInGuard.Success,
+            "The `rotPatch is not null` branch must set Colors.White albedo — " +
+            "RotColor (0.38,0.32,0.14) stays as the texture-miss fallback only " +
+            "(6c defect 1: purple-black multiply crush)");
+    }
+
+    /// <summary>
     /// Plan Risk 8 (z-layer): RotLift = 3 stays a const and the pooled-quad
     /// build (list of pooled MeshInstance3D + DecalTransform + lift above the
     /// soil tint) is unchanged — the texture work is additive, no new motion.
