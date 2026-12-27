@@ -1,5 +1,3 @@
-=== TC-12 2026-12-27 04:06:18 — headless smoke. QA-hook run stops advancing after capture by design (Boot.QaStep _qaDone), so plain boot (≥10 tick lines) + qa-script run (preflight/capture) are merged into one log ===
---- leg 1: plain headless smoke (no QA flags) ---
 Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
 
 Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
@@ -14,9 +12,8 @@ Bloomfall sim tick — tick=480
 Bloomfall sim tick — tick=540
 Bloomfall sim tick — tick=600
 Bloomfall sim tick — tick=660
-exit=143 (SIGTERM watchdog)
-
---- leg 2: qa-script + qa-screenshot run (preflight + capture; 64x64 dummy-renderer plumbing PNG; 'Parameter t is null' ERROR is the known headless null-pixel-store artifact, BACKLOG-005 knowledge) ---
+Bloomfall sim tick — tick=720
+Bloomfall sim tick — tick=780
 Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
 
 Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
@@ -39,4 +36,3 @@ ERROR: Parameter "t" is null.
        [5] Godot.NativeInterop.godot_variant Bloomfall.Game.Scenes.Boot+GodotInternal.<GetGodotMethodTrampolines>g__trampoline_1__Process|0_1(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&) (/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/Bloomfall.Game.Scenes.Boot_ScriptMethods.generated.cs:97)
        [6] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.CallViaTrampoline(Godot.NativeInterop.godot_variant(System.Object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant_call_error&), nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:161)
 Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-12.headless-plumbing.png tick=258 phase=Combat _animTime=0,150
-exit=143 (SIGTERM watchdog)

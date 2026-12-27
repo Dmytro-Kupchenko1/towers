@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+
+Bloomfall boot — run seeded, phase=Combat, data=/Users/admin/Development/software/AI/towers/towers/src/Bloomfall.Game/res/data
+Bloomfall QA preflight — script=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/tc09b.qa.txt, screenshot=none, ticks=0
+qa-script: line 2 seed ok
+qa-script: line 3 place rejected: NotRootNode — tile (99, 99) is not a Root Node
+qa-script: line 4 place rejected: BadTile — expected integer tile coordinates, got '12.5' '7'
+qa-script: line 5 place ok
+qa-script: line 6 place ok
+qa-script: line 7 place ok
+qa-script: line 8 advance ok
+qa-script: line 9 ready ok
+qa-script: line 10 advance ok
+qa-script: line 11 ready rejected: DreamPending — dream 'ash_snow' is pending — choose an option before resuming
+qa-script: line 12 advance ok
+qa-script: line 13 dump-state ok
+Bloomfall wave advance — wave 1 cleared, wave 2 active
+Bloomfall sim tick — tick=1757

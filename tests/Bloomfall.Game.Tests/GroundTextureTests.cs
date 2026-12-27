@@ -286,7 +286,19 @@ public class GroundTextureTests
     /// AlbedoTolerance (±0.18 per channel) of the GridRenderer anchors —
     /// Base #21291F, Lane #574229, Vent #381F14, RootNode #428C47,
     /// Heartwood #4DB842. rot_patch has no GridRenderer anchor: purple-black
-    /// own anchor — mean R ≤ 0.25, mean G ≤ 0.25, mean R ≥ mean G.
+    /// own anchor — mean R ≤ 0.25, mean G ≤ 0.25, mean R ≥ mean G, plus the
+    /// BUG-02 blue-push: mean B−R ≥ 0.118 (30/255).
+    ///
+    /// BUG-02 (step 6b loop-1 re-QA, TC-07): the rot decal strip must read
+    /// purple-black on screen (R−B &lt; 0) under the VIS-003 warm rig
+    /// (ambient (0.75,0.62,0.38), AgX exp 1.0). The rig multiplies R×0.75 vs
+    /// B×0.38 in linear, so on-screen R−B &lt; 0 needs texture linear B/R ≳ 3.4,
+    /// which at these dark levels means texture mean B−R ≥ +30/255. Loop-1
+    /// measured on-screen R−B **+13.6** (strip RGB (57.8,44.1,44.3), meanLum
+    /// 47.1) with the old texture mean (48,34,56)/255 = (0.188,0.133,0.220) —
+    /// texture B−R only +8/255, too weak to survive the rig + AgX. The GREEN
+    /// half (cycle 11 ART) pushes the gen.py rot anchor to ~(36,28,78) with
+    /// vein color ~(90,40,150): mean B−R ≈ +42/255 ≥ +30/255.
     /// </summary>
     [Fact]
     public void GroundTextures_MeanAlbedo_NearKindAnchor()
@@ -315,10 +327,15 @@ public class GroundTextureTests
 
             if (kind == "rot_patch")
             {
-                // Purple-black own anchor (no GridRenderer const).
-                if (mr > 0.25 || mg > 0.25 || mr < mg)
+                // Purple-black own anchor (no GridRenderer const) + BUG-02
+                // blue-push: texture mean B−R ≥ 30/255 (0.118) so the decal
+                // reads purple-black (on-screen R−B < 0) under the VIS-003
+                // warm rig — see the pin's doc comment for the channel math
+                // and the loop-1 measurement (on-screen R−B +13.6 with the
+                // old texture B−R +8/255).
+                if (mr > 0.25 || mg > 0.25 || mr < mg || mb - mr < 0.118)
                     failures.Add($"rot_patch: mean RGB ({mr:F3},{mg:F3},{mb:F3}) not purple-black " +
-                                 "(need R ≤ 0.25, G ≤ 0.25, R ≥ G)");
+                                 "(need R ≤ 0.25, G ≤ 0.25, R ≥ G, B−R ≥ 0.118 = 30/255 BUG-02 blue-push)");
                 continue;
             }
 
@@ -330,6 +347,91 @@ public class GroundTextureTests
                              $"of anchor ({ar:F3},{ag:F3},{ab:F3})");
         }
         Assert.True(failures.Count == 0, "AC 1 mean-albedo failures:\n" + string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// VIS-002 loop-1 cycle 8 (6c defect 2, MINOR — vent ember accent sub-pixel):
+    /// ember specks in vent.png must be authored as 2–3 px blobs so they survive
+    /// the 31×20 px on-screen projection (0.61951 px/unit, 128 texels/tile) +
+    /// band tint. Mechanical pin on the decoded vent.png:
+    ///   ember pixel = R−G ≥ 40 (0..255 byte channels; EMBER_RGB (255,122,46)
+    ///   over the cracked-ash vent body (56,31,20) gives r−g ≈ 25 + 108k, so
+    ///   center k=0.8 ≈ 111, halo k=0.35 ≈ 63 — both clear +40);
+    ///   ≥ 20 connected components (4-neighborhood) of ember pixels;
+    ///   EVERY component must contain at least one 2×2 block of all-ember
+    ///   pixels (the "2–3 px blob" pin — a single-px cross has no 2×2 block).
+    /// Calibration against the current texture: 26 specks as single-px crosses
+    /// (center + 4-neighbor halo, 5 px each, ~130 ember px total) → 26 components
+    /// (≥ 20 ✓) but 0 contain a 2×2 block → RED now on the block requirement;
+    /// GREEN authors 2×2 (or 3×3-core) blobs in tools/ground_gen/gen.py ember_dots().
+    /// The mean-albedo vent pin (±0.18/channel of (56,31,20)/255) stays green after
+    /// regeneration — build_kind() re-centers the whole-tile mean onto the anchor;
+    /// not re-pinned here.
+    /// </summary>
+    [Fact]
+    public void VentTextures_EmberBlobs_Readable()
+    {
+        string disk = DiskPathForGround("vent");
+        Assert.True(File.Exists(disk), $"vent.png missing: {disk}");
+        (int w, int h, byte[] rgba) = Decode(disk);
+
+        bool Ember(int x, int y) =>
+            rgba[(y * w + x) * 4] - rgba[(y * w + x) * 4 + 1] >= 40;
+
+        // Connected components (4-neighborhood) of ember pixels, flood fill.
+        bool[,] seen = new bool[h, w];
+        List<List<(int X, int Y)>> components = new();
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (!Ember(x, y) || seen[y, x]) continue;
+                List<(int X, int Y)> cells = new();
+                Stack<(int X, int Y)> stack = new();
+                stack.Push((x, y));
+                seen[y, x] = true;
+                while (stack.Count > 0)
+                {
+                    (int cx, int cy) = stack.Pop();
+                    cells.Add((cx, cy));
+                    foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int nx = cx + dx, ny = cy + dy;
+                        if (nx >= 0 && nx < w && ny >= 0 && ny < h && Ember(nx, ny) && !seen[ny, nx])
+                        {
+                            seen[ny, nx] = true;
+                            stack.Push((nx, ny));
+                        }
+                    }
+                }
+                components.Add(cells);
+            }
+
+        long emberTotal = seen.Cast<bool>().Count(e => e);
+        List<string> failures = new();
+        if (components.Count < 20)
+            failures.Add($"only {components.Count} ember components (need ≥ 20)");
+
+        int blocks2x2 = 0;
+        foreach (List<(int X, int Y)> cells in components)
+        {
+            HashSet<(int X, int Y)> set = new(cells);
+            bool hasBlock = false;
+            foreach ((int x, int y) in cells)
+                if (set.Contains((x + 1, y)) && set.Contains((x, y + 1)) && set.Contains((x + 1, y + 1)))
+                {
+                    hasBlock = true;
+                    break;
+                }
+            if (hasBlock) blocks2x2++;
+            else
+                failures.Add($"ember component at ({cells[0].X},{cells[0].Y}) size {cells.Count} has no 2×2 ember block (single-px cross — sub-pixel at 31×20 projection)");
+        }
+        if (blocks2x2 < components.Count)
+            failures.Insert(0, $"only {blocks2x2}/{components.Count} ember components contain a 2×2 block (need every blob to be 2–3 px)");
+
+        Assert.True(failures.Count == 0,
+            $"6c defect 2 (vent ember sub-pixel): {emberTotal} ember px (R−G ≥ 40) in {components.Count} components:\n" +
+            string.Join("\n", failures));
     }
 
     /// <summary>

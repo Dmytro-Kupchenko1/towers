@@ -1,0 +1,1 @@
+4599ac5a93d3ff8994d56de2d13e8fe32248528d8a3de99bdbf4d7ec6d65a0e8  src/Bloomfall.Game/res/sprites/ground/rot_patch.png

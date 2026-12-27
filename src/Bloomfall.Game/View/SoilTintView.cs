@@ -25,6 +25,15 @@ public partial class SoilTintView : Node3D
     // at 0.35f — ≥ 0.5 required for the tint band to read.
     private const float TintAlpha = 0.5f;
 
+    // BUG-01 loop-2 (6b loop-1 TC-07 FAIL): Godot 4.8 BlendMode.Mul blends RGB
+    // only (dst×src, src=DST_COLOR/dst=ZERO) — AlbedoColor.A does NOT scale the
+    // multiply, so the cycle-9 α ladder was a screen no-op (band-1-vs-band-3 SW
+    // ΔLum 3.4/255). The ladder moves to RGB darkening: bands ≥ 3 scale the hue
+    // factor by HighBandTintScale → band-3 factor lum 0.347→0.191 vs band-1 0.447
+    // (Δ 0.256 → on-screen ΔLum ≈ 8.7/255 at the loop-1 measured gain ≈34/255 per
+    // unit factor-lum). Bands 0–2 keep the raw hue (preserves the SW sigma ≥ 40 pins).
+    private const float HighBandTintScale = 0.55f;
+
     // Plan Risk 8 (z-fighting): explicit y-offset — ground MultiMesh at y = 0
     // with feature markers at +1 (GridRenderer), tint at +2, rot decals at +3.
     private const float TintLift = 2f;
@@ -95,7 +104,12 @@ public partial class SoilTintView : Node3D
 
         HudModel.SoilTint tint = HudModel.SoilTintFor(run.Sim.State.Fertility.Value, run.Sim.FertilityBands);
         Color color = Color.FromString(tint.Hue, Colors.Transparent); // hex → Color (Godot API stays here)
-        color.A = TintAlpha;
+        // BUG-01 loop-2: RGB-darkening ladder — α is inert under BlendMode.Mul.
+        float scale = bandIndex >= 3 ? HighBandTintScale : 1f;
+        color.R *= scale;
+        color.G *= scale;
+        color.B *= scale;
+        color.A = TintAlpha; // inert under Mul (RGB blend dst×src); kept for the pins
         _material.AlbedoColor = color;
     }
 }

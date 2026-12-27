@@ -64,3 +64,25 @@ https://github.com/Dmytro-Kupchenko1/towers/pull/30 (base main, head sdlc/VIS-00
 ## Escalation
 
 None — APPROVED.
+## Loop 1–2 follow-up review (2026-12-27 resume, APPROVED)
+
+PR #30 merged at 08:14 CET (c16983f) with the loop-0 + cycle-7 tree. The loops 1–2
+remainder (fb8ab8b) was reviewed against main on resume:
+
+- Diff scope `origin/main...HEAD`: view-layer only — `View/SoilTintView.cs`
+  (HighBandTintScale = 0.55f RGB-darkening ladder, bands ≥ 3), `res/sprites/ground/
+  vent.png` + `rot_patch.png` (gen.py regens), 3 test files re-pinned (GroundTextureTests
+  vent-blob + rot B−R ≥ 0.118 pins, SoilTintViewTexturePins RGB-mechanism ladder pin,
+  BandSeparationTests Mul-faithful model), `tools/ground_gen/gen.py`. **Sim core and
+  data/ untouched** (`git diff --name-only origin/main...HEAD -- src/Bloomfall.Sim data`
+  empty). GridMeshLayout core untouched (loop-0 AC-5 pin still green).
+- Verification on the merged tree: build 0 errors; Game 226/0; Sim 316/0 (exact
+  loop-2 baselines, orchestrator re-run 08:35). Tool 58/0 per loop-2 finish record.
+- QA: test-report PASS 12/12 (loop-2 canonical + option-1 resolution; SW ΔLum 5.7
+  independently PIL-re-verified on the loop-2 goldens). Visual gate: visual-evaluation.md
+  **APPROVED** (08:40 re-grade; all three axes PASS; loop-0's three defects resolved —
+  BUG-02 fixed, BUG-01 accepted per ESCALATION option 1, vent blobs landed).
+- Escalation: ESCALATION.md option 1 executed and decided (banner added); no open
+  NEEDS_HUMAN.
+
+Verdict: **APPROVED** — proceed to follow-up PR + merge gate.

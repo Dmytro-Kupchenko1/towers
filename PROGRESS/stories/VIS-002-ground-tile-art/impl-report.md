@@ -3,7 +3,7 @@ story-key: VIS-002-ground-tile-art
 step: 5
 subject: PROGRESS/stories/VIS-002-ground-tile-art/impl-plan.md
 subject-revision: 1972911 + 7b5cfc01
-produced-at: 2026-12-27 02:23
+produced-at: 2026-12-27 06:50 (loop-2 finish append; loop-0/1 sections unchanged)
 ---
 
 # Implementation Report: VIS-002-ground-tile-art
@@ -13,6 +13,10 @@ Painterly ground — the map stops being a flat brown slab. Textured, tileable
 per-tile variant MultiMeshes via a pure integer mix, SoilTintView reworked to a
 genuine Multiply blend with a hue-cluster readability re-pin, textured rot decals
 on the existing +3 lift, and the VIS-003 ambient-comment drift killed.
+
+Loop 1 (cycles 7–9, below) fixes the three step-6c visual-evaluation defects:
+the rot purple-black multiply crush, the sub-pixel vent ember specks, and the
+marginal band-1-vs-band-3 tint gap.
 
 ## Branch
 
@@ -102,3 +106,194 @@ None. No `data/` JSON touched — ground textures are view assets (`res/sprites/
 ## Out-of-scope note
 
 AC 6 (two-band GUI screenshots in `PROGRESS/shared/VIS-002/evidence/`) is step 6b manual QA, not step 5. Step 5 delivers the headless-verifiable ACs (1–5, 7) plus the smoke gate; the GUI evidence pass is the next dispatch.
+
+---
+
+## Loop 1 (step 6c REVISE payload)
+
+Loop 1 = cycles 7–9, from the step-6c visual-evaluation REVISE defect payload
+(worklog 03:31 entry; the later 04:24 APPROVED dispatch superseded the verdict
+but its M1/M4/M2 MINOR defects are exactly these three). All three cycles ran
+split-mode and were orchestrator-verified; every cycle observed red then green.
+
+### The three defects
+
+1. **MAJOR — rot purple-black multiply crush (6c M1).** On-screen rot strip
+   measured R−B +28.7 olive-brown instead of the pinned purple-black
+   (48,34,56)/255: `RotTileView` multiplied `RotColor (0.38,0.32,0.14)` into
+   the purple rot_patch texture, crushing the blue channel under the warm
+   VIS-003 amber rig; veins invisible at 39×25 px. Fix route: white
+   `AlbedoColor` on the texture-resolved route, `RotColor` fallback-only,
+   re-capture + strip R−B < 0.
+2. **MINOR — vent ember sub-pixel (6c M4).** All 26 vent ember specks were
+   single-px crosses (5 px, center + 4-neighbor halo) — sub-pixel at the
+   39×25 px diamond, east vent not legible. Fix route: 2–3 px blobs with
+   R−G ≥ +40/255 (or an unoccluded vent capture — none exists in the current
+   evidence set: vent (12,0) is occluded by the wave-1 enemy cluster in F1).
+3. **MINOR — band-1-vs-band-3 tint gap (6c M2).** On-screen SW tint gap only
+   ΔLum ≈ 3.4/255: Multiply α 0.5 compresses the hue luminance ratio to ~0.92.
+   The HUD meter carries the §15 readout, so MINOR not MAJOR. Fix route:
+   per-band tint alpha ladder (bands 3–4 α 0.65–0.75, keep `TintAlpha ≥ 0.5`
+   floor const + cached-band gate), targeting SW ΔLum ≥ 8/255.
+
+### Cycles 7–9 RED/GREEN evidence
+
+| Cycle | Defect | RED evidence | GREEN evidence |
+|---|---|---|---|
+| 7 | MAJOR rot crush | `tests/Bloomfall.Game.Tests/RotTileViewTexturePins.cs` new `RotTileView_WhiteAlbedoOnTexturedRoute`, assertion-red — RotTileView.cs contains no `Colors.White` (pin (a) miss); order-free bounded-window check that `AlbedoTexture` + `Colors.White` both sit inside the `rotPatch is not null` guard. Existing pins 2/2 green; suite 223/1 of 224 (no regression); build 0 errors. | `RotTileView.Setup` texture-resolved branch (braced) now sets `_material.AlbedoTexture = rotPatch` **and** `_material.AlbedoColor = Colors.White`; `AlbedoColor = RotColor` kept in the initializer as the texture-miss fallback. RotLift = 3 / pooling / `DecalTransform` / `RotDecalLayout.Projection` untouched. Filter "RotTileViewTexturePins\|RotDecalTests" 5/5; suite 224/0; build 0 errors. |
+| 8 | MINOR vent ember | `tests/Bloomfall.Game.Tests/GroundTextureTests.cs` new `VentTextures_EmberBlobs_Readable`, assertion-red — probe-verified against the then-current vent.png: 128×128, 130 ember px (R−G ≥ 40), 26 components × 5 px (single-px crosses), **0/26 contain a 2×2 all-ember block**. Mean-albedo vent pin not re-pinned (build_kind() re-centers the mean). Suite 224/1 of 225; build 0 errors. | ART (half): `tools/ground_gen/gen.py` vent pass — each of the 26 seeded specks (ember_dots() unchanged, same SEED+100 points, margin ≥ 4) authored as a 2×2 solid core at k=0.85 + 12-px halo ring at k=0.35 (4×4 footprint); R−G core ≈ +117 / halo ≈ +63 vs the ember pin (+40). Regenerated: 6/6 self-checks OK, vent mean exactly (0.220,0.122,0.078) anchor; sha256 vent 88a60b9a… → 63d09906…, other five byte-identical, idempotent. PIL probe: 415 ember px, 24 components (2 halo-ring merges, each keeps its 2×2 core), **24/24 with a 2×2 block**. One `Godot --headless --import` reconciliation (md5-placeholder sidecars → Godot content hashes). GroundTextureTests 5/5 + AssetImportGuardTests 6/6; suite 225/0; smoke pass (exit 142 watchdog, 19 ticks). |
+| 9 | MINOR band gap | `tests/Bloomfall.Game.Tests/SoilTintViewTexturePins.cs` new `SoilTint_PerBandAlphaLadder`, assertion-red — no high-band alpha const exists (pin (b) miss; Refresh set `color.A = TintAlpha` unconditionally). Pins: (a) `TintAlpha = 0.5f` floor kept; (b) name-agnostic high-band const in [0.65, 0.75]; (c) `bandIndex >= 3` threshold + bounded window after `color.A =` containing both. `BandSeparationTests.LaneVsBase_Multiply_DeltaAtLeastEight` re-pinned ladder-aware (per-band α parsed from source; actuals at α 0.5 are 42.7–49.3 ≥ 8, Δ only grows with α) — stays green. Filtered 1 failed / 5 passed of 6; suite 225/1 of 226; build 0 errors. | `SoilTintView.cs`: added `private const float TintAlphaHighBand = 0.7f;` after the `TintAlpha = 0.5f` floor const (declaration order keeps the base as the FIRST `TintAlpha\s*=` occurrence for GridContrastTests; the HighBand name doesn't match that regex anyway); Refresh now sets `color.A = bandIndex >= 3 ? TintAlphaHighBand : TintAlpha;` inside the existing band-change recompute. `_lastBand` gate, TintLift = 2, TransparencyEnum.Multiply name-shadow + `BlendMode.Mul` untouched. Targeted filter 10/10; suite 226/0; Sim 316/0 sanity; build 0 errors. |
+
+### Files changed in loop 1
+
+**src/Bloomfall.Game:**
+
+- `View/RotTileView.cs` — cycle 7: white albedo on the texture-resolved rot route (committed in d91c9bf).
+- `View/SoilTintView.cs` — cycle 9: `TintAlphaHighBand = 0.7f` + `bandIndex >= 3` ternary in Refresh (uncommitted).
+- `res/sprites/ground/vent.png` — cycle 8 regenerated (sha256 88a60b9a… → 63d09906…; other five byte-identical; sidecar hash unchanged — only PNG bytes changed) (uncommitted).
+
+**tools:**
+
+- `tools/ground_gen/gen.py` — cycle 8: vent specks authored as 2×2 solid ember cores + 4×4 halo rings (uncommitted).
+
+**tests/Bloomfall.Game.Tests:**
+
+- `RotTileViewTexturePins.cs` — +`RotTileView_WhiteAlbedoOnTexturedRoute` (committed in d91c9bf).
+- `GroundTextureTests.cs` — +`VentTextures_EmberBlobs_Readable` (uncommitted).
+- `SoilTintViewTexturePins.cs` — +`SoilTint_PerBandAlphaLadder` (uncommitted).
+- `BandSeparationTests.cs` — `LaneVsBase_Multiply_DeltaAtLeastEight` re-pinned ladder-aware (uncommitted).
+
+**evidence (committed in d91c9bf):**
+
+- `PROGRESS/shared/VIS-002/evidence/golden-high-fertility-rot-postfix.png` + `c2-postfix.state.json` — c2 golden re-captured post-defect-1 fix (tick 1757, Tending, fert 0.64 — exact fixture pins). Rot(12,4) strip x602–638,y226–238: R−B +28.7 → **+13.6** (olive multiply killed; residual warmth = the VIS-003 amber rig, M1 taste call), lum 35.8 → 47.1, Δ vs lane +16.7 → **+28.0** (decal clearly readable).
+
+**Data changes (loop 1):** none — no `data/` JSON touched; SyncData run clean at finish anyway.
+
+### Full verification (loop 1 finish)
+
+| Check | Result |
+|---|---|
+| `dotnet build BLOOMFALL.sln` | **Succeeded — 0 errors** (1 warning: pre-existing CS0618 obsolete-API in Boot.cs:744, untouched by this diff) |
+| `dotnet test tests/Bloomfall.Sim.Tests` | **316 passed / 0 failed / 0 skipped** |
+| `dotnet test tests/Bloomfall.Game.Tests` | **226 passed / 0 failed / 0 skipped** (223 loop-0 baseline + 3 loop-1 pins) |
+| `dotnet test tests/Bloomfall.Tool.Tests` | **58 passed / 0 failed / 0 skipped** |
+| Godot smoke gate (active — diff touches `src/Bloomfall.Game/**`) | **PASS** — SyncData clean → `dotnet build src/Bloomfall.Game` 0/0 → `Godot --headless .` background PID + sleep 14 + SIGTERM: exit **143** (= macOS analog of CI exit 124 — engine killed while still running); log has **0** matches for `SCRIPT ERROR` / `Invalid set index` / `null instance` / `Cannot instantiate C# script` and **0** shader-compile / texture-load failure lines; **13** `Bloomfall sim tick` lines (tick 60–780); boot line present (seeded run, phase=Combat). No `--import` re-run needed — cycle-8 ART already reconciled the `.godot/imported` caches after the vent.png regeneration. |
+
+### Branch state
+
+- Loop 0 (cycles 1–6) committed by the parallel step-7 run as **b145384** (PR #30, base main), docs commit **4a7adfe**; step-7 review verdict APPROVED.
+- Cycle 7 (rot white-albedo fix + its pin + the c2 postfix golden evidence) was committed out-of-band by the step-7 re-run as **d91c9bf** ("step 7 post-review fix", worklog 04:52 entry) — HEAD at loop-1 finish is d91c9bf, not 4a7adfe as the finish dispatch stated.
+- **Loop-1 remainder is UNCOMMITTED** in the tree: cycle 8 (`tools/ground_gen/gen.py` + `res/sprites/ground/vent.png`) + cycle 9 (`View/SoilTintView.cs` + `GroundTextureTests.cs` + `SoilTintViewTexturePins.cs` + `BandSeparationTests.cs`) + worklog. The step-7 re-run owns the follow-up commit / PR update.
+- Finish cleanup: whitespace-only churn in `View/EnemyView.cs` (spaces→tabs, zero functional diff under `git diff -w`) reverted again before the follow-up commit.
+
+### 6b/6c re-run expectation
+
+Step 6b TC-07 goldens re-capture + step 6c re-grade confirm the three fixes:
+
+1. **Rot strip R−B < 0** on the re-captured c2 golden (post-fix golden already measures R−B **+13.6** — the olive multiply is killed; the residual +13.6 warmth is the VIS-003 amber rig, the M1 taste call 6c escalated; the re-grade decides whether +13.6 passes or the rig-taste call needs a human).
+2. **Vent ember legibility** — the new 2×2-core blobs (R−G core ≈ +117 / halo ≈ +63) read at tile scale; needs an unoccluded vent frame or a zoom crop (vent (12,0) is occluded by the wave-1 enemy cluster in the F1 golden).
+3. **SW band-1-vs-band-3 ΔLum ≥ 8/255** — the α ladder (bands 3–4 at 0.7) targets the luminance-ratio compression (~0.92 → ~0.61); BandSeparationTests lane-vs-base stays ≥ 8 with margin (Δ only grows with α), the on-screen number is measured from the re-captured goldens.
+
+---
+
+## Loop 2 (cycles 10–11, BUG-01 + BUG-02)
+
+Loop 2 comes from step 6b loop-1 TC-07 **FAIL** (worklog 05:52 entry): the loop-1
+α ladder was a no-op on screen (BUG-01) and the rot decal still read warm-brown
+instead of purple-black (BUG-02). Both cycles ran split-mode (RED → GREEN/ART)
+and are GREEN-recorded in the worklog; loop-2 is re-pins only — no new tests.
+
+**Provenance (loop-2 dispatch, copied verbatim):** subject
+`PROGRESS/stories/VIS-002-ground-tile-art/impl-plan.md`; subject-revision
+`d91c9bf + 7b5cfc01` — HEAD d91c9bf at dispatch time, impl-plan.md sha256
+first-8 7b5cfc01 (re-verified at finish: identical). The current HEAD (2ea7910,
+nightly-report chore) sits directly on top of d91c9bf.
+
+### The two bugs and their fixes
+
+1. **BUG-01 — tint α ladder no-op under Godot 4.8 `BlendMode.Mul` (MINOR).**
+   Root cause (6b loop-1 gotcha): Godot 4.8's Mul blend is RGB-only
+   `dst×src` (src = DST_COLOR / dst = ZERO) — `AlbedoColor.A` does NOT scale the
+   multiply, so the cycle-9 `TintAlphaHighBand = 0.7f` α ladder was inert on
+   screen (SW band-1-vs-band-3 ΔLum stayed 3.4/255; the SW region was
+   byte-identical loop-0↔loop-1). Fix (`src/Bloomfall.Game/View/SoilTintView.cs`
+   only): the α ladder replaced with an RGB-darkening ladder —
+   `private const float HighBandTintScale = 0.55f;` and in Refresh
+   `float scale = bandIndex >= 3 ? HighBandTintScale : 1f;` then
+   `color.R *= scale; color.G *= scale; color.B *= scale; color.A = TintAlpha;`
+   (α kept for the pin coupling, inert under Mul). Math: band-3 `#355c1b` factor
+   lum 0.347 → 0.191 at scale 0.55 vs band-1 `#6e7a30` 0.447 — Δ factor-lum
+   0.256; at the loop-1 measured on-screen gain ≈ 34/255 per unit factor-lum →
+   predicted SW band-1-vs-band-3 ΔLum ≈ **8.7/255** (target ≥ 8; 6b re-capture
+   confirms). Kept intact: `TintAlpha = 0.5f` as the FIRST `TintAlpha\s*=`
+   occurrence (GridContrastTests coupling — `HighBandTintScale` lacks the
+   `TintAlpha` substring so it cannot match that regex), `_lastBand` gate,
+   `TintLift = 2`, BlendMode.Mul + TransparencyEnum.Multiply name-shadow.
+2. **BUG-02 — rot decal not purple-black on screen (MINOR).** Loop-1 killed the
+   olive multiply (cycle-7 white albedo), but the strip still measured R−B
+   **+13.6** (B<R) — the VIS-003 warm rig multiplies R×0.75 vs B×0.38 in linear,
+   and the old texture mean (48,34,56)/255 had B−R only +8/255 (linear B/R ≈
+   1.6), far below the ≳3.4 needed for on-screen R−B < 0. Fix purely at texture
+   level (`tools/ground_gen/gen.py`; RotTileView.cs untouched): rot anchor
+   (48,34,56) → **(36,28,78)**, vein color (104,46,128) → **(96,44,168)**
+   (violet-blue), and the internal `ok_alb` check now also requires
+   `B−R ≥ 30/255`. rot_patch.png regenerated — sha256 94207ed2… →
+   **4599ac5a93d3ff8994d56de2d13e8fe32248528d8a3de99bdbf4d7ec6d65a0e8**; the
+   other five kinds byte-identical (vent 63d09906… = cycle-8 record ✓),
+   idempotent on rerun; one `Godot --headless --import` reconciliation (the
+   known md5-placeholder sidecar gotcha). PIL probe: 128×128, mean
+   (0.141,0.110,0.306) = (36,28,78)/255, **B−R = +42/255 = 0.1647 ≥ pin
+   0.118 (30/255)**, Rec.709 mean lum 33.3/255 ≥ 30 floor; vein-core lum
+   Δ +20.9/255 over base with 4.3× the adjacent-pixel noise floor (veins
+   readable). Predicted on-screen **R−B < 0**: texture linear B/R ≈ 4.35 ≥ ≳3.4
+   requirement under ambient (0.75,0.62,0.38) + AgX exp 1.0; 6b c2 re-capture
+   confirms (loop-1 residual was +13.6 at B−R +8/255).
+
+### Cycles 10–11 RED/GREEN evidence
+
+| Cycle | Bug | RED evidence | GREEN evidence |
+|---|---|---|---|
+| 10 | BUG-01 | `SoilTintViewTexturePins.SoilTint_PerBandAlphaLadder` re-pinned to the RGB mechanism, assertion-red — no `*TintScale*` const exists; Refresh still applies the ladder through the inert α. Pins: (a) `TintAlpha = 0.5f` literal floor kept; (b) `(\w*TintScale\w*)` const with value in [0.45,0.75] (GREEN 0.55) — the cycle-9 α const `TintAlphaHighBand` does NOT match (no `TintScale` substring); (c) `bandIndex >= 3` threshold + `color.R *=` (and G/B) + bounded window containing both. `BandSeparationTests.LaneVsBase_Multiply_DeltaAtLeastEight` re-pinned to the Mul-faithful model (factor = hue_lin × scale, result = albedo × factor per channel in linear → sRGB255, max-channel Δ ≥ 8; parses the base `TintAlpha` const + `*TintScale*` scale const with documented 0.55 fallback) — stays GREEN under the fallback (cycle-9 precedent). Filter 1 failed / 4 passed of 5; suite 225/1 of 226 (baseline 226/0 — re-pins only, no new tests, no regression); build 0 errors. | `SoilTintView.cs` per the mechanism above: `HighBandTintScale = 0.55f` + `float scale = bandIndex >= 3 ? HighBandTintScale : 1f; color.R/G/B *= scale; color.A = TintAlpha;` in the existing band-change recompute. Ladder pin GREEN with the real 0.55 const (not just the fallback); BandSeparation lane-vs-base actuals (Mul-faithful model, max-channel Δ/255): band 0 → 40.0 (#b0a18c, R), band 1 → 26.1 (#6e7a30, R), band 2 → 22.3 (#5c4a1e, R), band 3 → 10.9 (#355c1b, R — the tight one), band 4 → 11.1 (#1e7a3c, G) — all ≥ 8. Filter SoilTintViewTexturePins\|BandSeparationTests 5/5; suite **226/0**; Sim 316/0 sanity; build 0 errors. No data/ change → no SyncData needed. |
+| 11 | BUG-02 | `GroundTextureTests.GroundTextures_MeanAlbedo_NearKindAnchor` rot branch re-pinned (kept R ≤ 0.25 / G ≤ 0.25 / R ≥ G, **added `mb − mr ≥ 0.118`** = 30/255 texture mean B−R), assertion-red — old mean (0.188,0.133,0.220) has B−R = 0.031 < 0.118. Cross-checked: the old rot mean is pinned ONLY here (RotTileView pins are source-text; tileability pin is edge-pair-only; vent pin is vent-only). Filter GroundTextureTests 1 failed / 4 passed of 5; suite 225/1 of 226 (exactly 1 new failure = the cycle-11 red, no regressions). | ART: `tools/ground_gen/gen.py` rot anchor (48,34,56) → (36,28,78), vein (104,46,128) → (96,44,168), `ok_alb` B−R ≥ 30/255; rot_patch.png regenerated (sha 94207ed2… → 4599ac5a…, other five byte-identical, idempotent, 6/6 self-checks OK); PIL probe mean (0.141,0.110,0.306), B−R +42/255 = 0.1647 ≥ 0.118 (12/255 headroom), lum 33.3 ≥ 30; one `--import` reconciliation (sidecars back byte-identical to HEAD — zero churn beyond rot_patch.png). GroundTextureTests **5/5** (re-pin green); suite **226/0**; build 0 errors; headless smoke PASS (13 ticks, 0 SCRIPT ERROR/texture-load lines — new rot_patch.png loads clean in-engine). |
+
+### Files changed in loop 2
+
+**src/Bloomfall.Game:**
+
+- `View/SoilTintView.cs` — cycle 10: `HighBandTintScale = 0.55f` RGB-darkening ladder replacing the inert α ladder (uncommitted).
+- `res/sprites/ground/rot_patch.png` — cycle 11 regenerated, purple-black blue push (sha 94207ed2… → 4599ac5a…; uncommitted).
+
+**tools:**
+
+- `tools/ground_gen/gen.py` — cycle 11: rot anchor/vein colors + `ok_alb` B−R ≥ 30/255 requirement (uncommitted; carries the uncommitted cycle-8 vent changes too).
+
+**tests/Bloomfall.Game.Tests** (re-pins only, no new tests):
+
+- `SoilTintViewTexturePins.cs` — `SoilTint_PerBandAlphaLadder` re-pinned to the RGB mechanism (uncommitted).
+- `BandSeparationTests.cs` — `LaneVsBase_Multiply_DeltaAtLeastEight` re-pinned to the Mul-faithful model (uncommitted).
+- `GroundTextureTests.cs` — `GroundTextures_MeanAlbedo_NearKindAnchor` rot branch adds `mb − mr ≥ 0.118` (uncommitted).
+
+**Data changes (loop 2):** none — no `data/` JSON touched; SyncData run clean at finish anyway (no-op sync confirmed).
+
+### Full verification (loop-2 finish, 2026-12-27 06:50)
+
+| Check | Result |
+|---|---|
+| `dotnet build BLOOMFALL.sln` | **Succeeded — 0 warnings, 0 errors** |
+| `dotnet test tests/Bloomfall.Sim.Tests` | **316 passed / 0 failed / 0 skipped** (baseline) |
+| `dotnet test tests/Bloomfall.Game.Tests` | **226 passed / 0 failed / 0 skipped** (baseline — loop-2 re-pins only, no new tests; cycle-10 + cycle-11 re-pins all green) |
+| `dotnet test tests/Bloomfall.Tool.Tests` | **58 passed / 0 failed / 0 skipped** (baseline) |
+| Godot smoke gate (active — diff touches `src/Bloomfall.Game/**`) | **PASS** — SyncData clean → `dotnet build src/Bloomfall.Game` 0/0 → `Godot --headless .` background PID + sleep 6 + SIGTERM: exit **143** (= macOS analog of CI exit 124 — engine killed while still running); log has **0** matches for `SCRIPT ERROR` / `Invalid set index` / `null instance` / `Cannot instantiate C# script` and **0** shader-compile / texture-load failure lines; **5** `Bloomfall sim tick` lines (tick 60–300); boot line present (seeded run, phase=Combat). No `--import` re-run needed — cycle-11 ART already reconciled the `.godot/imported` caches after the rot_patch.png regeneration. |
+
+Finish cleanup: whitespace-only churn in `View/EnemyView.cs` (zero functional diff under `git diff -w`) reverted again before the follow-up commit.
+
+### Branch state
+
+- Loop-0 committed as b145384 (PR #30) + docs 4a7adfe; cycle-7 committed out-of-band by the step-7 re-run as **d91c9bf** (= dispatch HEAD); a nightly-report chore commit **2ea7910** sits on top — current HEAD at loop-2 finish.
+- **Loop-1 remainder + loop-2 are UNCOMMITTED** in the tree: cycle 8/11 (`tools/ground_gen/gen.py` + `res/sprites/ground/{vent,rot_patch}.png`), cycle 9/10 (`View/SoilTintView.cs`), the three re-pinned test files, plus worklog/impl-report/test-report/evidence. The step-7 re-run owns the follow-up commit / PR #30 update.
+
+### On-screen targets deferred to 6b loop-2 re-capture
+
+1. **SW band-1-vs-band-3 ΔLum ≥ 8/255** — predicted ≈ **8.7/255** (band-3 factor lum 0.347 → 0.191 at scale 0.55 vs band-1 0.447; loop-1 measured gain ≈ 34/255 per unit factor-lum). The loop-1 α ladder measured a flat 3.4; the RGB ladder is the first mechanism that actually scales the Mul blend. 6b re-captures the F1/c2 goldens to confirm.
+2. **Rot strip R−B < 0** on the re-captured c2 golden — predicted from texture linear B/R ≈ 4.35 ≥ ≳3.4 required under the VIS-003 rig (ambient R×0.75 / B×0.38); loop-1 residual was +13.6 at texture B−R +8/255, the new texture carries B−R +42/255.
+3. **Sigma-pin watch:** the band-3/4 darkening (scale 0.55) could compress the SW σLum on the c2 golden — the 45% dark-subset σ pin (loop-1 measured c2 SW σLum 51.1, F1 48.4) is the exposure; monitor on re-capture. The bright 15% subset is tint-invariant UI (meter/modal chrome), so the risk there is moderate, not nil.
