@@ -6,7 +6,7 @@
   "branch": "sdlc/VIS-002-ground-tile-art",
   "head": null,
   "pr": null,
-  "updated-at": "2026-12-27 04:24",
+  "updated-at": "2026-12-27 04:40",
   "steps": {
     "1": {
       "status": "done",
@@ -49,12 +49,12 @@
       "at": "2026-12-27 00:36"
     },
     "5": {
-      "status": "done",
-      "verdict": "DONE",
-      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/impl-report.md",
+      "status": "in-progress",
+      "verdict": null,
+      "artifact": null,
       "subject-revision": "1972911 + 7b5cfc01",
-      "loops": 0,
-      "at": "2026-12-27 02:25"
+      "loops": 1,
+      "at": null
     },
     "6a": {
       "status": "done",
@@ -65,28 +65,30 @@
       "at": "2026-12-27 03:06"
     },
     "6b": {
-      "status": "done",
-      "verdict": "PASS",
+      "status": "pending",
+      "verdict": null,
       "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/test-report.md",
       "subject-revision": "1972911 + 3310eddf + b70110af",
-      "loops": 0,
-      "at": "2026-12-27 04:16"
+      "loops": 1,
+      "at": null
     },
     "6c": {
-      "status": "done",
-      "verdict": "APPROVED",
+      "status": "pending",
+      "verdict": "REVISE",
       "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/visual-evaluation.md",
-      "subject-revision": "1972911 + 40842724 + af715995",
-      "loops": 0,
+      "subject-revision": "1972911 + af715995 + 40842724",
+      "loops": 1,
       "at": "2026-12-27 04:24"
     },
     "7": {
-      "status": "pending",
-      "verdict": null,
-      "artifact": null,
-      "subject-revision": null,
-      "loops": 0,
-      "at": null
+      "status": "done",
+      "verdict": "APPROVED",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/review.md",
+      "subject-revision": "b145384 + 7b5cfc01 + b70110af + 40842724",
+      "commit": "b145384",
+      "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/30",
+      "state": "in test",
+      "at": "2026-12-27 04:40"
     }
   }
 }

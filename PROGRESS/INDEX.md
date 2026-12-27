@@ -52,7 +52,7 @@ Regenerate with `dotnet run --project tools/StoryBoard -- regen`.
 | M7-006-minimal-title-run-setup | A way in — title screen → Begin run | todo | — | — | — |
 | M7-007-fullscreen-display-modes | Fullscreen, and it still looks right — display modes + HiDPI-safe fit | todo | M7-006 | — | — |
 | VIS-001-sprite-cutout-pass | Sprite cutout pass — entities stop being pasted cards | done | — | sdlc/VIS-001-sprite-cutout-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/25 |
-| VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | in progress | — | sdlc/VIS-002-ground-tile-art | — |
+| VIS-002-ground-tile-art | Painterly ground — the map stops being a flat brown slab | in test | — | sdlc/VIS-002-ground-tile-art | https://github.com/Dmytro-Kupchenko1/towers/pull/30 |
 | VIS-003-environment-repin | Environment re-pin — warm Eternal-Summer light, glow, fog, tone map | done | — | — | https://github.com/Dmytro-Kupchenko1/towers/pull/26 |
 | VIS-004-juice-pass | Juice pass — growth is the star juice | done | — | sdlc/VIS-004-juice-pass | https://github.com/Dmytro-Kupchenko1/towers/pull/27 |
 | VIS-005-hud-bark-theme | HUD grown, not drawn — bark panels, seed-pod buttons, display font | todo | — | — | — |
