@@ -1,0 +1,4 @@
+build: 0 errors 0 warnings (BLOOMFALL.sln, loop-2 QA run)
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 328 ms - Bloomfall.Sim.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:   226, Skipped:     0, Total:   226, Duration: 125 ms - Bloomfall.Game.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)

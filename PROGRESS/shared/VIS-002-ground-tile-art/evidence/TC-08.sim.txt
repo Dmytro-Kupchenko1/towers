@@ -1,18 +1,1 @@
-=== TC-08 2026-12-27 03:49:25 ===
---- build ---
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:01.97
---- Sim suite ---
-
-Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 383 ms - Bloomfall.Sim.Tests.dll (net8.0)
---- Game suite ---
-
-Passed!  - Failed:     0, Passed:   223, Skipped:     0, Total:   223, Duration: 128 ms - Bloomfall.Game.Tests.dll (net10.0)
---- StoryBoard suite ---
-  Determining projects to restore...
-  All projects are up-to-date for restore.
---- Tool suite (tools/StoryBoard has no test project; recording tests/Bloomfall.Tool.Tests per impl-report baseline) ---
-
-Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58, Duration: 49 ms - Bloomfall.Tool.Tests.dll (net8.0)
+Passed!  - Failed:     0, Passed:   316, Skipped:     0, Total:   316, Duration: 328 ms - Bloomfall.Sim.Tests.dll (net8.0)

@@ -15,4 +15,3 @@ qa-script: line 11 dump-state ok
 DEVIATION: rot state unreachable within budget — fertility 0.56
 Bloomfall wave advance — wave 1 cleared, wave 2 active
 Bloomfall sim tick — tick=1786
-exit=143 (watchdog)

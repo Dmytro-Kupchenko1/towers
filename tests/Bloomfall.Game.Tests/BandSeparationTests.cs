@@ -1,5 +1,8 @@
 using System;
+using System.Globalization;
+using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Bloomfall.Game.Ui;
 using Xunit;
 
@@ -42,6 +45,20 @@ public class BandSeparationTests
         string[]? hues = field!.GetValue(null) as string[];
         Assert.NotNull(hues);
         return hues!;
+    }
+
+    /// <summary>
+    /// SoilTintView.cs source path via the RepoRoot sln-walk text-pin pattern
+    /// (SoilTintViewTexturePins / GridContrastTests convention) — cycle 9
+    /// reads the per-band α ladder consts from source.
+    /// </summary>
+    private static string SoilTintViewSourcePath()
+    {
+        DirectoryInfo? dir = new(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "BLOOMFALL.sln")))
+            dir = dir.Parent;
+        string root = dir?.FullName ?? throw new InvalidOperationException("repo root (BLOOMFALL.sln) not found");
+        return Path.Combine(root, "src", "Bloomfall.Game", "View", "SoilTintView.cs");
     }
 
     private static double SrgbToLinear(double channel255)
@@ -145,47 +162,94 @@ public class BandSeparationTests
     /// <summary>
     /// QA TC-10 convention survives the Multiply rework: lane anchor vs tile
     /// anchor through a band-hue multiply keeps a max-channel Δ ≥ 8/255.
-    /// Pinned convention (pure simulation, documented here): anchors are
-    /// LINEAR albedos — lane (0.34, 0.26, 0.16), tile/base (0.13, 0.16, 0.12)
-    /// (the GridRenderer albedo anchors); band hue hex → sRGB → linear; the
-    /// multiply blend at alpha 0.5 is
-    ///     result = lerp(albedo, albedo × hue_linear, 0.5)
-    /// (half-strength multiply — the TintAlpha 0.5 contribution), then
-    /// sRGB-encode and take the max per-channel Δ. Computed actuals at pin
-    /// time: band 0 → 49.3, band 1 → 45.1, band 2 → 44.3, band 3 → 43.3,
-    /// band 4 → 42.7 (all five bands pass ≥ 8 with wide margin under this
-    /// formula — GREEN now; the pin guards the convention through the blend
-    /// rework, and the plan's re-pin path if a re-pinned hue collapses a band).
+    /// Pinned convention — Mul-faithful model (loop-2 cycle 10, BUG-01): the
+    /// old lerp-with-α model (`result = lerp(albedo, albedo×hue_lin, α)`) is
+    /// WRONG for Godot 4.8 `BlendMode.Mul`, which blends RGB only
+    /// (dst.rgb × src.rgb, factors src=DST_COLOR / dst=ZERO) and ignores
+    /// `AlbedoColor.A` entirely — measured on screen: the cycle-9 α ladder was
+    /// a no-op (loop-0↔loop-1 SW goldens byte-identical, band-1-vs-band-3
+    /// ΔLum 3.4/255). The faithful model:
+    ///   factor_band = hue_lin × (band ≥ 3 ? highScale : 1.0)
+    ///   result = albedo_lin × factor   (per channel, linear)
+    /// then LinearToSrgb255 and take the max per-channel lane-vs-tile Δ.
+    /// `TintAlpha` is parsed (first `TintAlpha\s*=\s*([\d.]+)f?` match — stays
+    /// 0.5) but is INERT on screen under Mul; it is kept only for the
+    /// GridContrastTests.SoilTint_TintAlpha_AtLeastHalf pin coupling (≥ 0.5).
+    ///
+    /// The high-band scale comes from SoilTintView.cs source — name-agnostic
+    /// `(\w*TintScale\w*)\s*=\s*([\d.]+)f?` (pinned in [0.45, 0.75] by
+    /// SoilTintViewTexturePins.SoilTint_PerBandAlphaLadder; the cycle-9
+    /// `TintAlphaHighBand = 0.7f` α-ladder const does NOT match this pattern).
+    /// Fallback while the RED half is in the tree (no `*TintScale*` const yet):
+    /// 0.55 — the suggested GREEN value, inside the ladder pin's window.
+    /// Computed actuals at fallback 0.55 (max per-channel Δ/255): band 0 →
+    /// 40.0 (#b0a18c, R), band 1 → 26.1 (#6e7a30, R), band 2 → 22.3
+    /// (#5c4a1e, R), band 3 → 10.9 (#355c1b, R), band 4 → 11.1 (#1e7a3c, G) —
+    /// all ≥ 8 with margin (band 3 is the tight one at scale 0.55: factor lum
+    /// 0.347→0.191, Δ 0.256 vs band 1 → on-screen ΔLum ≈ 8.7/255 at the
+    /// loop-1 measured gain ≈ 34/255 per unit factor-lum). Stays green through
+    /// the re-pin (fallback == GREEN value) and guards the convention after.
     /// </summary>
     [Fact]
     public void LaneVsBase_Multiply_DeltaAtLeastEight()
     {
         double[] lane = { 0.34, 0.26, 0.16 };  // lane anchor, linear albedo
         double[] tile = { 0.13, 0.16, 0.12 };  // tile/base anchor, linear albedo
-        const double alpha = 0.5;              // TintAlpha contribution
+
+        // Per-band ladder consts from SoilTintView.cs source (text-pin pattern:
+        // RepoRoot sln walk + Regex). Base TintAlpha first (GridContrastTests
+        // convention: first `TintAlpha\s*=\s*([\d.]+)f?` match — stays 0.5;
+        // inert on screen under BlendMode.Mul, parsed only for the pin
+        // coupling). High-band RGB scale = any `<word>TintScale<word> =
+        // <num>f?`, falling back to 0.55 (see doc comment: suggested GREEN
+        // value, inside the ladder pin's [0.45, 0.75] window).
+        string src = File.ReadAllText(SoilTintViewSourcePath());
+        Match baseAlphaMatch = Regex.Match(src, @"TintAlpha\s*=\s*([\d.]+)f?");
+        Assert.True(baseAlphaMatch.Success,
+            "SoilTintView.cs missing `TintAlpha = <num>f` base const");
+        double baseAlpha = double.Parse(baseAlphaMatch.Groups[1].Value, CultureInfo.InvariantCulture);
+        Assert.True(baseAlpha >= 0.5,
+            $"SoilTintView.cs `TintAlpha = {baseAlpha.ToString(CultureInfo.InvariantCulture)}` < 0.5f — " +
+            "GridContrastTests.SoilTint_TintAlpha_AtLeastHalf coupling (BUG-01 part 2: QA measured " +
+            "lane-vs-base diff 6 < 8 at 0.35)");
+
+        double highScale = 0.55; // fallback until the cycle-10 GREEN adds the `*TintScale*` const
+        foreach (Match m in Regex.Matches(src, @"(\w*TintScale\w*)\s*=\s*([\d.]+)f?"))
+        {
+            highScale = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+            break;
+        }
 
         string[] hues = SoilHues();
         Assert.Equal(5, hues.Length);
 
         for (int band = 0; band < hues.Length; band++)
         {
+            // Ladder convention (BUG-01 loop-2): bands 0–2 multiply the full
+            // hue; bands 3–4 (dark greens) darken the Mul factor RGB by the
+            // high-band scale. TintAlpha α is inert under BlendMode.Mul — no
+            // lerp with it; the screen effect is factor = hue_lin × scale.
+            double scale = band >= 3 ? highScale : 1.0;
+
             (int r, int g, int b) = ParseHex(hues[band]);
             double[] hueLin = { SrgbToLinear(r), SrgbToLinear(g), SrgbToLinear(b) };
 
             double maxDelta = 0.0;
             for (int ch = 0; ch < 3; ch++)
             {
-                double laneResult = lane[ch] * (1.0 - alpha) + lane[ch] * hueLin[ch] * alpha;
-                double tileResult = tile[ch] * (1.0 - alpha) + tile[ch] * hueLin[ch] * alpha;
+                double factor = hueLin[ch] * scale;
+                double laneResult = lane[ch] * factor;
+                double tileResult = tile[ch] * factor;
                 double delta = Math.Abs(LinearToSrgb255(laneResult) - LinearToSrgb255(tileResult));
                 maxDelta = Math.Max(maxDelta, delta);
             }
 
             Assert.True(maxDelta >= LaneBaseDeltaFloor,
-                $"Band {band} ({hues[band]}): lane-vs-base max-channel Δ = {maxDelta:F2}/255 < " +
+                $"Band {band} ({hues[band]}): lane-vs-base max-channel Δ = {maxDelta:F2}/255 at " +
+                $"Mul factor scale {scale.ToString(CultureInfo.InvariantCulture)} < " +
                 $"{LaneBaseDeltaFloor:F0}/255 through the multiply blend — QA TC-10 convention " +
                 "(BUG-01 part 2: lane-vs-base diff 6 < 8 at TintAlpha 0.35) must survive the " +
-                "Multiply rework");
+                "Multiply rework under the Mul-faithful model (α inert, RGB factor darkening)");
         }
     }
 }

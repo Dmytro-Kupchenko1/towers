@@ -1,0 +1,7 @@
+F1 SW x150-450 y400-620: sigma=48.4 meanLum=54.4 meanRGB=(63.2,54.1,31.7) (pin sigma>=40; loop0 48.4)
+c2 SW x150-450 y400-620: sigma=51.1 meanLum=51.0 meanRGB=(57.6,51.0,32.1) (pin sigma>=40; loop0 51.1)
+BAND1-vs-BAND3 SW deltaLum: 3.4 (loop1 target >=8; loop0 measured 3.4)
+c2 rot(12,4) strip x602-638 y226-238: meanLum=47.1 (pin>=30; loop0 35.8, postfix 47.1) R-B=+13.6 (loop0 +28.7 olive; postfix +13.6; loop1 target purple-black B>R) RGB=(57.8,44.1,44.3)
+c2 lane(12,3) strip x610-642 y202-216: meanLum=19.1 R-B=+24.0 (loop0 lum 19.1)
+rot-vs-lane deltaLum: +28.0 (pin>=10; loop0 16.7, postfix 28.0)
+c2 rot(12,6) region (behind modal): meanLum=25.9 RGB=(31.0,25.1,17.9)

@@ -2,11 +2,11 @@
   "story-key": "VIS-002-ground-tile-art",
   "lane": "full",
   "surface": "view-ux",
-  "state": "in progress",
+  "state": "blocked",
   "branch": "sdlc/VIS-002-ground-tile-art",
-  "head": null,
-  "pr": null,
-  "updated-at": "2026-12-27 04:40",
+  "head": "2ea7910",
+  "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/30",
+  "updated-at": "2026-12-27 07:32",
   "steps": {
     "1": {
       "status": "done",
@@ -49,12 +49,12 @@
       "at": "2026-12-27 00:36"
     },
     "5": {
-      "status": "in-progress",
-      "verdict": null,
-      "artifact": null,
-      "subject-revision": "1972911 + 7b5cfc01",
-      "loops": 1,
-      "at": null
+      "status": "done",
+      "verdict": "DONE",
+      "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/impl-report.md",
+      "subject-revision": "d91c9bf + 7b5cfc01",
+      "loops": 2,
+      "at": "2026-12-27 06:52"
     },
     "6a": {
       "status": "done",
@@ -65,11 +65,11 @@
       "at": "2026-12-27 03:06"
     },
     "6b": {
-      "status": "pending",
+      "status": "in-progress",
       "verdict": null,
       "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/test-report.md",
-      "subject-revision": "1972911 + 3310eddf + b70110af",
-      "loops": 1,
+      "subject-revision": "2ea7910 + 5d60679d + 6afc8b43",
+      "loops": 2,
       "at": null
     },
     "6c": {
@@ -81,14 +81,14 @@
       "at": "2026-12-27 04:24"
     },
     "7": {
-      "status": "done",
-      "verdict": "APPROVED",
+      "status": "pending",
+      "verdict": null,
       "artifact": "PROGRESS/stories/VIS-002-ground-tile-art/review.md",
-      "subject-revision": "b145384 + 7b5cfc01 + b70110af + 40842724",
+      "subject-revision": null,
+      "loops": 1,
       "commit": "b145384",
       "pr": "https://github.com/Dmytro-Kupchenko1/towers/pull/30",
-      "state": "in test",
-      "at": "2026-12-27 04:40"
+      "at": null
     }
   }
 }

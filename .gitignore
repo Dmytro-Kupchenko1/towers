@@ -20,3 +20,8 @@ obj/
 
 # Night shift lock (transient; see .opencode/agents/sdlc-night-shift.md)
 .night-shift.lock
+# Night-shift / tooling scratch
+.local/
+
+# Godot editor cache (mono)
+Library/

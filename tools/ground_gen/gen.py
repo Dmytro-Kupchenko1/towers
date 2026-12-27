@@ -20,7 +20,8 @@ Mean albedo: each tile is mean-calibrated to the GridRenderer hex anchor
 (test tolerance ±0.18/channel; the generator lands within ~2/255):
 base #21291F, lane #574229, vent #381F14, rootnode #428C47,
 heartwood #4DB842 (G/R = 2.39 ≥ 2.3 amber pin); rot_patch purple-black
-own anchor (mean R ≤ 0.25, G ≤ 0.25, R ≥ G; target mean (48,34,56)).
+own anchor (mean R ≤ 0.25, G ≤ 0.25, R ≥ G, B−R ≥ 30/255 BUG-02 blue
+push; target mean (36,28,78)).
 
 Same seed → byte-identical PNGs (sha256 printed at the end; idempotent on
 unchanged input, sprite_cut convention).
@@ -47,7 +48,9 @@ ANCHORS = {
     "vent": (56, 31, 20),       # #381F14 cracked ash ground
     "rootnode": (66, 140, 71),  # #428C47 woven roots, G-dominant green
     "heartwood": (77, 184, 66), # #4DB842 warm amber-green anchor (G/R 2.39)
-    "rot_patch": (48, 34, 56),  # purple-black toxic soil (R≥G, both ≤ 0.25)
+    "rot_patch": (36, 28, 78),  # purple-black toxic soil (R≥G, both ≤ 0.25,
+                                # B−R ≥ 30/255 — BUG-02 blue push so the decal
+                                # reads purple-black under the VIS-003 warm rig)
 }
 
 KINDS = ("base", "lane", "vent", "rootnode", "heartwood", "rot_patch")
@@ -181,12 +184,12 @@ def recipe_heartwood(u, v):
 
 
 def recipe_rot_patch(u, v):
-    """Purple-black toxic soil with sickly purple veins."""
+    """Purple-black toxic soil with violet-blue veins (BUG-02 blue push)."""
     ar, ag, ab = ANCHORS["rot_patch"]
     n = fbm(SEED + 14, 4, 4)(u, v)
     vein = abs(fbm(SEED + 15, 5, 5)(u, v) - 0.5)
     vm = max(0.0, 1.0 - vein / 0.06)          # vein mask
-    vr, vg, vb = 104.0, 46.0, 128.0           # sickly purple vein color
+    vr, vg, vb = 96.0, 44.0, 168.0            # violet-blue vein color (BUG-02)
     r = ar + (n - 0.5) * 14
     g = ag + (n - 0.5) * 10
     b = ab + (n - 0.5) * 12
@@ -224,10 +227,20 @@ def build_kind(kind):
             for y in range(SIZE)]
 
     if kind == "vent":
-        # Single ember-orange accent: 26 deterministic specks + soft halo.
+        # Single ember-orange accent: 26 deterministic specks, each authored as
+        # a 2x2 solid-core blob + soft halo ring (6c defect 2: the old
+        # single-px-cross specks were sub-pixel at the 31x20 px projection).
+        # R-G vs the cracked-ash body (~+25): core k=0.85 -> ~+117, halo
+        # k=0.35 -> ~+63; both clear the ember pin (R-G >= +40/255) after the
+        # mean-albedo recenter (~-1/255 shift on R-G).
         for (ex, ey) in ember_dots():
-            for (dx, dy, k) in ((0, 0, 0.8), (1, 0, 0.35), (-1, 0, 0.35),
-                                (0, 1, 0.35), (0, -1, 0.35)):
+            for (dx, dy, k) in (((0, 0, 0.85), (1, 0, 0.85),
+                                 (0, 1, 0.85), (1, 1, 0.85),
+                                 (-1, -1, 0.35), (0, -1, 0.35), (1, -1, 0.35),
+                                 (2, -1, 0.35), (-1, 0, 0.35), (2, 0, 0.35),
+                                 (-1, 1, 0.35), (2, 1, 0.35),
+                                 (-1, 2, 0.35), (0, 2, 0.35), (1, 2, 0.35),
+                                 (2, 2, 0.35))):
                 x = ex + dx
                 y = ey + dy
                 if 0 <= x < SIZE and 0 <= y < SIZE:
@@ -350,7 +363,12 @@ def check(kind, img):
     row_seam = seam(lambda x: px[x, 0], lambda x: px[x, SIZE - 1])
     ok_seam = col_seam <= 24.0 and row_seam <= 24.0
     if kind == "rot_patch":
-        ok_alb = mr <= 0.25 and mg <= 0.25 and mr >= mg
+        # Purple-black own anchor + BUG-02 blue push (matches
+        # GroundTextures_MeanAlbedo_NearKindAnchor): mean R ≤ 0.25, G ≤ 0.25,
+        # R ≥ G, and mean B−R ≥ 30/255 so the decal survives the VIS-003 warm
+        # rig (ambient 0.75/0.62/0.38 + AgX) as purple-black (on-screen R−B < 0).
+        ok_alb = (mr <= 0.25 and mg <= 0.25 and mr >= mg
+                  and mb - mr >= 30.0 / 255)
     else:
         ar, ag, ab = ANCHORS[kind]
         ok_alb = (abs(mr - ar / 255.0) <= 0.18 and abs(mg - ag / 255.0) <= 0.18

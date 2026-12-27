@@ -10,5 +10,4 @@ qa-script: line 5 feed rejected: InsufficientCompost — need 10 Compost, wallet
 qa-script: line 6 advance ok
 qa-script: line 7 dump-state ok
 Bloomfall sim tick — tick=258
-Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band1-safe.png tick=258 phase=Combat _animTime=0,142
-exit=143 (SIGTERM watchdog)
+Bloomfall QA capture — path=/Users/admin/Development/software/AI/towers/towers/PROGRESS/shared/VIS-002-ground-tile-art/evidence/TC-07.band1-safe.png tick=258 phase=Combat _animTime=0,150
