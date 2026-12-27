@@ -1,6 +1,6 @@
 ---
 story-key: VIS-002-ground-tile-art
-state: in test
+state: done
 lane: full
 depends-on: []
 lane-rationale: "full lane — WP-6 table Q1 fails: touches >2 source files (View/GridRenderer.cs, View/SoilTintView.cs, View/RotTileView.cs + new ground textures + tests). Q2–Q5 yes (no sim-rule/GDD changes; ground art is view-layer; GridMeshLayout pure core stays behavior-identical)."

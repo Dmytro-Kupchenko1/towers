@@ -312,3 +312,10 @@
 - done: follow-up review APPROVED (review.md addendum) — diff scope origin/main...HEAD view-layer only (SoilTintView.cs RGB ladder, vent/rot PNG regens, 3 test re-pins, gen.py); sim core + data/ untouched (git diff name-only empty); merged-tree verification re-run green (build 0/0, Game 226/0, Sim 316/0).
 - done: commit option-1 + 6c artifacts (test-plan re-pin, test-report PASS 12/12, BUG-01 closed, ESCALATION decision, visual-evaluation APPROVED, worklog, night report).
 - next: push → follow-up PR (base main) → CI green → merge gate (merge commit, delete branch, sync main, storyboard state done).
+## 2026-12-27 08:50 — merge gate (PR #31 MERGED — story done)
+- done: PR #31 https://github.com/Dmytro-Kupchenko1/towers/pull/31 (base main, head sdlc/VIS-002-ground-tile-art @ 42f78e7) — CI fully green (build-test 46s / data-sync 29s / godot-boot 1m53s, all PASS), merged by the night-shift foreman at 08:46Z as merge commit **d4ba5d6**.
+- done: merge-gate preconditions — review.md APPROVED (loop 1–2 addendum), test-report.md **PASS 12/12** (loop-2 canonical + option-1 resolution), ESCALATION.md resolved (option 1 executed, decision banner; BUG-01 accepted & closed), CI green.
+- done: branch cleanup — remote + local `sdlc/VIS-002-ground-tile-art` deleted; main synced (d4ba5d6).
+- done: storyboard state `blocked` → `in test` (PR #30 era) → **`done`** (merge gate). INDEX regenerated.
+- Story complete: loops 0–2 (11 cycles), QA PASS 12/12, visual gate APPROVED. Shipped: six tileable ground textures + variant MultiMeshes + ground_uv shader, Multiply soil tint with HighBandTintScale = 0.55f RGB ladder (bands ≥ 3), textured rot decals (purple-black, R−B −5.9 on screen), vent ember blobs.
+- next: none.
